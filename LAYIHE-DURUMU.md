@@ -792,3 +792,6 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - **«Barmaq izi oxumur» şikayəti — yoxlama nəticəsi:** cihazdan serverə ötürmə sağlamdır (cihazda 2336 keçid, bazada 2326; gecikmə ≤5 san, boşluq yoxdur). Tapılan: 24.11-də `bio_users`-dən silinən 4 podratçı PIN-i (42 Xeyyam qaz, 47 Qosqar fasad və s.) 25.11-dən jurnalda «tanınmır» görünürdü → `bio_scan` düzəldildi: belə keçid indi «podratçı · <cihazdakı ad>» yazılır (köhnə 9 sətir də yeniləndi).
 - Fiziki oxuma ilə bağlı müşahidə (Nihata bildirildi, qərar gözləyir): hər işçidə yalnız 1 barmaq şablonu var və hamısı maaş cihazında (NYU…) yazılıb qapı cihazına köçürülüb; 8 LUX Tikinti işçisinin (Aytən Əliyeva, Azad (svarşik), Elman Əhmədov, Əlləddin M., Fizuli Cavadov, İntiqam Həsənov, Rafiq Həsənov, Samir Məmmədov) qapıda heç bir keçidi yoxdur; çıxışsız günlər çoxdur (11–26.11: 16 gündə 37 çıxışsız qeyd) — çıxışda qapı düymə ilə açıldığı üçün cihazdan keçilmir.
 
+
+## 30.11.2026 — Davamiyyət düzəlişi
+- Gültəkin Məmmədzadə (emp 41, LUX Satış ofisi): 30.11 üçün qeyd yox idi; Nihatın sözü ilə gəliş 09:18 əl ilə yazıldı (att id 1500, source manual, late_min 18 — iş 09:00, güzəşt 10 dəq).
