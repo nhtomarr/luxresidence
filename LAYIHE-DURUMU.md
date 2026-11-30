@@ -804,3 +804,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - 30.11 14:05 — YouTube Studio-da yoxlanıb: üç videonun (obTrZeDMuU4, JX2z18f_ESI, YF1TtauoRZM) hamısında «yerləşdirməyə icazə» (embed) açıqdır; dəyişiklik lazım olmadı.
 - 30.11 14:50 — Rəqib yoxlaması (Google Reklam Şəffaflığı Mərkəzi, AZ, video): mayakresidence.az üçün 33 video reklam var (reklamçı «DENIZ MENZERESI MTK», doğrulanıb), videoların içində yazılar Azərbaycan dilindədir. Baxılan nümunə klassik in-stream formatdadır: videonun üstündə yalnız «by mayakresidence.az» və ingiliscə «Learn more» düyməsi, ayrıca Azərbaycan dilli başlıq/təsvir yoxdur. Nəticə: Azərbaycan dilli video özü keçə bilir; bizdə fərq format (Demand Gen + uzun mətn obyektləri) və hesabın doğrulanmamasıdır. Növbəti addım (təsdiq gözləyir): klassik in-stream video kampaniyası, mətn yalnız brend adı + düymə; reklamçı doğrulaması.
 - 30.11 — Günel Hüseynli (emp 55, LUX Satış): 08.11 (bazar, Zəfər günü) üçün qeyd yox idi; Nihatın sözü ilə gəliş 09:40, çıxış 18:00 əl ilə yazıldı (att id 1501, source manual, 500 dəq, gecikmə 0). Bayram təqvimdən silinmədi; işçi təqvimində qeydi olan gün «bayram» yox, iş günü kimi görünür (kod: qeyd varsa o göstərilir).
+
+### 30.11.2026 — Google reklamı, dekabr nümunə planı (500 $)
+- Şəkilli izah səhifəsi hazırlandı (artifact): https://claude.ai/artifact/RVubrQU9K8XtSnVeRQtMxV · mənbə: /home/claude/ads-plan (repoda deyil).
+- İçində: 4 reklam nümunəsi (axtarış AZ, axtarış RU, YouTube, remarketinq banner), açar sözlər (Keyword Planner-dən real aralıqlar), mənfi sözlər, AZ/RU başlıq və təsvirlər, büdcə: Axtarış 300 $, YouTube 120 $, remarketinq 50 $, brend 30 $.
+- Hələ heç bir kampaniya qurulmayıb və pul xərclənməyib; qurmaq üçün Nihatın «hə»si lazımdır.
