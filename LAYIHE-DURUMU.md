@@ -795,3 +795,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 
 ## 30.11.2026 — Davamiyyət düzəlişi
 - Gültəkin Məmmədzadə (emp 41, LUX Satış ofisi): 30.11 üçün qeyd yox idi; gəliş 09:18 əl ilə yazıldı (att id 1500, source manual, late_min 18 — iş 09:00, güzəşt 10 dəq). Qeyd mətni: «səhər sistem işləmədiyi üçün əl ilə yazıldı» (Nihat: öz adı qeyddə olmasın). Yoxlama: həmin səhər ümumi nasazlıq görünmür — 22 QR gəlişi yazılıb (LUX Satışda 08:58-də 1), sys_errors boşdur; səbəb çox güman onun telefonu/tətbiqidir, araşdırılmayıb.
+
+## 30.11.2026 — Google Ads (655-337-6709) vəziyyəti
+- Kampaniya «LUX Residence | YouTube - sayt trafiki | Bakı» 27.11-dən bəri göstərilməyib: reklam «Не допущено — Неподдерживаемый язык» (dəstəklənməyən dil). Göstərim 0, klik 0, xərc 0,00 $. Rədd bütün obyektlərdədir: 3 mətn, loqo və 3 videonun hamısı (yalnız şirkət adı keçib).
+- Hazırlanıb, SAXLANMAYIB (Nihatın təsdiqi gözlənilir): son URL luxresidence.az/ru; başlıq «LUX Residence | 5 минут до метро»; uzun başlıq «5 минут до метро Элмляр Академиясы. 1, 2, 3 и 4-комнатные квартиры, 16 планировок»; təsvir «3D-тур, планы этажей и планировка каждой квартиры на сайте. Выберите квартиру онлайн».
+- Risk: videoların özündə yazılar Azərbaycan dilindədir — mətn rusca olsa da videolar yenə rədd oluna bilər; onda videoların rusca variantı lazımdır.
