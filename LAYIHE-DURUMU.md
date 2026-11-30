@@ -808,4 +808,5 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 ### 30.11.2026 — Google reklamı, dekabr nümunə planı (500 $)
 - Şəkilli izah səhifəsi hazırlandı (artifact): https://claude.ai/artifact/RVubrQU9K8XtSnVeRQtMxV · mənbə: /home/claude/ads-plan (repoda deyil).
 - İçində: 4 reklam nümunəsi (axtarış AZ, axtarış RU, YouTube, remarketinq banner), açar sözlər (Keyword Planner-dən real aralıqlar), mənfi sözlər, AZ/RU başlıq və təsvirlər, büdcə: Axtarış 300 $, YouTube 120 $, remarketinq 50 $, brend 30 $.
+- Nihatın düzəlişi: ümumi xərc ƏDV ilə birgə ≈1 000 ₼ olsun → 500 $ reklam + 18% ƏDV (90 $) = 590 $ ≈ 1 003 ₼ (1 $ = 1,70 ₼). Google-un ƏDV-ni fakturaya özü əlavə edib-etmədiyi yoxlanmayıb.
 - Hələ heç bir kampaniya qurulmayıb və pul xərclənməyib; qurmaq üçün Nihatın «hə»si lazımdır.
