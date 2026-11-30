@@ -809,4 +809,5 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Şəkilli izah səhifəsi hazırlandı (artifact): https://claude.ai/artifact/RVubrQU9K8XtSnVeRQtMxV · mənbə: /home/claude/ads-plan (repoda deyil).
 - İçində: 4 reklam nümunəsi (axtarış AZ, axtarış RU, YouTube, remarketinq banner), açar sözlər (Keyword Planner-dən real aralıqlar), mənfi sözlər, AZ/RU başlıq və təsvirlər, büdcə: Axtarış 300 $, YouTube 120 $, remarketinq 50 $, brend 30 $.
 - Nihatın düzəlişi: ümumi xərc ƏDV ilə birgə ≈1 000 ₼ olsun → 500 $ reklam + 18% ƏDV (90 $) = 590 $ ≈ 1 003 ₼ (1 $ = 1,70 ₼). Google-un ƏDV-ni fakturaya özü əlavə edib-etmədiyi yoxlanmayıb.
+- Son variant (Nihatın sözü ilə): ümumi ≈2 000 ₼ ƏDV daxil → 1 000 $ reklam + 180 $ ƏDV = 1 180 $ ≈ 2 006 ₼. Yalnız iki istiqamət: Google axtarışı 600 $ (AZ + RU + brend), YouTube 400 $. Remarketinq banneri plandan çıxarıldı. Səhifədə «hər iki reklam sayta aparır» bölməsi əlavə olundu.
 - Hələ heç bir kampaniya qurulmayıb və pul xərclənməyib; qurmaq üçün Nihatın «hə»si lazımdır.
