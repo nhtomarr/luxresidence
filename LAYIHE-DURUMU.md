@@ -794,4 +794,4 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 
 
 ## 30.11.2026 — Davamiyyət düzəlişi
-- Gültəkin Məmmədzadə (emp 41, LUX Satış ofisi): 30.11 üçün qeyd yox idi; Nihatın sözü ilə gəliş 09:18 əl ilə yazıldı (att id 1500, source manual, late_min 18 — iş 09:00, güzəşt 10 dəq).
+- Gültəkin Məmmədzadə (emp 41, LUX Satış ofisi): 30.11 üçün qeyd yox idi; gəliş 09:18 əl ilə yazıldı (att id 1500, source manual, late_min 18 — iş 09:00, güzəşt 10 dəq). Qeyd mətni: «səhər sistem işləmədiyi üçün əl ilə yazıldı» (Nihat: öz adı qeyddə olmasın). Yoxlama: həmin səhər ümumi nasazlıq görünmür — 22 QR gəlişi yazılıb (LUX Satışda 08:58-də 1), sys_errors boşdur; səbəb çox güman onun telefonu/tətbiqidir, araşdırılmayıb.
