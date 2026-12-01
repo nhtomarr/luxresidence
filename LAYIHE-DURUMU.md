@@ -837,3 +837,9 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Aylıq cədvəl pəncərəsinin (empMonth) altında «Bu ayın qeydlərini sil» → təsdiq paneli (ad, ay, qeyd sayı) → `att_month_clear(p_emp,p_month)`. Silinən sətirlər `office_att_trash`-a (jsonb) köçür; pəncərədə «Geri qaytar» (`att_month_restore`) 30 gün görünür; dolu günlərə toxunmur. `att_month_trash` siyahını verir. Hamısı yalnız `office_is_mgr()`. Miqrasiya: `att_month_clear_with_trash`.
 - Diqqət: qeydlər silinəndən sonra həmin ayın iş günləri «gəlməyib» kimi görünür (qeyd yoxdursa sistem belə sayır).
 - Sınaq: DB funksiyaları geri qaytarılan tranzaksiyada (21 qeyd silindi → 21 bərpa olundu); UI nümunə məlumatla brauzerdə. Real rəhbər hesabı ilə yoxlanmayıb.
+
+## 01.12.2026 — Baş Ofis v161: davamiyyətdən kənar işçilər (att_exempt)
+- `office_employees.att_exempt` (bool). true olan işçi Davamiyyət günlük cədvəlində, aylıq hesabatda, Excel/çıxarışda və rəhbər/panel «gəlməyib» saylarında göstərilmir; kartı, hesabı və digər bölmələr qalır. İşçi formasında seçim: «Davamiyyət cədvəlində və hesabatında göstərmə».
+- İşarələndi (Nihatın sözü ilə): Aqif Rəhmanov (34), Hüseyn Cəfərzadə (26), Xeyrənsə Rəhmanova (22) — hər üçünün noyabrda 0 qeydi var idi.
+- Raul Cavadov (35) İŞARƏLƏNMƏDİ: noyabrda 17 qeydi var (son qeyd 30.11), «0» deyil — Nihatdan təsdiq gözlənilir.
+- Server tərəfdə `office_forgot_list` hələ att_exempt-ə baxmır (yoxlanmalı).

@@ -2240,7 +2240,7 @@ function _arPreset(k){var t=today(),m=t.slice(0,7),f,to=t;
  else if(k==='lm'){var x=new Date(m+'-01T12:00:00Z');x.setUTCDate(0);to=x.toISOString().slice(0,10);f=to.slice(0,7)+'-01';}else if(k==='30'){f=addDays(t,-29);}else if(k==='y'){f=t.slice(0,4)+'-01-01';}
  $('arFrom').value=f;$('arTo').value=to;_arInfo();}
 function _arInfo(){var f=$('arFrom').value,t=$('arTo').value,el=$('arInfo');if(!el)return;if(!f||!t||t<f){el.textContent='Tarixləri düzgün seçin';return;}el.textContent=dDays(f,t)+' gün · '+f.split('-').reverse().join('.')+' — '+t.split('-').reverse().join('.');}
-function attRangeOpen(){var d=$('dDay')&&$('dDay').value||today();var act=EMPS.filter(function(e){return e.active&&locMatch(e);});
+function attRangeOpen(){var d=$('dDay')&&$('dDay').value||today();var act=EMPS.filter(function(e){return e.active&&!e.att_exempt&&locMatch(e);});
  modal('<div class="mhead"><h3>Davamiyyət hesabatı</h3><button class="x" onclick="closeModal()">×</button></div>'+
  '<div class="grid g2"><div class="field"><label>Başlanğıc</label><input id="arFrom" type="date" value="'+d.slice(0,7)+'-01" oninput="_arInfo()"></div><div class="field"><label>Son</label><input id="arTo" type="date" value="'+(d>today()?today():d)+'" oninput="_arInfo()"></div></div>'+
  '<div class="row" style="flex-wrap:wrap;gap:6px;margin:-2px 0 10px">'+[['w','Bu həftə'],['lw','Keçən həftə'],['m','Bu ay'],['lm','Keçən ay'],['30','Son 30 gün'],['y','Bu il']].map(function(p){return '<button type="button" class="btn ghost sm" onclick="_arPreset(\''+p[0]+'\')">'+p[1]+'</button>';}).join('')+'</div>'+
@@ -2250,7 +2250,7 @@ function attRangeOpen(){var d=$('dDay')&&$('dDay').value||today();var act=EMPS.f
 function _arAll(q){var out=[],step=1000;function page(i){return run(q().range(i,i+step-1)).then(function(r){out=out.concat(r||[]);return r&&r.length===step?page(i+step):out;});}return page(0);}
 function attRangeExport(){var f=$('arFrom').value,t=$('arTo').value,eid=+$('arEmp').value||0;if(!f||!t||t<f)return toast('Tarixləri düzgün seçin');
  if(dDays(f,t)>370)return toast('Ən çox 1 il seçmək olar');var btn=$('arGo');btn.disabled=true;btn.textContent='Hazırlanır…';
- var emps=EMPS.filter(function(e){return e.active&&locMatch(e)&&(!eid||e.id===eid);});
+ var emps=EMPS.filter(function(e){return e.active&&!e.att_exempt&&locMatch(e)&&(!eid||e.id===eid);});
  Promise.all([_arAll(function(){var q=sb.from('office_attendance').select('*').gte('day',f).lte('day',t).order('day');return eid?q.eq('employee_id',eid):q;}),
   _arAll(function(){var q=sb.from('office_outings').select('*').gte('day',f).lte('day',t).order('out_at');return eid?q.eq('employee_id',eid):q;})]).then(function(rr){
   var att=rr[0],outs=rr[1],days=[];for(var d=f;d<=t;d=addDays(d,1))days.push(d);var tdy=today();
