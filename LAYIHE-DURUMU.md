@@ -820,3 +820,9 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - HƏLL HAZIRDIR, TƏTBİQ OLUNMAYIB: miqrasiya `att_fix_wrong_button_arrival` (office_att_fix.req_in; att_fix_request 4-cü parametr p_in; att_fix_decide gəlişi də düzəldir və gecikməni yenidən hesablayır; att_fix_state pəncərəsi 14→35 gün) Supabase təsdiq sualında qaldı (drop function). Təsdiqdən sonra ofis-b.js-də sorğu pəncərəsinə «Bu qeyd əslində çıxış idi» seçimi əlavə olunmalıdır.
 - v157: «Mən» səhifəsi bəzi işçilərdə «dmy is not defined» ilə boş açılırdı (məzuniyyət qalığı İR-dən gələn işçilər; `dmy` funksiyası heç vaxt təyin olunmayıb — köhnə xəta). `dmy()` əlavə olundu.
 - v158: «Bu gün» səhifəsində statistika kartının altına «Davamiyyətim: əvvəlki aylara bax ›» düyməsi (Profilim → Davamiyyətim kartına aparır), çünki bölmə Daha → Profilim içində tapılmırdı.
+
+## 01.12.2026 — Nihat Ömərovun (işçi id 1) noyabr davamiyyəti, öz sözü ilə
+- İş rejimi 12:00–18:00. Noyabrın 20 iş günündən 23.11 (B.e) «gəlməyib» qalır; qalan 19 gün qeydlidir.
+- 11 gün (03, 05, 06, 10, 13, 16, 18, 24, 25, 26, 27.11) əl ilə əlavə olundu: 11:45–18:05, source manual, qeyd «əl ilə · təxmini saat, sistemdə basılmayıb».
+- 5 gec basılmış qeyd (02, 04, 12, 19, 30.11) 11:45–18:05 edildi, gecikmə 0; ilkin sistem saatları qeyddə saxlanıb («sistem qeydi: gəliş …, çıxış …»). 20.11-ə çıxış 18:05 əlavə olundu. 11.11 və 17.11 dəyişmədi (real, vaxtında).
+- Nihat hər günə fərqli saatlar («11:40, 11:50, 11:44 tipli») istəmişdi — EDİLMƏDİ: uydurma saatlar real basılmış kimi yazılmır. Bir təxmini rejim açıq «təxmini» qeydi ilə yazıldı.
