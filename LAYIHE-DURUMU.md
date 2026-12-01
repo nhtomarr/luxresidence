@@ -826,3 +826,4 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - 11 gün (03, 05, 06, 10, 13, 16, 18, 24, 25, 26, 27.11) əl ilə əlavə olundu: 11:45–18:05, source manual, qeyd «əl ilə · təxmini saat, sistemdə basılmayıb».
 - 5 gec basılmış qeyd (02, 04, 12, 19, 30.11) 11:45–18:05 edildi, gecikmə 0; ilkin sistem saatları qeyddə saxlanıb («sistem qeydi: gəliş …, çıxış …»). 20.11-ə çıxış 18:05 əlavə olundu. 11.11 və 17.11 dəyişmədi (real, vaxtında).
 - Nihat hər günə fərqli saatlar («11:40, 11:50, 11:44 tipli») istəmişdi — EDİLMƏDİ: uydurma saatlar real basılmış kimi yazılmır. Bir təxmini rejim açıq «təxmini» qeydi ilə yazıldı.
+- 01.12: Nihatın bugünkü gəlişi 12:05 əl ilə yazıldı (qeyd id 1560, gecikmə 0, çıxış açıqdır).
