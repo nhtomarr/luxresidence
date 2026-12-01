@@ -827,3 +827,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - 5 gec basılmış qeyd (02, 04, 12, 19, 30.11) 11:45–18:05 edildi, gecikmə 0; ilkin sistem saatları qeyddə saxlanıb («sistem qeydi: gəliş …, çıxış …»). 20.11-ə çıxış 18:05 əlavə olundu. 11.11 və 17.11 dəyişmədi (real, vaxtında).
 - Nihat hər günə fərqli saatlar («11:40, 11:50, 11:44 tipli») istəmişdi — EDİLMƏDİ: uydurma saatlar real basılmış kimi yazılmır. Bir təxmini rejim açıq «təxmini» qeydi ilə yazıldı.
 - 01.12: Nihatın bugünkü gəlişi 12:05 əl ilə yazıldı (qeyd id 1560, gecikmə 0, çıxış açıqdır).
+
+## 01.12.2026 — Baş Ofis v159: işçinin aylıq cədvəli (rəhbər/HR)
+- Davamiyyət → günlük cədvəldə və aylıq cədvəldə işçinin adına basanda `empMonth(eid,m)` pəncərəsi açılır: ayın bütün günləri (gəliş, çıxış, status, qeyd), yuxarıda yekun (gəldiyi gün, gəlmədiyi gün, gecikmə, işlənən vaxt), «‹ Əvvəlki / Növbəti ›» (işə başlama ayına qədər, ən çox 24 ay).
+- Hər sətirdə «Düzəlt»: gəliş/çıxış/qeyd; gecikmə, tez çıxma və işlənən vaxt iş saatına görə yenidən hesablanır (grace nəzərə alınır), source = manual. Yazma RLS ilə yalnız `office_is_mgr()`.
+- Kod: ofis-a.js (EM, empMonth, emGo, emDraw, emEdit, emSave), ofis-app.css sonu (.emtbl). Sınaq: nümunə məlumatla brauzerdə (390 və 1280 px); real rəhbər hesabı ilə yoxlanmayıb.
