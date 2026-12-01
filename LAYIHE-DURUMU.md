@@ -832,3 +832,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Davamiyyət → günlük cədvəldə və aylıq cədvəldə işçinin adına basanda `empMonth(eid,m)` pəncərəsi açılır: ayın bütün günləri (gəliş, çıxış, status, qeyd), yuxarıda yekun (gəldiyi gün, gəlmədiyi gün, gecikmə, işlənən vaxt), «‹ Əvvəlki / Növbəti ›» (işə başlama ayına qədər, ən çox 24 ay).
 - Hər sətirdə «Düzəlt»: gəliş/çıxış/qeyd; gecikmə, tez çıxma və işlənən vaxt iş saatına görə yenidən hesablanır (grace nəzərə alınır), source = manual. Yazma RLS ilə yalnız `office_is_mgr()`.
 - Kod: ofis-a.js (EM, empMonth, emGo, emDraw, emEdit, emSave), ofis-app.css sonu (.emtbl). Sınaq: nümunə məlumatla brauzerdə (390 və 1280 px); real rəhbər hesabı ilə yoxlanmayıb.
+
+## 01.12.2026 — Baş Ofis v160: işçinin aylıq qeydlərini silmək (rəhbər), 30 günlük geri qaytarma
+- Aylıq cədvəl pəncərəsinin (empMonth) altında «Bu ayın qeydlərini sil» → təsdiq paneli (ad, ay, qeyd sayı) → `att_month_clear(p_emp,p_month)`. Silinən sətirlər `office_att_trash`-a (jsonb) köçür; pəncərədə «Geri qaytar» (`att_month_restore`) 30 gün görünür; dolu günlərə toxunmur. `att_month_trash` siyahını verir. Hamısı yalnız `office_is_mgr()`. Miqrasiya: `att_month_clear_with_trash`.
+- Diqqət: qeydlər silinəndən sonra həmin ayın iş günləri «gəlməyib» kimi görünür (qeyd yoxdursa sistem belə sayır).
+- Sınaq: DB funksiyaları geri qaytarılan tranzaksiyada (21 qeyd silindi → 21 bərpa olundu); UI nümunə məlumatla brauzerdə. Real rəhbər hesabı ilə yoxlanmayıb.

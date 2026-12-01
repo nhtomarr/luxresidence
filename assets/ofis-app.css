@@ -1682,3 +1682,8 @@ body{overscroll-behavior-y:contain}
 .emtbl .btn.sm{min-height:0;height:auto;padding:5px 10px;font-size:12px;line-height:1.3;white-space:nowrap}
 .emtbl td:last-child,.emtbl th:last-child{width:1%;text-align:right}
 @media(max-width:560px){.emtbl{font-size:12.5px}.emtbl th,.emtbl td{padding:7px 5px}.emtbl .btn.sm{padding:5px 7px;font-size:11.5px}.emtbl td:first-child .small{display:block}}
+.emdel{margin-top:12px;display:flex;justify-content:flex-end}
+.btn.emdanger{color:#b42318;border-color:rgba(180,35,24,.35)}
+.btn.emdangerfill{background:#b42318;border-color:#b42318;color:#fff}
+.emconfirm{width:100%;display:grid;gap:8px;padding:12px;border:1px solid rgba(180,35,24,.35);border-radius:12px;background:rgba(180,35,24,.05)}
+.emtrash{margin-top:12px;padding:10px 12px;border:1px dashed var(--line,rgba(0,0,0,.2));border-radius:12px;display:grid;gap:8px}
