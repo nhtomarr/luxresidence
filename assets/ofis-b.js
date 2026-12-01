@@ -2259,7 +2259,7 @@ function attRangeExport(){var f=$('arFrom').value,t=$('arTo').value,eid=+$('arEm
   var D=[['Tarix','Gün','İşçi','İş yeri','Gəliş','Çıxış','Status','Gecikmə (dəq)','Tez çıxma (dəq)','İşlənib (saat)','Gəliş məsafəsi (m)','Qeyd']];
   var O=[['Tarix','İşçi','Növ','Çıxdı','Qayıtdı','Müddət (dəq)','Səbəb / qeyd','Günü çöldə bitirdi','Çatdığı yer (xəritə)']];
   emps.forEach(function(e){var st0=[e.hire_date||'',String(e.created_at||'').slice(0,10)].sort().pop();var plan=0,came=0,lv=0,ab=0,lN=0,lM=0,eM=0,wM=0;
-   days.forEach(function(d){var a=by[e.id+'|'+d],work=(e.workdays||[]).indexOf(isoDow(d))>=0&&!isHol(d)&&d>=st0,l=leaveOn(e.id,d),stx;
+   days.forEach(function(d){var a=by[e.id+'|'+d],work=(e.workdays||[]).indexOf(isoDow(d))>=0&&!isHol(d,e)&&d>=st0,l=leaveOn(e.id,d),stx;
     if(a&&a.check_in){came++;stx=a.late_min?'gecikib':'vaxtında';if(a.late_min){lN++;lM+=a.late_min;}eM+=a.early_min||0;wM+=a.worked_min||0;}
     else if(l){stx=LT[l.type]||'icazəli';}else if(!work){stx=isHol(d)?'bayram':(d<st0?'—':'istirahət');}else if(d>tdy){stx='';}else if(d===tdy){stx='hələ gəlməyib';}else{stx='gəlməyib';}
     if(work&&(d<tdy||(d===tdy&&a&&a.check_in))){plan++;if(l&&!(a&&a.check_in))lv++;}

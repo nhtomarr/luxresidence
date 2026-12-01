@@ -843,3 +843,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - İşarələndi (Nihatın sözü ilə): Aqif Rəhmanov (34), Hüseyn Cəfərzadə (26), Xeyrənsə Rəhmanova (22) — hər üçünün noyabrda 0 qeydi var idi.
 - Raul Cavadov (35) İŞARƏLƏNMƏDİ: noyabrda 17 qeydi var (son qeyd 30.11), «0» deyil — Nihatdan təsdiq gözlənilir.
 - Server tərəfdə `office_forgot_list` hələ att_exempt-ə baxmır (yoxlanmalı).
+
+## 01.12.2026 — Baş Ofis v162: bayram iş yerinə görə (9 noyabr Baş Ofisdə iş günü)
+- `office_holidays.skip_locs int[]` (0 = Baş Ofis, digərləri office_locations.id): bu iş yerlərində həmin gün bayram sayılmır. 09.11.2026 → skip_locs {0}. `office_is_workday(e,d)` və JS `isHol(d,e)` buna baxır (işçi ötürülən 11 yerdə); işçisiz çağırışlar (qrafik planı, «bayram» yazısı) ümumi qalır.
+- Nəticə: Baş Ofisdə noyabr planı 21 gün. 9 noyabrda qeydi olmayan 7 nəfər indi «gəlməyib» görünür: Elida Məmmədli, Esmira Muradəliyeva, Fərid Ömərov, Nihat Ömərov, Saleh İskəndərov, Şəbnəm Seyidova, Türkanə İsmayılova.
+- EDİLMƏDİ: 9 noyabrda gələnlərin gecikməsi yenidən hesablanmadı (o gün bayram sayıldığı üçün hamısında 0 yazılıb) — Nihatın qərarı lazımdır. Ayarlarda skip_locs üçün UI yoxdur (yalnız bazadan).
