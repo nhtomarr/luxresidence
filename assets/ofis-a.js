@@ -1303,6 +1303,7 @@ function renderMe(){var b=$('meBody');if(!EMP){b.innerHTML='<div class="card emp
   '<div class="pgrid" style="margin-top:16px">'+(e.email?'<div><span>Giriş (email)</span><b style="font-size:13px">'+esc(e.email)+'</b></div>':'')+(e.birthday?'<div><span>Ad günü</span><b>'+(+e.birthday.slice(8))+' '+AZM[+e.birthday.slice(5,7)-1]+'</b></div>':'')+(e.hire_date?'<div><span>İşə başlama</span><b>'+dmyS(e.hire_date)+'</b></div>':'')+'</div></div></div>'+pwCard();
  meCalendar();}).catch(err);}
 function monthEnd(m){var y=+m.slice(0,4),mo=+m.slice(5,7);return m+'-'+String(new Date(Date.UTC(y,mo,0)).getUTCDate()).padStart(2,'0');}
+function dmy(d){d=String(d||'');return d.length>=10?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):d;}
 function dmyS(d){return d?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';}
 var ME_M=null;
 function meCalMin(){var a=addMonth(today().slice(0,7),-12),h=EMP&&EMP.hire_date?EMP.hire_date.slice(0,7):a;return h>a?h:a;}
