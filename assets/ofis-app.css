@@ -1687,3 +1687,5 @@ body{overscroll-behavior-y:contain}
 .btn.emdangerfill{background:#b42318;border-color:#b42318;color:#fff}
 .emconfirm{width:100%;display:grid;gap:8px;padding:12px;border:1px solid rgba(180,35,24,.35);border-radius:12px;background:rgba(180,35,24,.05)}
 .emtrash{margin-top:12px;padding:10px 12px;border:1px dashed var(--line,rgba(0,0,0,.2));border-radius:12px;display:grid;gap:8px}
+#lateTbl tr.latesum td{background:rgba(127,127,127,.07)}
+@media(max-width:560px){#lateTbl table{min-width:0;width:100%}#lateTbl th,#lateTbl td{padding:8px 5px;font-size:12.5px;white-space:normal}#lateTbl td:nth-child(2) .small{display:none}#lateTbl td:nth-child(4),#lateTbl td:nth-child(5){white-space:nowrap}}

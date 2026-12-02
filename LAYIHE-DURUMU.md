@@ -857,3 +857,6 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 ## 02.12.2026 — Baş Ofis v164: hesabat çıxarışında gün-gün gecikmələr
 - Hər iki Excel çıxarışına (Davamiyyət → aylıq «tabel-AY.xlsx» və tarix aralığı «davamiyyet-…xlsx») iki vərəq əlavə olundu: «Gecikmələr» (işçi, vəzifə, iş yeri, tarix, gün, iş başlama, gəliş, gecikmə dəq və saat/dəq; hər işçidən sonra «cəmi» sətri, sonda ümumi cəm) və «Gecikmə gün-gün» (işçilər × günlər cədvəli, xanada dəqiqə; 62 gündən uzun aralıqda çıxmır).
 - Kod: ofis-a.js `lateSheets(items,days)`, `xlsxBook()`; monthRows sətirlərinə `lates`; ofis-b.js attRangeExport `LI`. Sınaq: nümunə sətirlərlə node-da (cədvəl və xlsx faylı yarandı); real rəhbər hesabı ilə çıxarış alınmayıb.
+
+## 02.12.2026 — Baş Ofis v165: gecikmələr ekranda (Davamiyyət səhifəsi)
+- Nihat Excel-in ayrı vərəqlərində gecikmələri tapa bilmədi → Davamiyyət → «Aylıq tabel»in altında yeni bölmə «Gecikmələr, gün-gün» (#lateTbl, `renderLates(R)`): işçi, tarix, iş başlama, gəliş, gecikmə; hər işçidən sonra cəmi, sonda ümumi cəm. Yuxarıdakı ay seçiminə bağlıdır. Aylıq tabeldə «N dəfə · …» nişanına basanda həmin işçinin sətrinə sürüşür (`lateGo`). Excel vərəqləri də qalır.
