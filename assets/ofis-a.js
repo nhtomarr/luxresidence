@@ -51,7 +51,7 @@ function start(){$('app').style.display='';var _bl=document.getElementById('boot
  loadAll().then(function(){setTimeout(function(){iosSheetShow(false);},2500);if(!MGR&&EMP&&EMP.lead_rotation&&!document.querySelector('#tabs [data-v=leads]'))$('tabs').querySelector('[data-v=leave]').insertAdjacentHTML('beforebegin','<button data-v="leads">Müraciətlər</button>');var c=new URLSearchParams(location.search).get('c');(function(){var def=new URLSearchParams(location.search).get('qr')&&MGR?'set':((OWNER||(ME.is_admin&&!EMP))?'boss':'today');var saved='';try{saved=sessionStorage.getItem('ofis_tab')||'';}catch(e){}var allowed=tabs.map(function(t){return t[0];});show(saved&&allowed.indexOf(saved)>=0?saved:def);})();if(new URLSearchParams(location.search).get('qr')&&MGR)openQR(+new URLSearchParams(location.search).get('qrloc')||null);if(c)autoCheck(c);});
 }
 /* ---------- POÇT: pilothayat.az poçtu (ayrı tətbiq), Baş Ofis hesabı ilə parolsuz açılır. Yalnız Baş Ofis işçiləri (iş yeri təyin olunmayan). ---------- */
-var MAIL_URL='https://pilot-mail.omrnihat.workers.dev';
+var MAIL_URL='https://mail.pilothayat.az';
 function mailOk(){return !!(EMP&&EMP.active&&!EMP.location_id);}
 function openMail(same){var w=null;if(!same){try{w=window.open('about:blank','_blank');}catch(e){}}
  sb.auth.getSession().then(function(r){var t=r&&r.data&&r.data.session&&r.data.session.access_token;if(!t){if(w)w.close();toast('Əvvəlcə Baş Ofisə daxil olun');return;}var u=MAIL_URL+'/#sso='+encodeURIComponent(t);if(w)w.location.href=u;else location.href=u;}).catch(function(e){if(w)w.close();err(e);});}
