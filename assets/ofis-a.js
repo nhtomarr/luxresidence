@@ -53,6 +53,8 @@ function start(){$('app').style.display='';var _bl=document.getElementById('boot
 /* ---------- POÇT: pilothayat.az poçtu (ayrı tətbiq), Baş Ofis hesabı ilə parolsuz açılır. Yalnız Baş Ofis işçiləri (iş yeri təyin olunmayan). ---------- */
 var MAIL_URL='https://mail.pilothayat.az';
 function mailOk(){return !!(EMP&&EMP.active&&!EMP.location_id);}
+/* menyu işçi kartı yüklənməzdən əvvəl qurulur, ona görə «Poçt» düyməsi kart gələndən sonra əlavə olunur */
+function mailTab(){var t=$('tabs');if(!t||!mailOk()||OWNER||SIMPLE||t.querySelector('button[data-v="poct"]'))return;var b=document.createElement('button');b.dataset.v='poct';b.textContent='Poçt';var me=t.querySelector('button[data-v="me"]');if(me)t.insertBefore(b,me);else t.appendChild(b);try{if(typeof dkBuild==='function')dkBuild();}catch(e){}}
 function openMail(same){var w=null;if(!same){try{w=window.open('about:blank','_blank');}catch(e){}}
  sb.auth.getSession().then(function(r){var t=r&&r.data&&r.data.session&&r.data.session.access_token;if(!t){if(w)w.close();toast('Əvvəlcə Baş Ofisə daxil olun');return;}var u=MAIL_URL+'/#sso='+encodeURIComponent(t);if(w)w.location.href=u;else location.href=u;}).catch(function(e){if(w)w.close();err(e);});}
 function show(v){if(v==='poct'){openMail();return;}if(v!=='chat'&&typeof chatFull==='function'){chatFull(false);CHAT_SEL=null;var _b=document.getElementById('igSelBar');if(_b)_b.remove();}try{sessionStorage.setItem('ofis_tab',v);}catch(e){}document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v);});document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});var ab=document.querySelector('#tabs button.on');if(ab&&ab.scrollIntoView)try{ab.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}
@@ -64,7 +66,7 @@ function loadAll(){return Promise.all([
   MGR?run(sb.from('lux_profiles').select('user_id,email,full_name,perms,is_admin,active')):Promise.resolve([]),MGR?run(sb.from('office_config').select('*').eq('id',1).maybeSingle()):Promise.resolve(null),
   run(sb.from('office_leaves').select('*').order('date_from',{ascending:false})),run(sb.from('office_holidays').select('*').order('day')),
   sb.from('office_locations').select('id,name,lat,lng,radius_m,static_qr,active,sort').order('sort').order('id').then(function(x){return x.data||[];},function(){return [];})
- ]).then(function(r){LOCS=r[8]||[];EMPS=r[0]||[];DEPTS=r[1]||[];POS=r[2]||[];TASKS=r[3]||[];PROFS=r[4]||[];CFG=r[5];LEAVES=r[6]||[];HOL=r[7]||[];EMP=EMPS.find(function(e){return e.user_id===ME.user_id&&e.active;})||null;try{if(new URLSearchParams(location.search).get('poct')==='1'&&mailOk()){openMail(true);}}catch(_){}setTimeout(function(){try{applyBrand();}catch(e){}},0);
+ ]).then(function(r){LOCS=r[8]||[];EMPS=r[0]||[];DEPTS=r[1]||[];POS=r[2]||[];TASKS=r[3]||[];PROFS=r[4]||[];CFG=r[5];LEAVES=r[6]||[];HOL=r[7]||[];EMP=EMPS.find(function(e){return e.user_id===ME.user_id&&e.active;})||null;try{mailTab();if(new URLSearchParams(location.search).get('poct')==='1'&&mailOk()){openMail(true);}}catch(_){}setTimeout(function(){try{applyBrand();}catch(e){}},0);
   SIMPLE=!!(EMP&&EMP.simple_mode&&!MGR);if(SIMPLE){$('tabs').innerHTML=[['today','Bu gün'],['dir','Komanda']].map(function(t){return '<button data-v="'+t[0]+'">'+t[1]+'</button>';}).join('');document.body.classList.add('simple');}}).catch(err);}
 
 /* ---------- BU GÜN / check-in ---------- */

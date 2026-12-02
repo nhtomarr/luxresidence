@@ -220,7 +220,7 @@ feedDraw=function(){_feedDraw0();if(FMODE!=='video')return;var el=$('igPosts');v
 ;
 
 /* ===== "GÜN İŞIĞI": fon + mobil dock ===== */
-var DK_ICO={
+var DK_ICO={poct:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
  today:'<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>',
  boss:'<path d="M3 20h18M6 16V9M11 16V5M16 16v-6M21 16v-3"/>',
  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.6A8.5 8.5 0 1 1 21 11.5z"/>',
