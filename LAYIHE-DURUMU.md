@@ -848,3 +848,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - `office_holidays.skip_locs int[]` (0 = Baş Ofis, digərləri office_locations.id): bu iş yerlərində həmin gün bayram sayılmır. 09.11.2026 → skip_locs {0}. `office_is_workday(e,d)` və JS `isHol(d,e)` buna baxır (işçi ötürülən 11 yerdə); işçisiz çağırışlar (qrafik planı, «bayram» yazısı) ümumi qalır.
 - Nəticə: Baş Ofisdə noyabr planı 21 gün. 9 noyabrda qeydi olmayan 7 nəfər indi «gəlməyib» görünür: Elida Məmmədli, Esmira Muradəliyeva, Fərid Ömərov, Nihat Ömərov, Saleh İskəndərov, Şəbnəm Seyidova, Türkanə İsmayılova.
 - EDİLMƏDİ: 9 noyabrda gələnlərin gecikməsi yenidən hesablanmadı (o gün bayram sayıldığı üçün hamısında 0 yazılıb) — Nihatın qərarı lazımdır. Ayarlarda skip_locs üçün UI yoxdur (yalnız bazadan).
+
+## 02.12.2026 — Baş Ofis v163: aylıq cədvəldə «Günün statusu»
+- Problem: rəhbər aylıq cədvəldə günə «məzuniyyət» qeydi yazırdı, status «gəlməyib» qalırdı (qeyd statusu dəyişmir).
+- Həll: emEdit formasında «Günün statusu» seçimi (Saatlara görə / Məzuniyyət / Ödənişsiz məzuniyyət / Xəstəlik / Ezamiyyət / Uzaqdan iş). Seçiləndə həmin gün üçün təsdiqlənmiş bir günlük sorğu (office_leaves, status approved) yaranır; növ dəyişəndə yenilənir; «Saatlara görə» seçiləndə sorğu silinmir, `rejected` + decision_note «Aylıq cədvəldən ləğv edildi» olur. Çoxgünlük sorğunun içindəki gündə seçim bağlıdır (Sorğular bölməsinə yönləndirir).
+- Məzuniyyət işçinin illik qalığından çıxılır (leaveUsed). Sınaq: nümunə məlumatla brauzerdə (əlavə/dəyiş/ləğv); DB məhdudiyyətləri və RLS yoxlanıb; real rəhbər hesabı ilə yoxlanmayıb.
