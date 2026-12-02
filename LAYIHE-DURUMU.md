@@ -860,3 +860,12 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 
 ## 02.12.2026 — Baş Ofis v165: gecikmələr ekranda (Davamiyyət səhifəsi)
 - Nihat Excel-in ayrı vərəqlərində gecikmələri tapa bilmədi → Davamiyyət → «Aylıq tabel»in altında yeni bölmə «Gecikmələr, gün-gün» (#lateTbl, `renderLates(R)`): işçi, tarix, iş başlama, gəliş, gecikmə; hər işçidən sonra cəmi, sonda ümumi cəm. Yuxarıdakı ay seçiminə bağlıdır. Aylıq tabeldə «N dəfə · …» nişanına basanda həmin işçinin sətrinə sürüşür (`lateGo`). Excel vərəqləri də qalır.
+
+## 02.12.2026 — Pilot Həyat Poçt (pilothayat.az) + Baş Ofis «Poçt» (v166) — YARIMÇIQ
+- Nihatın qərarı: köhnə hostinq poçtu lazım deyil; ünvanlar giriş e-poçtu kimi (ad.soyad@ domen); yalnız Baş Ofis işçiləri (location_id null).
+- Worker **pilot-mail** (Hafizoglu Poçt nüvəsinin surəti; mənbə sourcemap-dən bərpa olundu) — kod /home/claude/pmail/app (repoda DEYİL). D1 `pilot-mail` 7f94c95a-aceb-4f83-a680-9b1030ff094c, R2 `pilot-mail`, vars DOMAIN, SSO_URL/SSO_KEY (Supabase anon), secret VAPID_JWK. Hələlik ünvan: https://pilot-mail.omrnihat.workers.dev. Deploy tokeni: office_secrets.cf_workers_token.
+- Yeni `/api/sso`: Baş Ofis sessiya tokeni Supabase-də yoxlanır → aktiv Baş Ofis işçisi → sessiya; qutu yoxdursa ilk girişdə açılır. Giriş e-poçtu domendən deyilsə D1 settings `sso:<giriş e-poçtu>` xəritəsinə baxılır (Nihatın öz girişi belə xəritələnib → nihat.omerov qutusu).
+- 23 qutu əvvəlcədən açılıb (şifrəsiz, yalnız Baş Ofis ilə giriş); admin: nihat.omerov qutusu. settings.company = «Pilot Həyat».
+- Baş Ofis: menyuda «Poçt» (`mailOk()`, `openMail()`, MAIL_URL), `?poct=1` ilə poçtun giriş ekranından geri keçid.
+- İŞLƏYİR: domen daxili yazışma (işçi ↔ işçi). İŞLƏMİR HƏLƏ: kənara göndərmə və kənardan qəbul.
+- QALIB: (1) DNS-dən köhnə hostinq qeydlərinin silinməsi (MX, SPF, default._domainkey, cpanel/webmail/ftp və s. A qeydləri, mail CNAME) — avtomatik rejim silməyə icazə vermədi; ehtiyat nüsxə: /home/claude/pmail/dns-backup-2026-12-02.json. (2) Cloudflare paneldə Email Routing aç + catch-all → Worker pilot-mail; Email Sending-də domeni qoş (token buna icazəsizdir). (3) mail. subdomeni custom domain kimi (wrangler routes sətri şərhdədir) və MAIL_URL-i dəyiş. (4) Gmail ilə real göndər/al testi. (5) Real işçi hesabı ilə SSO yoxlanmayıb.
