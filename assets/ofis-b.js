@@ -2258,9 +2258,9 @@ function attRangeExport(){var f=$('arFrom').value,t=$('arTo').value,eid=+$('arEm
   var S=[['İşçi','Vəzifə','İş yeri','Plan günləri','Gəlib','İcazəli / məzuniyyət','Gəlməyib','Gecikmə (dəfə)','Gecikmə (dəq)','Tez çıxma (dəq)','İşlənib (saat)','Çöl çıxışı (dəfə)','Davamiyyət %']];
   var D=[['Tarix','Gün','İşçi','İş yeri','Gəliş','Çıxış','Status','Gecikmə (dəq)','Tez çıxma (dəq)','İşlənib (saat)','Gəliş məsafəsi (m)','Qeyd']];
   var O=[['Tarix','İşçi','Növ','Çıxdı','Qayıtdı','Müddət (dəq)','Səbəb / qeyd','Günü çöldə bitirdi','Çatdığı yer (xəritə)']];
-  emps.forEach(function(e){var st0=[e.hire_date||'',String(e.created_at||'').slice(0,10)].sort().pop();var plan=0,came=0,lv=0,ab=0,lN=0,lM=0,eM=0,wM=0;
+  var LI=[];emps.forEach(function(e){var st0=[e.hire_date||'',String(e.created_at||'').slice(0,10)].sort().pop();var plan=0,came=0,lv=0,ab=0,lN=0,lM=0,eM=0,wM=0,lts=[];LI.push({e:e,lates:lts});
    days.forEach(function(d){var a=by[e.id+'|'+d],work=(e.workdays||[]).indexOf(isoDow(d))>=0&&!isHol(d,e)&&d>=st0,l=leaveOn(e.id,d),stx;
-    if(a&&a.check_in){came++;stx=a.late_min?'gecikib':'vaxtında';if(a.late_min){lN++;lM+=a.late_min;}eM+=a.early_min||0;wM+=a.worked_min||0;}
+    if(a&&a.check_in){came++;stx=a.late_min?'gecikib':'vaxtında';if(a.late_min){lN++;lM+=a.late_min;lts.push(a);}eM+=a.early_min||0;wM+=a.worked_min||0;}
     else if(l){stx=LT[l.type]||'icazəli';}else if(!work){stx=isHol(d)?'bayram':(d<st0?'—':'istirahət');}else if(d>tdy){stx='';}else if(d===tdy){stx='hələ gəlməyib';}else{stx='gəlməyib';}
     if(work&&(d<tdy||(d===tdy&&a&&a.check_in))){plan++;if(l&&!(a&&a.check_in))lv++;}
     if(stx==='gəlməyib')ab++;
@@ -2270,7 +2270,7 @@ function attRangeExport(){var f=$('arFrom').value,t=$('arTo').value,eid=+$('arEm
    S.push([e.full_name,(posOf(e)||{}).title||'',locName(e.location_id),plan,came,lv,ab,lN,lM,eM,Math.round(wM/6)/10,eo.length,plan?Math.round(Math.min(came,plan)/plan*100):'']);});
   D=[D[0]].concat(D.slice(1).sort(function(a,b){var x=a[0].split('.').reverse().join(''),y=b[0].split('.').reverse().join('');return x<y?-1:x>y?1:(a[2]<b[2]?-1:1);}));
   var name='davamiyyet-'+f+'_'+t+(eid?'-'+(emps[0]||{}).full_name:'')+'.xlsx';
-  function go(){var wb=XLSX.utils.book_new();[['Xülasə',S,[26,22,16,12,8,16,10,13,13,14,13,14,12]],['Günlər',D,[11,6,24,16,8,8,16,12,13,12,14,30]],['Çöl çıxışları',O,[11,24,9,8,10,12,34,16,40]]].forEach(function(x){var ws=XLSX.utils.aoa_to_sheet(x[1]);ws['!cols']=x[2].map(function(w){return {wch:w};});ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,x[1].length-1),c:x[1][0].length-1}})};XLSX.utils.book_append_sheet(wb,ws,x[0]);});XLSX.writeFile(wb,name.replace(/\s+/g,'_'));closeModal();toast('Hesabat yükləndi');}
+  function go(){var wb=XLSX.utils.book_new();[['Xülasə',S,[26,22,16,12,8,16,10,13,13,14,13,14,12]]].concat(typeof lateSheets==='function'?lateSheets(LI,days):[]).concat([['Günlər',D,[11,6,24,16,8,8,16,12,13,12,14,30]],['Çöl çıxışları',O,[11,24,9,8,10,12,34,16,40]]]).forEach(function(x){var ws=XLSX.utils.aoa_to_sheet(x[1]);ws['!cols']=x[2].map(function(w){return {wch:w};});if(x[0].indexOf('Gecikmə')!==0)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,x[1].length-1),c:x[1][0].length-1}})};XLSX.utils.book_append_sheet(wb,ws,x[0]);});XLSX.writeFile(wb,name.replace(/\s+/g,'_'));closeModal();toast('Hesabat yükləndi');}
   if(window.XLSX)go();else{var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=go;s.onerror=function(){btn.disabled=false;btn.textContent='Excel yüklə';toast('Excel modulu yüklənmədi');};document.head.appendChild(s);}
  }).catch(function(e){btn.disabled=false;btn.textContent='Excel yüklə';err(e);});}
 

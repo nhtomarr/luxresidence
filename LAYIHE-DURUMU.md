@@ -853,3 +853,7 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Problem: rəhbər aylıq cədvəldə günə «məzuniyyət» qeydi yazırdı, status «gəlməyib» qalırdı (qeyd statusu dəyişmir).
 - Həll: emEdit formasında «Günün statusu» seçimi (Saatlara görə / Məzuniyyət / Ödənişsiz məzuniyyət / Xəstəlik / Ezamiyyət / Uzaqdan iş). Seçiləndə həmin gün üçün təsdiqlənmiş bir günlük sorğu (office_leaves, status approved) yaranır; növ dəyişəndə yenilənir; «Saatlara görə» seçiləndə sorğu silinmir, `rejected` + decision_note «Aylıq cədvəldən ləğv edildi» olur. Çoxgünlük sorğunun içindəki gündə seçim bağlıdır (Sorğular bölməsinə yönləndirir).
 - Məzuniyyət işçinin illik qalığından çıxılır (leaveUsed). Sınaq: nümunə məlumatla brauzerdə (əlavə/dəyiş/ləğv); DB məhdudiyyətləri və RLS yoxlanıb; real rəhbər hesabı ilə yoxlanmayıb.
+
+## 02.12.2026 — Baş Ofis v164: hesabat çıxarışında gün-gün gecikmələr
+- Hər iki Excel çıxarışına (Davamiyyət → aylıq «tabel-AY.xlsx» və tarix aralığı «davamiyyet-…xlsx») iki vərəq əlavə olundu: «Gecikmələr» (işçi, vəzifə, iş yeri, tarix, gün, iş başlama, gəliş, gecikmə dəq və saat/dəq; hər işçidən sonra «cəmi» sətri, sonda ümumi cəm) və «Gecikmə gün-gün» (işçilər × günlər cədvəli, xanada dəqiqə; 62 gündən uzun aralıqda çıxmır).
+- Kod: ofis-a.js `lateSheets(items,days)`, `xlsxBook()`; monthRows sətirlərinə `lates`; ofis-b.js attRangeExport `LI`. Sınaq: nümunə sətirlərlə node-da (cədvəl və xlsx faylı yarandı); real rəhbər hesabı ilə çıxarış alınmayıb.
