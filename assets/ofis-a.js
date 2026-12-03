@@ -29,7 +29,7 @@ function isoDow(dstr){var d=new Date(dstr+'T12:00:00Z').getUTCDay();return d===0
 function hmin(m){m=m||0;var h=Math.floor(m/60),mm=m%60;return h?(h+' saat'+(mm?' '+mm+' dəq':'')):(mm+' dəq');}
 function empName(id){var e=EMPS.find(function(x){return x.id===id;});return e?e.full_name:'—';}
 function posOf(e){var p=POS.find(function(x){return x.id===e.position_id;});return p;}
-function err(e){toast((e&&e.message)||'Xəta baş verdi');console.warn(e);}
+function err(e){var m=(e&&e.message)||'Xəta baş verdi';if(/Failed to fetch|NetworkError|Load failed|network connection/i.test(m))m='Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin';toast(m);console.warn(e);}
 function run(q){return q.then(function(r){if(r.error)throw r.error;return r.data;});}
 
 /* ---------- start ---------- */
