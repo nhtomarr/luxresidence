@@ -112,7 +112,7 @@ function wday(iso){var p=iso.split('-');return AZW[new Date(Date.UTC(+p[0],+p[1]
 function mLast(ym){var p=ym.split('-');return new Date(Date.UTC(+p[0],+p[1],0)).getUTCDate();}
 function mShift(ym,k){var p=ym.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1+k,1));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1);}
 function mName(ym){return AZM[+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
-function tot(p){var s={min:0,days:0,noOut:0};(p.days||[]).forEach(function(d){s.days++;s.min+=d.min||0;if(d.st==='no_out')s.noOut++;});return s;}
+function tot(p){var s={min:0,days:0,noOut:0};(p.days||[]).forEach(function(d){s.days++;s.min+=d.min||0;if(d.st==='no_out'||d.st==='no_in')s.noOut++;});return s;}
 function fail(e){view.innerHTML='<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.</div>';try{console.error(e);}catch(_){}}
 function rpc(n,a){return sb.rpc(n,a||{}).then(function(r){if(r.error)throw r.error;return r.data;});}
 
@@ -120,11 +120,11 @@ function loadToday(){view.innerHTML='<div class="load">Yüklənir…</div>';
   var now=new Date(),b=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku'}).format(now);
   return rpc('tk_report',{p_from:b,p_to:b}).then(function(d){TODAY=d;renderToday();}).catch(fail);}
 function renderToday(){var d=TODAY,on=[],left=[],off=[],rest=[];
-  d.people.forEach(function(p){var x=(p.days||[])[0];if(!x){if(p.kind==='isci')off.push(p);else if(p.kind==='novbe')rest.push(p);return;}(x.st==='ok'?left:on).push({p:p,x:x});});
-  on.sort(function(a,b){return a.x.in<b.x.in?-1:1;});left.sort(function(a,b){return a.p.name.localeCompare(b.p.name,'az');});
+  d.people.forEach(function(p){var x=(p.days||[])[0];if(!x){if(p.kind==='isci')off.push(p);else if(p.kind==='novbe')rest.push(p);return;}(x.st==='ok'||x.st==='no_in'?left:on).push({p:p,x:x});});
+  on.sort(function(a,b){return (a.x.in||'')<(b.x.in||'')?-1:1;});left.sort(function(a,b){return a.p.name.localeCompare(b.p.name,'az');});
   var h='<div class="sum"><div><b>'+on.length+'</b><span>işdədir</span></div><div><b>'+left.length+'</b><span>çıxıb</span></div><div><b>'+off.length+'</b><span>gəlməyib</span></div></div>';
   h+='<p class="note" style="margin:0 2px 12px">'+dmy(d.today)+', '+wday(d.today)+' · saat '+esc(d.now)+'</p>';
-  function row(o){var p=o.p,x=o.x,open=x.st!=='ok';
+  function row(o){var p=o.p,x=o.x,open=x.st!=='ok'&&x.st!=='no_in';if(x.st==='no_in')return '<div class="row"><div class="n"><b>'+esc(p.name)+'</b><span>'+(p.pos?esc(p.pos)+' · ':'')+'gəliş qeyd olunmayıb · çıxıb '+esc(x.out)+'</span></div><div class="v"><b>—</b><span>iş vaxtı</span></div></div>';
     return '<div class="row"><div class="n"><b>'+esc(p.name)+'</b><span>'+(p.pos?esc(p.pos)+' · ':'')+'gəlib '+esc(x.in)+(open?'':' · çıxıb '+esc(x.out))+'</span></div><div class="v"><b>'+dur(x.min)+'</b><span>'+(open?'<span class="tag ok">işdədir</span>':'iş vaxtı')+'</span></div></div>';}
   if(on.length)h+='<h2>İşdə olanlar</h2><div class="list">'+on.map(row).join('')+'</div>';
   if(left.length)h+='<h2>Çıxanlar</h2><div class="list">'+left.map(row).join('')+'</div>';
@@ -143,19 +143,19 @@ function mHead(){var cur=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku'})
 function renderMonth(){if(PERS)return renderPerson();
   var d=REP,emp=[],ext=[];d.people.forEach(function(p){(p.kind==='podratci'?ext:emp).push(p);});
   function row(p){var s=tot(p);
-    return '<button type="button" class="row'+(s.days?'':' off')+'" data-p="'+esc(p.id)+'"><div class="n"><b>'+esc(p.name)+'</b><span>'+(s.days?s.days+' gün gəlib'+(s.noOut?' · <span class="tag bad">'+s.noOut+' gün çıxışsız</span>':''):'bu ay keçidi yoxdur')+'</span></div><div class="v"><b>'+(s.days?dur(s.min):'—')+'</b></div><span class="go" aria-hidden="true">›</span></button>';}
+    return '<button type="button" class="row'+(s.days?'':' off')+'" data-p="'+esc(p.id)+'"><div class="n"><b>'+esc(p.name)+'</b><span>'+(s.days?s.days+' gün gəlib'+(s.noOut?' · <span class="tag bad">'+s.noOut+' gün natamam</span>':''):'bu ay keçidi yoxdur')+'</span></div><div class="v"><b>'+(s.days?dur(s.min):'—')+'</b></div><span class="go" aria-hidden="true">›</span></button>';}
   var all=0;emp.forEach(function(p){all+=tot(p).min;});
-  var h=mHead()+'<div class="sum"><div><b>'+emp.filter(function(p){return tot(p).days;}).length+'</b><span>nəfər işləyib</span></div><div><b>'+Math.round(all/60)+'</b><span>saat cəmi</span></div><div><b>'+emp.reduce(function(a,p){return a+tot(p).noOut;},0)+'</b><span>çıxışsız gün</span></div></div>';
+  var h=mHead()+'<div class="sum"><div><b>'+emp.filter(function(p){return tot(p).days;}).length+'</b><span>nəfər işləyib</span></div><div><b>'+Math.round(all/60)+'</b><span>saat cəmi</span></div><div><b>'+emp.reduce(function(a,p){return a+tot(p).noOut;},0)+'</b><span>natamam gün</span></div></div>';
   h+='<h2>İşçilər</h2><div class="list">'+(emp.length?emp.map(row).join(''):'<div class="empty">Siyahı boşdur.</div>')+'</div>';
   if(ext.length)h+='<h2>Podratçılar (cihazda qeydiyyatda olanlar)</h2><div class="list">'+ext.map(row).join('')+'</div>';
-  h+='<p class="note">Ada toxunun — günbəgün gəliş və çıxış saatları açılır. «Çıxışsız gün» — gəliş yazılıb, çıxışda cihazdan keçilməyib; həmin günün saatı cəmə daxil deyil.</p>';
+  h+='<p class="note">Ada toxunun — günbəgün gəliş və çıxış saatları açılır. «Natamam gün» — gəliş və ya çıxışdan biri cihazda yazılmayıb; həmin günün saatı cəmə daxil deyil.</p>';
   view.innerHTML=h;}
 function renderPerson(){var p=PERS,s=tot(p),days=(p.days||[]).slice().reverse();
   var h='<button type="button" class="back" data-back="1">‹ Siyahıya qayıt</button><div class="pers"><h3>'+esc(p.name)+'</h3><p>'+(p.pos?esc(p.pos)+' · ':'')+mName(YM)+'</p></div>';
-  h+='<div class="sum"><div><b>'+s.days+'</b><span>gün gəlib</span></div><div><b>'+Math.floor(s.min/60)+'</b><span>saat'+(s.min%60?' '+(s.min%60)+' dəq':'')+'</span></div><div><b>'+s.noOut+'</b><span>çıxışsız gün</span></div></div>';
+  h+='<div class="sum"><div><b>'+s.days+'</b><span>gün gəlib</span></div><div><b>'+Math.floor(s.min/60)+'</b><span>saat'+(s.min%60?' '+(s.min%60)+' dəq':'')+'</span></div><div><b>'+s.noOut+'</b><span>natamam gün</span></div></div>';
   h+='<div class="list">'+(days.length?days.map(function(x){
-    var t=x.st==='ok'?'gəlib '+esc(x.in)+' · çıxıb '+esc(x.out):x.st==='open'?'gəlib '+esc(x.in)+' · <span class="tag ok">işdədir</span>':'gəlib '+esc(x.in)+' · <span class="tag bad">çıxış qeyd olunmayıb</span>';
-    return '<div class="day"><span class="d">'+dmy(x.d)+', '+wday(x.d)+'</span><span class="h">'+(x.st==='no_out'?'—':dur(x.min))+'</span><span class="t">'+t+'</span></div>';}).join(''):'<div class="empty">Bu ay keçidi yoxdur.</div>')+'</div>';
+    var t=x.st==='no_in'?'<span class="tag bad">gəliş qeyd olunmayıb</span> · çıxıb '+esc(x.out):x.st==='ok'?'gəlib '+esc(x.in)+' · çıxıb '+esc(x.out):x.st==='open'?'gəlib '+esc(x.in)+' · <span class="tag ok">işdədir</span>':'gəlib '+esc(x.in)+' · <span class="tag bad">çıxış qeyd olunmayıb</span>';
+    return '<div class="day"><span class="d">'+dmy(x.d)+', '+wday(x.d)+'</span><span class="h">'+(x.st==='no_out'||x.st==='no_in'?'—':dur(x.min))+'</span><span class="t">'+t+'</span></div>';}).join(''):'<div class="empty">Bu ay keçidi yoxdur.</div>')+'</div>';
   view.innerHTML=h;window.scrollTo(0,0);}
 
 function loadPay(){view.innerHTML='<div class="load">Yüklənir…</div>';
