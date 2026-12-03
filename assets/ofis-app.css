@@ -1689,3 +1689,6 @@ body{overscroll-behavior-y:contain}
 .emtrash{margin-top:12px;padding:10px 12px;border:1px dashed var(--line,rgba(0,0,0,.2));border-radius:12px;display:grid;gap:8px}
 #lateTbl tr.latesum td{background:rgba(127,127,127,.07)}
 @media(max-width:560px){#lateTbl table{min-width:0;width:100%}#lateTbl th,#lateTbl td{padding:8px 5px;font-size:12.5px;white-space:normal}#lateTbl td:nth-child(2) .small{display:none}#lateTbl td:nth-child(4),#lateTbl td:nth-child(5){white-space:nowrap}}
+#absTbl .absd span{display:inline-block;padding:2px 7px;margin:1px 0;border-radius:6px;background:rgba(127,127,127,.12);font-size:12.5px;font-variant-numeric:tabular-nums}
+#absTbl .absd{white-space:normal;line-height:1.9}
+@media(max-width:560px){#absTbl table{min-width:0;width:100%}#absTbl th,#absTbl td{padding:8px 5px;font-size:12.5px;white-space:normal}}
