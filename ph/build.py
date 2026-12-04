@@ -77,7 +77,7 @@ rep("location.href='/komendant'", "location.href=KPATH")
 rep("location.origin+'/komendant?g='", "location.origin+KPATH+'?g='")
 rep("location.origin+'/komendant\\nGiriş: '", "location.origin+KPATH+'\\nGiriş: '")
 rep("location.origin+'/komendant</b>", "location.origin+KPATH+'</b>")
-rep("luxAuth({perms:['komendant','komendant_kassa','sakin'],title:'Komendantlıq'", "luxAuth({perms:['ph_komendant','ph_komendant_kassa','ph_sakin'],title:'Kommunal',sub:'Pilot Həyat · sakin və ya komendantlıq hesabı ilə daxil olun',bg:'#f6f4ef',logo:'/assets/ph/logo.png'")
+rep("luxAuth({perms:['komendant','komendant_kassa','sakin'],title:'Komendantlıq'", "luxAuth({perms:['ph_komendant','ph_komendant_kassa','ph_sakin'],title:'Kommunal',bg:'#f6f4ef',logo:'/assets/ph/logo.png'")
 rep("accent:'#ba4d2c',onReady:function(c,me){sb=c;", "accent:'#2f5d50',onReady:function(c,me){sb=phWrap(c);")
 rep("CASH=me.is_admin||p.indexOf('komendant_kassa')>=0;STAFF=CASH||p.indexOf('komendant')>=0;RES=!STAFF&&p.indexOf('sakin')>=0;",
     "CASH=me.is_admin||p.indexOf('ph_komendant_kassa')>=0;STAFF=CASH||p.indexOf('ph_komendant')>=0;RES=!STAFF&&p.indexOf('ph_sakin')>=0;")
