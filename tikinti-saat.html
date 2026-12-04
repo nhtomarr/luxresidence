@@ -35,7 +35,7 @@ header{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
 header h1{font:500 24px/1.2 inherit;margin:0;flex:1;font-family:inherit}
 header h1 small{display:block;font-size:16px;color:var(--t3);font-weight:400;margin-top:2px}
 .out{border:1px solid var(--line);background:transparent;border-radius:12px;padding:12px 16px;font-size:17px;color:var(--t2)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
 .tabs button{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:16px 8px;font-size:19px;font-weight:500;color:var(--t2);min-height:60px}
 .tabs button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-on)}
 .tabs button:focus-visible,.out:focus-visible,.row:focus-visible,.mnav button:focus-visible,.back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -80,7 +80,47 @@ button.row:active{background:var(--line2)}
 #luxAuth button{font-size:19px!important;padding:17px!important;font-weight:500!important}
 #luxAuth .rm{font-size:17px!important}#luxAuth .e{font-size:16px!important}
 .lux-me{display:none!important}
-@media (max-width:420px){body{font-size:17px}.tabs button{font-size:17px;padding:14px 4px}.sum b{font-size:30px}.row{padding:13px 12px}}
+@media (max-width:420px){body{font-size:17px}.tabs button{font-size:16px;padding:14px 2px}.frow{grid-template-columns:1fr}.repdoc{padding:16px 12px}.sum b{font-size:30px}.row{padding:13px 12px}}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{display:block;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px 12px}
+.fld span{display:block;font-size:16px;color:var(--t2);margin-bottom:4px}
+.fld input{width:100%;font:500 20px/1.3 inherit;color:var(--t1);background:transparent;border:0;padding:4px 0;min-height:40px;color-scheme:light dark}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.quick button,.mini{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;font-size:17px;color:var(--t2);min-height:52px}
+.chk{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line2);min-height:64px;cursor:pointer}
+.chk:first-child{border-top:0}
+.chk input{width:28px;height:28px;flex:none;accent-color:var(--acc);margin:0}
+.chk b{display:block;font-weight:500;font-size:19px;overflow-wrap:anywhere}
+.chk small{display:block;font-size:16px;color:var(--t2);margin-top:2px}
+.h2row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.h2row .mini{padding:8px 14px;min-height:44px;font-size:16px;margin-bottom:8px}
+.big{display:block;width:100%;border:0;background:var(--acc);color:var(--acc-on);border-radius:var(--r);padding:18px;font-size:20px;font-weight:500;min-height:64px;margin-top:20px}
+.big:disabled{opacity:.45;cursor:default}
+.big:focus-visible,.quick button:focus-visible,.mini:focus-visible,.chk input:focus-visible,.fld input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acts{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-bottom:16px}
+.acts .back{margin:0}.acts .big{margin:0}
+.repdoc{background:#fff;color:#1c1410;border:1px solid var(--line);border-radius:var(--r);padding:28px 28px 32px;font-size:15px;line-height:1.45}
+.repdoc .rh{display:flex;align-items:center;gap:20px;border-bottom:1px solid #cfc6bc;padding-bottom:16px;margin-bottom:16px}
+.repdoc .rh img{height:76px;width:auto;flex:none}
+.repdoc h1{font:500 22px/1.25 inherit;margin:0 0 4px;color:#1c1410}
+.repdoc .rs{margin:0;color:#5b4a3d;font-size:14px}
+.repdoc h2{font:500 17px/1.3 inherit;color:#1c1410;margin:22px 0 8px}
+.repdoc h3{font:500 15px/1.3 inherit;margin:18px 0 6px}
+.repdoc h3 span{font-weight:400;color:#5b4a3d}
+.repdoc p{margin:0 0 8px}
+.repdoc .tw{overflow-x:auto}
+.repdoc table{width:100%;border-collapse:collapse;font-size:14px}
+.repdoc th,.repdoc td{border:1px solid #cfc6bc;padding:6px 8px;text-align:left;vertical-align:top}
+.repdoc th{background:#f3ede6;font-weight:500}
+.repdoc td.r,.repdoc th.r{text-align:right;white-space:nowrap}
+.repdoc tr.tt td{font-weight:500;background:#faf6f1}
+.repdoc .bad{color:#9b2c1f}
+.repdoc h2,.repdoc h3{break-after:avoid}.repdoc tr{break-inside:avoid}
+.repdoc .sg{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:36px;break-inside:avoid}
+.repdoc .sg div{font-size:14px}
+.repdoc .sg i{display:block;border-bottom:1px solid #1c1410;height:34px;margin-bottom:4px}
+.repdoc .rn{font-size:13px;color:#5b4a3d;margin-top:14px}
+@media print{header,.noprint{display:none!important}.wrap{max-width:none;padding:0}.repdoc{border:0;border-radius:0;padding:0;font-size:12px}.repdoc table{font-size:11.5px}.repdoc .tw{overflow:visible}.repdoc th,.repdoc tr.tt td{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm 12mm}}
 @media print{.tabs,.out,.mnav button,.back,.row .go{display:none!important}body{background:#fff;color:#000;font-size:13px}.list,.sum div{border-color:#bbb}.row{min-height:0;padding:6px 8px}.row .n b,.row .v b{font-size:13px}}
 </style>
 </head>
@@ -94,6 +134,7 @@ button.row:active{background:var(--line2)}
     <button type="button" role="tab" data-t="today" aria-selected="true">Bu gün</button>
     <button type="button" role="tab" data-t="month" aria-selected="false">Ay üzrə</button>
     <button type="button" role="tab" data-t="pay" aria-selected="false">Maaş</button>
+    <button type="button" role="tab" data-t="rep" aria-selected="false">Hesabat</button>
   </div>
   <main id="view"><div class="load">Yüklənir…</div></main>
 </div>
@@ -102,7 +143,7 @@ button.row:active{background:var(--line2)}
 'use strict';
 var AZM=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'],
     AZW=['bazar','bazar ertəsi','çərşənbə axşamı','çərşənbə','cümə axşamı','cümə','şənbə'];
-var sb=null,TAB='today',TODAY=null,YM=null,REP=null,PAY=null,PERS=null,PAYP=null,view=document.getElementById('view');
+var sb=null,RF=null,ME_NAME='',TAB='today',TODAY=null,YM=null,REP=null,PAY=null,PERS=null,PAYP=null,view=document.getElementById('view');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function pad(n){return String(n).padStart(2,'0');}
 /* dəqiqə → «9 saat 35 dəq» */
@@ -171,20 +212,75 @@ function renderPay(){if(!PAY.length){view.innerHTML='<div class="list"><div clas
   h+='<p class="note">«Alıb» — işçi maaşı alarkən kassadakı cihazda barmaq izi ilə təsdiqləyib; tarix və saat həmin anı göstərir.</p>';
   view.innerHTML=h;}
 
+/* ── Hesabat: dövr, işçilər və bölmələr quş ilə seçilir; LUX Residence loqolu çap sənədi ── */
+var ROPT=[['sum','Ümumi cədvəl','hər işçi: neçə gün gəlib, cəmi saat'],['days','Günbəgün gəliş və çıxış','hər işçinin hər günü ayrıca'],['bad','Natamam günlər','gəliş və ya çıxışı yazılmayan günlər'],['pay','Maaş verilişi','kim alıb, kim gözləyir'],['sign','İmza yeri','hazırlayan və təsdiq edən üçün']];
+function bakuToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku'}).format(new Date());}
+function dDiff(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);}
+function repInit(){if(RF)return;var cur=bakuToday(),o={sum:1,days:1,bad:1,pay:0,sign:1};try{var s=JSON.parse(localStorage.getItem('tk_rep_opt')||'null');if(s)ROPT.forEach(function(x){if(x[0] in s)o[x[0]]=s[x[0]]?1:0;});}catch(_){}
+  RF={from:cur.slice(0,7)+'-01',to:cur,opt:o,sel:null,data:null,err:'',doc:false};}
+function loadRep(){repInit();RF.doc=false;var cur=bakuToday();
+  if(!RF.from||!RF.to||RF.to<RF.from){RF.err='Tarixləri düzgün seçin: başlanğıc sondan əvvəl olmalıdır.';RF.data=null;return renderRepForm();}
+  if(dDiff(RF.from,RF.to)>100){RF.err='Bir hesabat ən çox 100 günü əhatə edə bilər. Dövrü qısaldın.';RF.data=null;return renderRepForm();}
+  RF.err='';view.innerHTML='<div class="load">Yüklənir…</div>';
+  return rpc('tk_report',{p_from:RF.from,p_to:RF.to>cur?cur:RF.to}).then(function(d){RF.data=d;var old=RF.sel||{};RF.sel={};
+    d.people.forEach(function(p){RF.sel[p.id]=(p.id in old)?old[p.id]:(p.kind!=='podratci');});renderRepForm();}).catch(fail);}
+function repPicked(){return RF.data?RF.data.people.filter(function(p){return RF.sel[p.id];}):[];}
+function renderRepForm(){var cur=bakuToday(),d=RF.data,ps=d?d.people:[],n=repPicked().length;
+  var h='<div class="frow"><label class="fld"><span>Başlanğıc tarix</span><input type="date" id="rfFrom" value="'+esc(RF.from)+'" max="'+cur+'"></label><label class="fld"><span>Son tarix</span><input type="date" id="rfTo" value="'+esc(RF.to)+'" max="'+cur+'"></label></div>';
+  h+='<div class="quick"><button type="button" data-rq="0">Bu ay</button><button type="button" data-rq="-1">Keçən ay</button><button type="button" data-rq="w">Son 7 gün</button></div>';
+  if(RF.err)h+='<p class="note"><span class="tag bad">'+esc(RF.err)+'</span></p>';
+  if(d){h+='<div class="h2row"><h2>İşçilər · '+n+' seçilib</h2><button type="button" class="mini" data-rall="'+(n===ps.length?0:1)+'">'+(n===ps.length?'Heç biri':'Hamısı')+'</button></div>';
+    h+='<div class="list">'+(ps.length?ps.map(function(p){var s=tot(p);return '<label class="chk"><input type="checkbox" data-rs="'+esc(p.id)+'"'+(RF.sel[p.id]?' checked':'')+'><span><b>'+esc(p.name)+'</b><small>'+(p.kind==='podratci'?'Podratçı · ':(p.pos?esc(p.pos)+' · ':''))+(s.days?s.days+' gün · '+dur(s.min):'bu dövrdə keçidi yoxdur')+'</small></span></label>';}).join(''):'<div class="empty">Siyahı boşdur.</div>')+'</div>';
+    h+='<h2>Hesabatda nə olsun</h2><div class="list">'+ROPT.map(function(o){return '<label class="chk"><input type="checkbox" data-ro="'+o[0]+'"'+(RF.opt[o[0]]?' checked':'')+'><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span></label>';}).join('')+'</div>';
+    h+='<button type="button" class="big" data-rgo="1"'+(n&&ROPT.some(function(o){return o[0]!=='sign'&&RF.opt[o[0]];})?'':' disabled')+'>Hesabatı hazırla</button>';
+    h+='<p class="note">İşçiləri və bölmələri quş qoyaraq seçin. Hazır hesabatı çap etmək və ya PDF kimi saxlamaq olar.</p>';}
+  view.innerHTML=h;}
+function repGo(){var need=RF.opt.pay&&!PAY;view.innerHTML='<div class="load">Hazırlanır…</div>';
+  return (need?rpc('tk_pay').then(function(d){PAY=d||[];}):Promise.resolve()).then(function(){RF.doc=true;renderRepDoc();}).catch(fail);}
+function wshort(iso){var p=iso.split('-');return ['B.','B.e.','Ç.a.','Ç.','C.a.','C.','Ş.'][new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()];}
+function hm(m){m=Math.max(0,Math.round(m||0));return Math.floor(m/60)+':'+pad(m%60);}
+function renderRepDoc(){var d=RF.data,ps=repPicked(),o=RF.opt,sec=0,T={days:0,full:0,bad:0,min:0};
+  var st=ps.map(function(p){var s={p:p,days:0,full:0,bad:0,min:0};(p.days||[]).forEach(function(x){s.days++;if(x.st==='no_out'||x.st==='no_in')s.bad++;else{s.full++;s.min+=x.min||0;}});T.days+=s.days;T.full+=s.full;T.bad+=s.bad;T.min+=s.min;return s;});
+  var role=function(p){return p.kind==='podratci'?'Podratçı':(p.pos||'');},now=new Date(),made=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Baku',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(now).replace(',','');
+  var h='<div class="acts noprint"><button type="button" class="back" data-rback="1">‹ Seçimə qayıt</button><button type="button" class="big" data-rprint="1">Çap et və ya PDF saxla</button></div>';
+  h+='<article class="repdoc"><div class="rh"><img src="/assets/logo-dark.png" alt="LUX Residence"><div><h1>İş saatları üzrə hesabat</h1><p class="rs">LUX Tikinti · '+dmy(d.from)+' — '+dmy(d.to)+'</p><p class="rs">'+ps.length+' nəfər · hazırlanıb '+esc(made)+'</p></div></div>';
+  if(o.sum){sec++;h+='<h2>'+sec+'. Ümumi cədvəl</h2><div class="tw"><table><tr><th class="r">№</th><th>İşçi</th><th>Vəzifə</th><th class="r">Gəldiyi gün</th><th class="r">Tam gün</th><th class="r">Natamam gün</th><th class="r">Cəmi saat</th></tr>'+st.map(function(s,i){return '<tr><td class="r">'+(i+1)+'</td><td>'+esc(s.p.name)+'</td><td>'+esc(role(s.p))+'</td><td class="r">'+s.days+'</td><td class="r">'+s.full+'</td><td class="r'+(s.bad?' bad':'')+'">'+s.bad+'</td><td class="r">'+(s.days?dur(s.min):'—')+'</td></tr>';}).join('')+'<tr class="tt"><td></td><td colspan="2">Cəmi</td><td class="r">'+T.days+'</td><td class="r">'+T.full+'</td><td class="r">'+T.bad+'</td><td class="r">'+dur(T.min)+'</td></tr></table></div>';}
+  if(o.days){sec++;h+='<h2>'+sec+'. Günbəgün gəliş və çıxış</h2>';st.forEach(function(s){var p=s.p;h+='<div class="pb"><h3>'+esc(p.name)+(role(p)?' <span>· '+esc(role(p))+'</span>':'')+'</h3>';
+    if(!s.days){h+='<p class="rs">Bu dövrdə cihazda keçidi yoxdur.</p></div>';return;}
+    h+='<div class="tw"><table><tr><th>Tarix</th><th class="r">Gəliş</th><th class="r">Çıxış</th><th class="r">Saat</th><th>Qeyd</th></tr>'+(p.days||[]).map(function(x){var bad=x.st==='no_out'||x.st==='no_in';return '<tr><td>'+dmy(x.d)+', '+wshort(x.d)+'</td><td class="r">'+(x.in?esc(x.in):'—')+'</td><td class="r">'+(x.out?esc(x.out):'—')+'</td><td class="r">'+(bad?'—':hm(x.min))+'</td><td'+(bad?' class="bad"':'')+'>'+(x.st==='no_in'?'gəliş yazılmayıb':x.st==='no_out'?'çıxış yazılmayıb':x.st==='open'?'işdədir':'')+'</td></tr>';}).join('')+'<tr class="tt"><td colspan="3">Cəmi: '+s.days+' gün'+(s.bad?', onlardan '+s.bad+' natamam':'')+'</td><td class="r">'+hm(s.min)+'</td><td></td></tr></table></div></div>';});}
+  if(o.bad){sec++;var bl=[];st.forEach(function(s){(s.p.days||[]).forEach(function(x){if(x.st==='no_out'||x.st==='no_in')bl.push({n:s.p.name,x:x});});});bl.sort(function(a,b){return a.x.d<b.x.d?-1:a.x.d>b.x.d?1:a.n.localeCompare(b.n,'az');});
+    h+='<h2>'+sec+'. Natamam günlər</h2>'+(bl.length?'<div class="tw"><table><tr><th class="r">№</th><th>Tarix</th><th>İşçi</th><th class="r">Gəliş</th><th class="r">Çıxış</th><th>Çatışmayan</th></tr>'+bl.map(function(b,i){return '<tr><td class="r">'+(i+1)+'</td><td>'+dmy(b.x.d)+', '+wshort(b.x.d)+'</td><td>'+esc(b.n)+'</td><td class="r">'+(b.x.in?esc(b.x.in):'—')+'</td><td class="r">'+(b.x.out?esc(b.x.out):'—')+'</td><td>'+(b.x.st==='no_in'?'gəliş':'çıxış')+'</td></tr>';}).join('')+'</table></div>':'<p>Seçilmiş dövrdə natamam gün yoxdur.</p>');}
+  if(o.pay){sec++;var names={};ps.forEach(function(p){names[p.name]=1;});var pers=(PAY||[]).filter(function(q){return q.period>=d.from.slice(0,7)&&q.period<=d.to.slice(0,7);}).reverse();
+    h+='<h2>'+sec+'. Maaş verilişi</h2>';if(!pers.length)h+='<p>Bu dövr üçün maaş siyahısı yaradılmayıb.</p>';
+    pers.forEach(function(q){var rows=(q.rows||[]).filter(function(r){return names[r.name];}),amt=rows.some(function(r){return +r.amount>0;});
+      h+='<div class="pb"><h3>'+mName(q.period)+'</h3>'+(rows.length?'<div class="tw"><table><tr><th class="r">№</th><th>İşçi</th><th>Vəziyyət</th><th>Təsdiq vaxtı</th>'+(amt?'<th class="r">Məbləğ</th>':'')+'</tr>'+rows.map(function(r,i){var ok=r.status==='verildi';return '<tr><td class="r">'+(i+1)+'</td><td>'+esc(r.name)+'</td><td'+(ok?'':' class="bad"')+'>'+(ok?'alıb':(r.blocked?'dayandırılıb':'gözləyir'))+'</td><td>'+(ok?esc(r.paid_at||''):'—')+'</td>'+(amt?'<td class="r">'+(+r.amount>0?(+r.amount).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace('.',',')+' ₼':'—')+'</td>':'')+'</tr>';}).join('')+'</table></div>':'<p class="rs">Seçilmiş işçilər bu siyahıda yoxdur.</p>')+'</div>';});}
+  h+='<p class="rn">Saat = çıxış − gəliş, fasilə çıxılmır. Natamam günün (gəliş və ya çıxışı cihazda yazılmayan gün) saatı cəmə daxil edilməyib. Vaxtlar qapıdakı cihazın qeydlərinə əsaslanır.</p>';
+  if(o.sign)h+='<div class="sg"><div><i></i>Hazırladı: '+esc(ME_NAME)+'</div><div><i></i>Təsdiq etdi</div><div><i></i>İmza</div><div><i></i>Tarix</div></div>';
+  h+='</article>';view.innerHTML=h;window.scrollTo(0,0);}
+
 function show(t){TAB=t;[].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.setAttribute('aria-selected',b.dataset.t===t?'true':'false');});
-  if(t==='today')loadToday();else if(t==='month')loadMonth();else loadPay();}
+  if(t==='today')loadToday();else if(t==='month')loadMonth();else if(t==='rep')loadRep();else loadPay();}
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t);});
-view.addEventListener('click',function(e){var b=e.target.closest('[data-m],[data-p],[data-back],[data-pp]');if(!b||b.disabled)return;
+view.addEventListener('click',function(e){var b=e.target.closest('[data-m],[data-p],[data-back],[data-pp],[data-rq],[data-rall],[data-rgo],[data-rback],[data-rprint]');if(!b||b.disabled)return;
+  if(b.dataset.rq){var c=bakuToday();if(b.dataset.rq==='w'){var t0=new Date(Date.parse(c+'T00:00:00Z')-6*864e5);RF.from=t0.toISOString().slice(0,10);RF.to=c;}else{var ym=mShift(c.slice(0,7),+b.dataset.rq);RF.from=ym+'-01';RF.to=ym+'-'+pad(mLast(ym));if(RF.to>c)RF.to=c;}return loadRep();}
+  if(b.dataset.rall){var on=b.dataset.rall==='1';RF.data.people.forEach(function(p){RF.sel[p.id]=on;});return renderRepForm();}
+  if(b.dataset.rgo)return repGo();
+  if(b.dataset.rback){RF.doc=false;return renderRepForm();}
+  if(b.dataset.rprint)return window.print();
   if(b.dataset.m){YM=mShift(YM,+b.dataset.m);loadMonth();}
   else if(b.dataset.p){PERS=REP.people.filter(function(p){return p.id===b.dataset.p;})[0]||null;renderMonth();}
   else if(b.dataset.back){PERS=null;renderMonth();}
   else if(b.dataset.pp){PAYP=Math.max(0,Math.min(PAY.length-1,PAYP+(+b.dataset.pp)));renderPay();}});
+view.addEventListener('change',function(e){var t=e.target;if(!RF||!t)return;
+  if(t.id==='rfFrom'||t.id==='rfTo'){RF.from=document.getElementById('rfFrom').value;RF.to=document.getElementById('rfTo').value;return loadRep();}
+  if(t.dataset&&t.dataset.rs){RF.sel[t.dataset.rs]=t.checked;return renderRepForm();}
+  if(t.dataset&&t.dataset.ro){RF.opt[t.dataset.ro]=t.checked?1:0;try{localStorage.setItem('tk_rep_opt',JSON.stringify(RF.opt));}catch(_){}return renderRepForm();}});
 /* «Bu gün» açıqdırsa hər 2 dəqiqədən bir və pəncərəyə qayıdanda yenilə */
 setInterval(function(){if(sb&&TAB==='today'&&!document.hidden)loadToday();},120000);
 document.addEventListener('visibilitychange',function(){if(sb&&!document.hidden&&TAB==='today')loadToday();});
 
 luxAuth({perms:['ofis_tikinti','ofis_owner','ofis_hr','sys','dev'],title:'LUX Tikinti',sub:'İş saatları və maaş hesabatı',logo:false,noAdminLink:true,accent:'#a8431f',bg:'#f6f1ea',
-  onReady:function(client,me){sb=client;document.getElementById('who').textContent=me.full_name||me.email;document.getElementById('app').hidden=false;
+  onReady:function(client,me){sb=client;ME_NAME=me.full_name||'';document.getElementById('who').textContent=me.full_name||me.email;document.getElementById('app').hidden=false;
     document.getElementById('out').onclick=function(){sb.auth.signOut().then(function(){location.reload();});};show('today');}});
 })();
 </script>
