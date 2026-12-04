@@ -117,6 +117,17 @@ async function nizamiHost(ctx, url) {
   }
   return Response.redirect(url.origin + '/', 302);
 }
+// ---- Pilot Həyat Kommunal ayrıca domendə (kommunal.pilothayat.az): ph/komendant + ph/sakin ----
+async function kommunalHost(ctx, url) {
+  const p = url.pathname;
+  const noindex = (r) => { const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex, nofollow'); return new Response(r.body, { status: r.status, headers: h }); };
+  if (p === '/' || p === '/index.html' || p === '/komendant' || p === '/komendant.html') return noindex(await ctx.env.ASSETS.fetch(new Request(new URL('/ph/komendant' + url.search, url).toString(), ctx.request)));
+  if (p === '/sakin' || p === '/sakin.html') return noindex(await ctx.env.ASSETS.fetch(new Request(new URL('/ph/sakin' + url.search, url).toString(), ctx.request)));
+  if (p === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain' } });
+  if (p === '/favicon.ico' || p === '/apple-touch-icon.png') return ctx.env.ASSETS.fetch(new Request(new URL('/assets/ph/apple-touch.png', url).toString()));
+  if (p.startsWith('/assets/') || /^\/ph\/(komendant|sakin)\.webmanifest$/.test(p) || p === '/bg.js' || p === '/auth-ok') return ctx.next();
+  return Response.redirect(url.origin + '/', 302);
+}
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
   // ---- VMM Ofisin mənbə kodu (vmm/) bu saytda yayımlanmır — VMM ayrıca Netlify-dadır ----
@@ -127,6 +138,8 @@ export async function onRequest(ctx) {
   if (url.hostname === 'techizat.pilothayat.az') return techizatHost(ctx, url);
   if (PILOT_HOSTS.has(url.hostname)) return pilotHost(ctx, url);
   if (url.hostname === 'komendant.pilothayat.az') return komendantHost(ctx, url);
+  if (url.hostname === 'kommunal.pilothayat.az') return kommunalHost(ctx, url);
+  if (url.pathname === '/ph' || url.pathname.startsWith('/ph/')) { if (/\.py$/.test(url.pathname)) return new Response('Not found', { status: 404 }); const r = await ctx.next(); const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex, nofollow'); return new Response(r.body, { status: r.status, headers: h }); }
   // ---- Nizami City daxili sistemləri (nizamicity.az) ----
   if (NC_HOSTS.has(url.hostname)) return nizamiHost(ctx, url);
   if (url.pathname === '/nc/admin' || url.pathname === '/nc/admin.html') { const r = await ctx.env.ASSETS.fetch(new Request(new URL('/nc/sayt', url).toString(), ctx.request)); const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex, nofollow'); return new Response(r.body, { status: r.status, headers: h }); }
