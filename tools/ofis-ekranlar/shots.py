@@ -12,6 +12,7 @@ def shot(name, variant, actions, items, full=False):
             if isinstance(a,str): pg.evaluate(a)
             elif isinstance(a,tuple) and a[0]=='click': pg.get_by_text(a[1], exact=a[2] if len(a)>2 else False).first.click()
             elif isinstance(a,tuple) and a[0]=='sleep': time.sleep(a[1])
+            elif isinstance(a,tuple) and a[0]=='file': pg.set_input_files(a[1],a[2])
             time.sleep(1.2)
         pg.evaluate("()=>{var st=document.createElement('style');st.textContent='*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}';document.head.appendChild(st);}")
         time.sleep(3)
@@ -31,11 +32,15 @@ SHOTS={
  'plan-none':({'in':True,'plan':'none'},["()=>show('plans')"], [{'sel':'.plsteps'}]),
  'plan-ok':({'in':True,'plan':'approved'},["()=>show('plans')"], [{'sel':'.plsteps'}]),
  'history':({'in':True},[('click','Davamiyyətim: əvvəlki aylara bax')], [{'text':'Düzəliş istə'},{'text':'Əvvəlki'},{'text':'vaxtında','up':1},{'text':'22 dəq gec','up':1}]),
+ 'd-none':({'in':True,'plan':'none'},["()=>show('plans')"],[{'sel':'.plsteps'},{'sel':'#plNew'},{'text':'Excel-dən yüklə'},{'sel':'#plSend'}]),
+ 'd-import':({'in':True,'plan':'none'},["()=>show('plans')",('file','#plXlsx','/home/claude/shots/plan-dekabr.xlsx'),('sleep',1)],[{'sel':'#plBody'},{'sel':'#plSend'}]),
+ 'd-ok':({'in':True,'plan':'approved'},["()=>show('plans')"],[{'sel':'.plsteps'},{'text':'50% icra','up':0},{'text':'Sakin müsahibələrinin','up':1},{'text':'+ qeyd'}]),
  'more':({'in':True},[('click','Daha',True)], [{'text':'Bölmələr','up':2}]),
 }
 if __name__=='__main__':
     import os
     if os.environ.get('LOC'): h.LOCALE=os.environ['LOC']
+    if os.environ.get('DESK'): h.VIEW={'width':1440,'height':900}; h.MOBILE=False
     for n in (sys.argv[1:] or SHOTS.keys()):
         v,a,i=SHOTS[n]
         try: shot(n,v,a,i)

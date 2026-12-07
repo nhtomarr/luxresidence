@@ -42,10 +42,11 @@ def handler(route, req):
             return route.fulfill(status=406, content_type='application/json', body=json.dumps({"code":"PGRST116","message":"no rows","details":"0 rows","hint":None}))
         return route.fulfill(status=200, content_type='application/json', body=json.dumps(rows), headers={'content-range':'0-%d/%d'%(max(len(rows)-1,0),len(rows))})
     return route.continue_()
+VIEW={'width':390,'height':844}; MOBILE=True
 def run(steps, out):
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--lang='+LOCALE])
-        ctx=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale=LOCALE, timezone_id='Asia/Baku', service_workers='block', permissions=['notifications','camera','geolocation'], geolocation={'latitude':40.39,'longitude':49.86})
+        ctx=b.new_context(viewport=VIEW, device_scale_factor=2 if MOBILE else 1.5, is_mobile=MOBILE, has_touch=MOBILE, locale=LOCALE, timezone_id='Asia/Baku', service_workers='block', permissions=['notifications','camera','geolocation'], geolocation={'latitude':40.39,'longitude':49.86})
         ctx.add_init_script("localStorage.setItem('sb-avqchschbbltnnasabdm-auth-token', %s);localStorage.setItem('lux_remember','1');" % json.dumps(json.dumps(SESSION)))
         ctx.route('https://ofis.pilothayat.az/bg.js', lambda r,q: r.fulfill(status=200, content_type='application/javascript', body=open('/home/claude/luxresidence/bg.js').read()))
         ctx.route(re.compile(r'https://avqchschbbltnnasabdm\.supabase\.co/.*'), handler)
