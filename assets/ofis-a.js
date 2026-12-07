@@ -942,7 +942,7 @@ function plImportXlsx(file){if(!file)return;
  function isNoise(t){ // sıra nömrəsi, başlıq, boş — plan deyil
   if(!t)return true;
   if(/^\d{1,3}[.\)]?$/.test(t))return true;        // "1", "2.", "3)"
-  if(/^(№|no|nömrə|sira|s\/n|#)$/i.test(t))return true;
+  if(/^(№|no|nömrə|sira|s\/n|#)$/i.test(t))return true; if(/^(g[öo]r[üu]l[əe]c[əe]k|planla[sş]d[ıi]r[ıi]lan|n[əe]z[əe]rd[əe] tutulan|ay[ıi]n|aylıq)\s+(i[sş]|i[sş]l[əe]r|plan|tap[sş][ıi]r[ıi]qlar?)$/i.test(t))return true; // iki sözlü başlıq: «Görüləcək iş»
   if(/^(i[sş]|plan|v[əe]zif[əe]|tap[sş][ıi]r[ıi]q|ad|work|task|status|qeyd|m[əe]bl[əe][ğg]|tarix|month|ay|i[şs]l[əe]r|g[öo]r[üu]l[əe]c[əe]k)$/i.test(t))return true;
   return false;
  }

@@ -905,3 +905,4 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Domen: Pages custom domain kommunal.pilothayat.az + CNAME → luxresidence.pages.dev (API ilə, 04.12).
 - Qalan: tariflər, mənzil bazası, komendant hesabları (kimə ph_komendant verilsin), km_config.bank_info/phone, SMS OTP, refund/geri qaytarma düyməsi, LUX-a eyni kart ödənişi.
 - (07.12) İşçilər üçün təlimat təqdimatı «Baş Ofis — işçilər üçün təlimat» (Slides artifact 231924c1…, 16 slayd, işarələnmiş real ekran şəkilləri). Şəkil alətləri tools/ofis-ekranlar/. Qeyd: ofis.pilothayat.az/bg.js 302 qaytarır (fon skripti yüklənmir) — yoxlanmalıdır.
+- (07.12) Aylıq plan Excel idxalı: «Görüləcək iş» kimi iki sözlü başlıq sətri artıq iş kimi əlavə olunmur (isNoise).
