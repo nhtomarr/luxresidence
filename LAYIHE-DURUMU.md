@@ -909,3 +909,10 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 
 ## 09.12.2026 — Baş Ofis giriş və «Bu gün» yeni dizaynı GERİ ALINDI
 - Nihat bəyənmədi: əvvəlcə variantlar göstərilməli, o seçəndən sonra canlıya çıxmalıdır. Canlı köhnə vəziyyətə qaytarıldı; kod `hv2-wip` budağında saxlanıb (lux-auth split + hv2). Harness-in LOCAL/DESK rejimi main-də qalır.
+
+## 09.12.2026 — Baş Ofis «Bu gün» yeni dizayn (v3, Nihatın təsdiqi ilə canlıda)
+- Seçim: variant B (tünd iş günü kartı) + A-nın hissələri + yuxarıda göy dairəvi fon. Mockuplar /tmp/var (b3.png).
+- `#v-today.hv3`: göy band (avatar → Profilim, zəng → Elanlar + oxunmamış nöqtəsi, tarix, «Salam, Ad», seriya). Tünd checkcard band-ın üstünə çıxır (margin -112px): «İş günü», gəlişdən əvvəl canlı saat, sonra «08:54 → 18:00» + iş saatına görə irəliləyiş xətti (`hv3Day`, dəqiqədə bir, #tBtns MutationObserver). Əsas düymə ağ, tam en; qısa çıxış və «İcazə al» qalıb; tStats və «Davamiyyətim» düyməsi gizli.
+- `#hv3Below` (checkcard-dan sonra JS ilə qoyulur, workdayNote/tPw da ora köçür): Məzuniyyət/icazə (qalan gün = leave_days − leaveUsed, gözləyən sorğu nişanı), Aylıq plan (bu ay N işdən M-i hazır), Son qeydlər (son 6 gün, yaşıl/narıncı ox), Növbəti işlər (açıq tapşırıqlar son tarixə görə + planın bitməmiş işləri, maks 3), Tez keçidlər (Təşəkkür, Komanda, Sənədlər). Köhnə .qa gizli.
+- Telefonda Bu gün açıq olanda header.top gizlənir; LUX-da band terrakota, kart tünd qəhvəyi.
+- Fayllar: ofis-a.js v177 (hv3Build/hv3Day/hv3Cards/hv3Next/hv3Recent, `HV3=true` söndürmə açarı), ofis-app.css v173 (sonda «Bu gün v3» bloku). Test: tools/ofis-ekranlar `LOCAL=1` (+`DESK=1`).
