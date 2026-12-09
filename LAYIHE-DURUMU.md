@@ -906,3 +906,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Qalan: tariflər, mənzil bazası, komendant hesabları (kimə ph_komendant verilsin), km_config.bank_info/phone, SMS OTP, refund/geri qaytarma düyməsi, LUX-a eyni kart ödənişi.
 - (07.12) İşçilər üçün təlimat təqdimatı «Baş Ofis — işçilər üçün təlimat» (Slides artifact 231924c1…, 16 slayd, işarələnmiş real ekran şəkilləri). Şəkil alətləri tools/ofis-ekranlar/. Qeyd: ofis.pilothayat.az/bg.js 302 qaytarır (fon skripti yüklənmir) — yoxlanmalıdır.
 - (07.12) Aylıq plan Excel idxalı: «Görüləcək iş» kimi iki sözlü başlıq sətri artıq iş kimi əlavə olunmur (isNoise).
+
+## 09.12.2026 — Baş Ofis: yeni giriş ekranı (telefon maketli)
+- Nümunə «Mobil İcra» banneri əsasında: solda «Baş Ofis» + «Pilot Həyat işçiləri üçün tətbiq», böyük başlıq «Baş Ofis tətbiqi», izah, forma; sağda əyilmiş telefonda tətbiqin ana ekranı (assets/ofis/login-phone.webp, 60 KB — tools/ofis-ekranlar `shots.py home-out` şəklindən, uydurma «Nümunə» işçi).
+- Kod: assets/lux-auth.js-də yeni `split` seçimi (`split:{brand,tag,title,text,shot,foot}`) — digər panellərin girişi dəyişmir; yalnız ofis-a.js istifadə edir. Telefonda (≤860px) maket yuxarıda sağda kəsilmiş, forma altda. Tünd tema cihaza görə.
+- Versiyalar: lux-auth v156, ofis-a v175.
