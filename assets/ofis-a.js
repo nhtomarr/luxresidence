@@ -1544,6 +1544,20 @@ function emSave(d){var e=EMPS.find(function(x){return x.id===EM.eid;}),ci=$('emI
  if(!jobs.length){emDraw();return;}
  Promise.all(jobs).then(function(){toast('Yadda saxlanıldı');emDraw();try{if($('dayTbl'))renderDay();if($('monthTbl'))renderMonth();}catch(_){}}).catch(err);}
 /* ---------- DAVAMİYYƏT ---------- */
+/* ---------- Davamiyyət canlı yenilənmə (09.12.2026): 15 san-dən bir yalnız məlumat dəyişibsə cədvəl yenidən çəkilir.
+   İstifadəçi işləyirsə (son 8 san klik/yazı/sürüşdürmə, açıq pəncərə, fokuslu xana, seçilmiş mətn) yenilənmə gözləyir. ---------- */
+var ATTLIVE={sig:'',busy:false,act:Date.now()};
+['pointerdown','keydown','wheel','touchstart','input'].forEach(function(ev){document.addEventListener(ev,function(){ATTLIVE.act=Date.now();},{passive:true,capture:true});});
+function attIdle(){if(document.visibilityState!=='visible')return false;var v=$('v-team');if(!v||!v.classList.contains('on'))return false;
+ var m=$('modal');if(m&&m.classList.contains('on'))return false;var ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return false;
+ if(Date.now()-ATTLIVE.act<8000)return false;try{if(String(window.getSelection()||''))return false;}catch(_){}return true;}
+function attStamp(){var s=$('attStamp');if(s)s.textContent='Yeniləndi '+new Date().toLocaleTimeString('az-AZ',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function attLiveTick(force){if(ATTLIVE.busy||!$('dDay'))return;if(!force&&!attIdle())return;ATTLIVE.busy=true;var d=$('dDay').value||today();
+ Promise.all([sb.from('office_attendance').select('id,employee_id,check_in,check_out,late_min,early_min,note,excused').eq('day',d).order('id'),sb.from('office_outings').select('*').eq('day',d).order('id')]).then(function(r){
+  var sig=d+JSON.stringify(r[0].data||[])+JSON.stringify(r[1].data||[]);var ch=sig!==ATTLIVE.sig;ATTLIVE.sig=sig;
+  if(force||ch){renderDay();var mm=$('mMonth');if(force||(mm&&(mm.value||today().slice(0,7))===today().slice(0,7)&&d===today()))try{renderMonth();}catch(_){}}
+  attStamp();if(force)toast('Yeniləndi');}).catch(function(){}).then(function(){ATTLIVE.busy=false;});}
+setInterval(function(){attLiveTick(false);},15000);
 function renderDay(){var d=$('dDay').value||today();Promise.all([run(sb.from('office_attendance').select('*').eq('day',d)),run(sb.from('office_outings').select('*').eq('day',d).order('out_at'))]).then(function(rr){var att=rr[0],outs=rr[1];var act=locSort(EMPS.filter(function(e){return e.active&&!e.att_exempt&&locMatch(e);}));var lc=locCnt(act);
  $('dayTbl').innerHTML='<table><tr><th>İşçi</th><th>Gəliş</th><th>Çıxış</th><th>Status</th><th class="hide-m">Məsafə</th><th></th></tr>'+act.map(function(e,ix){var a=att.find(function(x){return x.employee_id===e.id;});var work=(e.workdays||[]).indexOf(isoDow(d))>=0&&!isHol(d,e);var lv=leaveOn(e.id,d);
   var st=lv&&!(a&&a.check_in)?'<span class="pill p-acc">'+LT[lv.type]+'</span>':a&&a.check_in?(a.excused?'<span class="pill p-acc">işlə bağlı</span>':a.late_min?'<span class="pill p-warn">'+a.late_min+' dəq gec</span>':'<span class="pill p-ok">vaxtında</span>')+(a.early_min?' <span class="pill p-mut">'+a.early_min+' dəq tez</span>':''):(work?(notYet(e,d)?'<span class="pill p-mut">gözlənilir</span>':'<span class="pill p-bad">gəlməyib</span>'):'<span class="pill p-mut">'+(e.shift24?'növbədə deyil':(isHol(d)?'bayram':'istirahət'))+'</span>');
