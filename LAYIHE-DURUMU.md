@@ -917,3 +917,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Telefonda Bu gün açıq olanda header.top gizlənir; LUX-da band terrakota, kart tünd qəhvəyi.
 - (13:36) «Mənə verilən tapşırıqlar» kartı hv3-də gizlədildi (Növbəti işlər təkrarlayırdı), css v174.
 - Fayllar: ofis-a.js v177 (hv3Build/hv3Day/hv3Cards/hv3Next/hv3Recent, `HV3=true` söndürmə açarı), ofis-app.css v173 (sonda «Bu gün v3» bloku). Test: tools/ofis-ekranlar `LOCAL=1` (+`DESK=1`).
+
+## 09.12.2026 — «İş üçün çöldə idim» sorğusu (Baş Ofis)
+- Səbəb: Zivər 08.12 Sədərəyə iş üçün getmişdi, sistem 483 dəq gecikmə yazmışdı (əl ilə düzəldildi: 13:00–18:03, gecikmə 0).
+- office_leaves: yeni növ `cholde` + sütunlar t_from/t_to; trigger `office_leave_cholde_apply` (insert/update status → approved): aralıq iş başlanğıcını örtürsə late_min=0 (gəliş yoxdursa t_from yazılır), sonunu örtürsə early_min=0 (çıxış yoxdursa/erkəndirsə t_to yazılır), worked_min yenidən; həmin gün qeyd yoxdursa yeni sətir yaradılır. Qeydə «İş üçün çöldə HH:MI–HH:MI (səbəb) — təsdiqlənib». Tranzaksiyada test edildi.
+- UI (ofis-a v178): LT-də «İş üçün çöldə idim», sorğu formasında tək tarix + saat aralığı (default iş saatı), səbəb məcburi, gələcək tarix olmaz; Davamiyyətim kartında ayrıca düymə; cədvəldə «iş üçün çöldə» nişanı. Təsdiq köhnə məzuniyyət/sorğu axını ilə (decideLeave).
