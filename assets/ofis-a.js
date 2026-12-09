@@ -1176,38 +1176,15 @@ function loadKudos(){return Promise.all([run(sb.from('office_kudos').select('*')
 function loadDocs(){return Promise.all([run(sb.from('office_docs').select('*').order('created_at',{ascending:false})),run(sb.from('office_doc_acks').select('*'))]).then(function(r){DOCS=r[0];DACKS=r[1];});}
 function bdaySoon(e){if(!e.birthday)return null;var t=today(),y=+t.slice(0,4),b=y+e.birthday.slice(4);if(b<t)b=(y+1)+e.birthday.slice(4);var n=Math.round((new Date(b+'T12:00:00Z')-new Date(t+'T12:00:00Z'))/864e5);return n<=7?n:null;}
 
-/* ---------- Bu gün v2 (09.12.2026): göy başlıq, iki iri kart, son qeydlər — «Mobil İcra» nümunəsi ---------- */
-var HV2I={bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',in:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',done:'<path d="M20 6 9 17l-5-5"/>',cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M12 14v4"/><path d="M10 16h4"/>',dn:'<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',up:'<path d="M7 17 17 7"/><path d="M7 7h10v10"/>'};
-function hv2Ic(k,sz){return '<svg width="'+(sz||20)+'" height="'+(sz||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+HV2I[k]+'</svg>';}
-function hv2Hello(h,nm){var v=$('v-today');if(v)v.classList.add('hv2');
- var e=EMP||{full_name:ME.full_name||'',photo:null};
- h.innerHTML='<div class="hv2-band"><div class="hv2-top"><button class="hv2-av" onclick="show(\'me\')" aria-label="Profilim">'+avatarE(e,48)+'</button><button class="hv2-bell" onclick="show(\'news\')" aria-label="Elanlar">'+hv2Ic('bell',20)+'<i id="hv2Dot" hidden></i></button></div>'
-  +'<h2 class="hv2-hi">Salam'+(nm?', '+esc(nm):'')+'.</h2><div class="hv2-sub" id="tHsub">Baş Ofisə xoş gəlmisiniz</div></div>'
-  +'<div class="hv2-cards"><button class="hv2-c hv2-ck" id="hv2Ck" onclick="hv2Check()"><span class="hv2-ring"><span class="hv2-ic" id="hv2CkI">'+hv2Ic('in',22)+'</span></span><b id="hv2CkT">Gəlişi qeyd et</b><small id="hv2CkS"></small></button>'
-  +'<button class="hv2-c hv2-lv" onclick="openLeave()"><span class="hv2-ring"><span class="hv2-ic">'+hv2Ic('cal',22)+'</span></span><b>Məzuniyyət / icazə</b><small id="hv2LvS">Sorğu göndər</small><em class="hv2-n" id="hv2LvN" hidden></em></button></div>'
-  +'<div class="hv2-sec" id="hv2RecW" hidden><div class="hv2-h"><span>Son qeydlər</span><button onclick="meAttOpen()">Hamısına bax</button></div><div class="hv2-rec" id="hv2Rec"></div></div>';
- hv2Sync();var tb=$('tBtns');if(tb&&!tb._hv2){tb._hv2=1;try{new MutationObserver(hv2Sync).observe(tb,{childList:true,subtree:true,characterData:true});}catch(_){}}
- try{var pn=(LEAVES||[]).filter(function(l){return EMP&&l.employee_id===EMP.id&&l.status==='pending';}).length;var n=$('hv2LvN');if(n){n.hidden=!pn;n.textContent=pn;}var ls=$('hv2LvS');if(ls)ls.textContent=pn?pn+' sorğu gözləyir':'Sorğu göndər';}catch(_){}
- try{loadAnn().then(function(){var d=$('hv2Dot');if(d)d.hidden=!ANN.some(function(a){return EMP&&!annRead(a);});});}catch(_){}}
-/* böyük kart #tBtns-dəki əsas düymənin işini görür: gəliş / çıxış / istirahət günü */
-function hv2Sync(){var b=document.querySelector('#tBtns button'),t=$('hv2CkT'),s=$('hv2CkS'),ic=$('hv2CkI'),c=$('hv2Ck');if(!t)return;
- var out=MYDAY&&MYDAY.check_in&&!MYDAY.check_out,done=MYDAY&&MYDAY.check_in&&MYDAY.check_out;
- if(b){var tx=b.textContent.replace(/[^\wəƏüÜöÖğĞıİşŞçÇ .,–-]/g,'').trim();t.textContent=tx||'Gəlişi qeyd et';}else t.textContent=done?'Gün tamamlandı':'Bu gün qeyd yoxdur';
- ic.innerHTML=hv2Ic(done&&!b?'done':out?'out':'in',22);c.classList.toggle('is-out',!!out);c.classList.toggle('is-off',!b);
- var hh=EMP?dayHours(EMP,today()):null;s.textContent=done?hm(MYDAY.check_in)+'–'+hm(MYDAY.check_out):out?'Gəliş: '+hm(MYDAY.check_in):(b&&hh?'İş saatı '+hh[0]+'–'+hh[1]:'');}
-function hv2Check(){var b=document.querySelector('#tBtns button');if(b)b.click();else meAttOpen();}
-function hv2Recent(rows){var w=$('hv2RecW'),c=$('hv2Rec');if(!w||!c)return;var r=(rows||[]).filter(function(x){return x.check_in;}).slice(0,6);w.hidden=!r.length;
- c.innerHTML=r.map(function(x){var late=x.late_min>0;return '<div class="hv2-ch'+(late?' late':'')+'"><b>'+hm(x.check_in)+'</b><span class="hv2-ar">'+hv2Ic(late?'up':'dn',16)+'</span><small>'+x.day.slice(8,10)+'.'+x.day.slice(5,7)+(late?' · +'+x.late_min+' dəq':' · vaxtında')+'</small></div>';}).join('');}
-
 /* ---------- Bu gün: salamlama, sürətli düymələr, seriya, əhval, sənədlər, təşəkkürlər ---------- */
 function renderHomeExtras(){if(OWNER)return;var nm=String((EMP&&EMP.full_name)||ME.full_name||'').split(' ')[0];
- var h=$('tHello');if(h)hv2Hello(h,nm);
+ var h=$('tHello');if(h)h.innerHTML='<div><h2 style="margin:0">'+greetE()+(nm?', '+esc(nm):'')+'</h2><div class="muted small" id="tHsub"></div></div>';
  qpHome();
  var q=$('tQuick');if(q)q.innerHTML=[['🌴','Məzuniyyət / icazə','openLeave()'],['🗒','Aylıq plan','show(\'plans\')'],['🙌','Təşəkkür göndər','openKudos()'],['👥','Komanda','show(\'dir\')'],['📄','Sənədlər','show(\'docs\')']].map(function(x){return '<button class="qa-b" onclick="'+x[2]+'"><span>'+x[0]+'</span>'+x[1]+'</button>';}).join('');
  if(!EMP)return;
  // seriya: ardıcıl vaxtında gəliş
  run(sb.from('office_attendance').select('day,check_in,late_min').eq('employee_id',EMP.id).gte('day',addDays(today(),-60)).order('day',{ascending:false})).then(function(rows){var s=0;for(var i=0;i<rows.length;i++){if(!rows[i].check_in)continue;if(rows[i].late_min>0)break;s++;}
-  var hs=$('tHsub');if(hs)hs.innerHTML=s>=2?'<b>'+s+' gün ardıcıl</b> vaxtında gəlmisiniz':'Baş Ofisə xoş gəlmisiniz';hv2Recent(rows);}).catch(function(){});
+  var hs=$('tHsub');if(hs)hs.innerHTML=s>=2?'🔥 <b>'+s+' gün ardıcıl</b> vaxtında gəlmisiniz'+(s>=10?' — əla nəticə!':''):'Uğurlu iş günü arzulayırıq!';}).catch(function(){});
  // həftəlik əhval (anonim)
  var wk=weekStart();run(sb.from('office_moods').select('*').eq('employee_id',EMP.id).eq('week',wk)).then(function(r){var c=$('tMood');if(!c)return;if(r.length){c.innerHTML='';return;}
   c.innerHTML='<div class="card moodc"><div><h3 style="margin:0">Bu həftə necə keçir?</h3><div class="muted small">Cavab <b>anonimdir</b> — rəhbərlik yalnız ümumi əhvalı görür.</div></div><div class="moods">'+[['😣',1],['😕',2],['😐',3],['🙂',4],['😄',5]].map(function(x){return '<button onclick="saveMood('+x[1]+')" title="'+x[1]+'">'+x[0]+'</button>';}).join('')+'</div></div>';}).catch(function(){});
