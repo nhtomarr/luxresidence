@@ -1766,3 +1766,4 @@ body.lux #v-today.hv3{--hv:#ba4d2c;--hvk:#2a1610}
 #v-today.hv3 #tPerm .btn{height:36px;padding:0 14px;font-size:13px}
 #hv3Below{margin-bottom:24px!important}
 @media (min-width:761px){#v-today.hv3 #tBtns{max-width:420px}}
+#v-today.hv3 .mytaskcard{display:none!important}
