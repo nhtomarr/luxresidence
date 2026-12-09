@@ -906,3 +906,6 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Qalan: tariflər, mənzil bazası, komendant hesabları (kimə ph_komendant verilsin), km_config.bank_info/phone, SMS OTP, refund/geri qaytarma düyməsi, LUX-a eyni kart ödənişi.
 - (07.12) İşçilər üçün təlimat təqdimatı «Baş Ofis — işçilər üçün təlimat» (Slides artifact 231924c1…, 16 slayd, işarələnmiş real ekran şəkilləri). Şəkil alətləri tools/ofis-ekranlar/. Qeyd: ofis.pilothayat.az/bg.js 302 qaytarır (fon skripti yüklənmir) — yoxlanmalıdır.
 - (07.12) Aylıq plan Excel idxalı: «Görüləcək iş» kimi iki sözlü başlıq sətri artıq iş kimi əlavə olunmur (isNoise).
+
+## 09.12.2026 — Baş Ofis giriş və «Bu gün» yeni dizaynı GERİ ALINDI
+- Nihat bəyənmədi: əvvəlcə variantlar göstərilməli, o seçəndən sonra canlıya çıxmalıdır. Canlı köhnə vəziyyətə qaytarıldı; kod `hv2-wip` budağında saxlanıb (lux-auth split + hv2). Harness-in LOCAL/DESK rejimi main-də qalır.

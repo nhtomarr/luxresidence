@@ -42,13 +42,24 @@ def handler(route, req):
             return route.fulfill(status=406, content_type='application/json', body=json.dumps({"code":"PGRST116","message":"no rows","details":"0 rows","hint":None}))
         return route.fulfill(status=200, content_type='application/json', body=json.dumps(rows), headers={'content-range':'0-%d/%d'%(max(len(rows)-1,0),len(rows))})
     return route.continue_()
-VIEW={'width':390,'height':844}; MOBILE=True
+import os
+VIEW={'width':1440,'height':900} if os.environ.get('DESK') else {'width':390,'height':844}; MOBILE=not os.environ.get('DESK')
 def run(steps, out):
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--lang='+LOCALE])
         ctx=b.new_context(viewport=VIEW, device_scale_factor=2 if MOBILE else 1.5, is_mobile=MOBILE, has_touch=MOBILE, locale=LOCALE, timezone_id='Asia/Baku', service_workers='block', permissions=['notifications','camera','geolocation'], geolocation={'latitude':40.39,'longitude':49.86})
         ctx.add_init_script("localStorage.setItem('sb-avqchschbbltnnasabdm-auth-token', %s);localStorage.setItem('lux_remember','1');" % json.dumps(json.dumps(SESSION)))
         ctx.route('https://ofis.pilothayat.az/bg.js', lambda r,q: r.fulfill(status=200, content_type='application/javascript', body=open('/home/claude/luxresidence/bg.js').read()))
+        import os
+        if os.environ.get('LOCAL'):
+            R='/home/claude/luxresidence'
+            def loc(r,q):
+                pth=urlparse(q.url).path
+                f=R+('/ofis.html' if pth in ('/','') else pth)
+                if not os.path.isfile(f): return r.continue_()
+                ct={'js':'application/javascript','css':'text/css','html':'text/html','webp':'image/webp','png':'image/png','svg':'image/svg+xml'}.get(f.rsplit('.',1)[-1],'application/octet-stream')
+                return r.fulfill(status=200, content_type=ct, body=open(f,'rb').read())
+            ctx.route(re.compile(r'https://ofis\.pilothayat\.az/(\?.*)?$|https://ofis\.pilothayat\.az/assets/.*'), loc)
         ctx.route(re.compile(r'https://avqchschbbltnnasabdm\.supabase\.co/.*'), handler)
         pg=ctx.new_page(); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
