@@ -911,3 +911,11 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Nümunə «Mobil İcra» banneri əsasında: solda «Baş Ofis» + «Pilot Həyat işçiləri üçün tətbiq», böyük başlıq «Baş Ofis tətbiqi», izah, forma; sağda əyilmiş telefonda tətbiqin ana ekranı (assets/ofis/login-phone.webp, 60 KB — tools/ofis-ekranlar `shots.py home-out` şəklindən, uydurma «Nümunə» işçi).
 - Kod: assets/lux-auth.js-də yeni `split` seçimi (`split:{brand,tag,title,text,shot,foot}`) — digər panellərin girişi dəyişmir; yalnız ofis-a.js istifadə edir. Telefonda (≤860px) maket yuxarıda sağda kəsilmiş, forma altda. Tünd tema cihaza görə.
 - Versiyalar: lux-auth v156, ofis-a v175.
+
+## 09.12.2026 — Baş Ofis: «Bu gün» ana səhifəsi yeni görünüşdə (hv2, «Mobil İcra» mockupu)
+- Nihat mockupdakı tətbiq ekranını istədi (giriş yox, ana səhifə). `#v-today.hv2`: göy başlıq (avatar → Profilim, zəng → Elanlar, oxunmamış elan varsa qırmızı nöqtə), «Salam, Ad.», altında seriya mətni (emoji çıxarıldı).
+- Başlığın üstünə çıxan iki iri kart: solda gəliş/çıxış (`hv2Sync` #tBtns-dəki əsas düyməni oxuyur və onu basır — məntiq köhnədir, #tBtns gizlənir; MutationObserver), sağda «Məzuniyyət / icazə» (gözləyən sorğu sayı nişanı).
+- «Son qeydlər» — son 6 gəliş üfüqi kartlarda (vaxtında yaşıl ↙, gec narıncı ↗ +dəq), «Hamısına bax» → meAttOpen. Sürətli düymələrdən «Məzuniyyət» çıxdı (yuxarıda var), qalan 4-ü bir sırada. Saat kartı ağ fonda.
+- Telefonda (≤760px) Bu gün açıq olanda üst `header.top` gizlənir, başlıq tam en. LUX brendində başlıq terrakota.
+- Fayllar: ofis-a.js v176 (hv2Hello/hv2Sync/hv2Check/hv2Recent), ofis-app.css v170 (sonda «Bu gün v2» bloku). Harness: `LOCAL=1` yerli faylları, `DESK=1` 1440 ekranı.
+- Səhər edilmiş giriş ekranı (lux-auth split) yerində qalır.
