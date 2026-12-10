@@ -3,9 +3,9 @@ E=900; UID='11111111-2222-3333-4444-555555555555'
 def ts(d,t): return f'2026-12-{d:02d}T{t}:00+04:00'
 def att(today_in=True, today_out=False):
     rows=[]; i=1
-    for d,ci,co,late in [(1,'08:57','18:04',0),(2,'08:52','18:10',0),(3,'09:22','18:15',22),(4,'08:58','18:02',0)]:
+    for d,ci,co,late in [(1,'08:57','18:04',0),(2,'08:52','18:10',0),(3,'09:22','18:15',22),(4,'08:58','18:02',0),(8,'08:55','18:05',0),(9,'08:59','18:01',0)]:
         rows.append({"id":i,"employee_id":E,"day":f"2026-12-{d:02d}","check_in":ts(d,ci),"check_out":ts(d,co),"late_min":late,"early_min":0,"worked_min":540,"source":"qr","note":"","location_id":None}); i+=1
-    if today_in: rows.append({"id":i,"employee_id":E,"day":"2026-12-09","check_in":ts(9,"08:54"),"check_out":ts(9,"18:03") if today_out else None,"late_min":0,"early_min":0,"worked_min":None,"source":"qr","note":"","location_id":None})
+    if today_in: rows.append({"id":i,"employee_id":E,"day":"2026-12-10","check_in":ts(10,"08:54"),"check_out":ts(10,"18:03") if today_out else None,"late_min":0,"early_min":0,"worked_min":None,"source":"qr","note":"","location_id":None})
     return rows
 def build(v):
     D={}
