@@ -928,3 +928,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 ## 10.12.2026 — Təlim təqdimatı yeniləndi (yeni dizayn + iş üçün çöldə)
 - Slides artifact 231924c1-… (https://claude.ai/artifact/5LNqXUpf6kDVYVeKDyrdsp), versiya 1796890935-f2b2, 25 slayd. Yeni: home-low, home-pc (kompüter), when («Vəziyyət → düymə» cədvəli), cholde, cholde-pc, fix; yenilənib: home, qr-in, qr-out, outing, perm, newreq, history, rules.
 - Ekranlar: tools/ofis-ekranlar/shots2.py (+ ann2.py: nömrələr ekranın yanındakı boş zolaqda, ekranı örtmür), `LOCAL=1 python3 shots2.py [ad...]`; nəticə /home/claude/shots/v2 (müvəqqəti mühit). data.py-da «bu gün» 2026-12-10.
+
+## 13.12.2026 — Erkən çıxış təsdiqi (ofis-a.js v181)
+- `outConfirm()`: iş saatı (həmin günün planı, `dayHours`) bitməmiş çıxış vurulanda «Hələ işin bitmədi… N dəq erkən çıxış yazılacaq. Çıxış qeyd olunsun?» təsdiqi.
+- Həm tətbiqdaxili «Çıxışı qeyd et» skanında, həm QR linki ilə (autoCheck) işləyir. Növbəli (shift24) işçilər və «Çıxış vaxtını yenilə» üçün soruşmur.
+- Müzəffər Qurbanzadə 05.12: 18:06 QR çıxışı → 21:30 (rəhbərin sözü ilə, id 1793, qeyd yazıldı).

@@ -663,7 +663,10 @@ function asstEdit(id,cur){var t=prompt('İşi düzəlt:',cur);if(t==null)return;
 var _scanKind='in';
 function loadJsQR(){return new Promise(function(res,rej){if(window.jsQR)return res();var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';sc.onload=function(){res();};sc.onerror=function(){rej(new Error('QR oxuyucu yüklənmədi'));};document.head.appendChild(sc);});}
 function stopCam(){if(scan._st){scan._st.getTracks().forEach(function(t){t.stop();});scan._st=null;}scan._on=false;}
-function scan(kind){_scanKind=kind;geoWarm();
+/* 13.12: iş bitmədən çıxış vurulanda təsdiq — həm tətbiqdaxili skan, həm QR linki üçün eyni yoxlama */
+function outConfirm(){if(!EMP||EMP.shift24||(MYDAY&&MYDAY.check_out))return true;var we=String(dayHours(EMP,today())[1]||EMP.work_end||'18:00').slice(0,5),p=we.split(':'),nw=new Date(),left=(+p[0]*60+ +p[1])-(nw.getHours()*60+nw.getMinutes());
+ if(left>0)return confirm('Hələ işin bitmədi: iş '+we+'-də bitir.\nİndi çıxış vursan, '+left+' dəq erkən çıxış yazılacaq.\n\nÇıxış qeyd olunsun?');return true;}
+function scan(kind){if(kind==='out'&&!outConfirm())return;_scanKind=kind;geoWarm();
  modal('<div class="mhead"><h3>'+(kind==='in'?'Gəliş':'Çıxış')+' — QR skan</h3><button class="x" onclick="stopCam();closeModal()">×</button></div>'+
   '<div style="position:relative"><video id="cam" playsinline muted autoplay style="width:100%;border-radius:14px;background:#000;aspect-ratio:1;object-fit:cover"></video><div style="position:absolute;inset:18%;border:3px solid rgba(255,255,255,.85);border-radius:16px;pointer-events:none"></div></div>'+
   '<p class="muted small" id="camMsg" style="margin-top:8px">Kamera açılır… İcazə soruşulsa, <b>“İcazə ver”</b> basın.</p>');
@@ -689,8 +692,7 @@ function autoCheck(token){history.replaceState(null,'',OFB());if(!EMP){toast('He
  try{var lk='ofis_qr_'+token,lt=+localStorage.getItem(lk)||0;if(Date.now()-lt<60000){return;}localStorage.setItem(lk,Date.now());}catch(_){}
  run(sb.from('office_attendance').select('*').eq('employee_id',EMP.id).eq('day',today()).maybeSingle()).then(function(r){var kind=(!r||!r.check_in)?'in':(!r.check_out?'out':null);
   if(!kind){toast('Bu gün gəliş və çıxış artıq qeyd olunub');return;}
-  if(kind==='out'){var we=(EMP.work_end||'18:00').slice(0,5).split(':'),nw=new Date(),left=(+we[0]*60+ +we[1])-(nw.getHours()*60+nw.getMinutes());
-   if(!confirm(left>0?'Diqqət: iş '+(EMP.work_end||'18:00').slice(0,5)+'-də bitir. İndi çıxış etsəniz '+left+' dəq erkən çıxış yazılacaq.\n\nÇıxış qeyd olunsun?':'Çıxışı qeyd edək?'))return;}
+  if(kind==='out'&&!outConfirm())return;
   doCheck(kind,token);}).catch(err);}
 function doCheck(kind,token){toast('Yer yoxlanılır…');var _scanAt=new Date().toISOString();
  function send(lat,lng){sb.rpc('office_check',{p_kind:kind,p_token:token,p_lat:lat,p_lng:lng,p_at:_scanAt}).then(function(r){if(r.error)throw r.error;var msg=(r.data&&r.data.msg)||'Qeyd olundu';toast(msg);renderToday();return selfieCapture(kind).then(function(){renderToday();}).catch(function(){});}).catch(err);}
