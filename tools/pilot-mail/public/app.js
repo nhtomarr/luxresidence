@@ -1018,9 +1018,15 @@
         files.map(function (x, i) { return '<span class="chip">' + ic('clip') + '<span>' + esc(x.name) + '</span><em>' + fsize(x.size) + '</em><button type="button" data-rm="' + i + '" aria-label="Çıxar">' + ic('x') + '</button></span>'; }).join('');
     }
     function addFiles(list) {
-      [].forEach.call(list || [], function (x) { if (files.length < 20) files.push(x); });
+      [].forEach.call(list || [], function (x) {
+        if (files.length >= 20) return;
+        // 14.12: fayl əlavə olunan kimi oxunur — sonradan «oxunmadı» xətası olmasın (bulud/şəbəkə qovluğundakı fayllar)
+        x._b64 = new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error(x.name + ' faylı oxunmadı. Faylı əvvəlcə kompüterə (məs. Masaüstü) köçürüb yenidən əlavə edin')); }; r.readAsDataURL(x); });
+        x._b64.catch(function (e) { var i = files.indexOf(x); if (i >= 0) { files.splice(i, 1); drawFiles(); } toast(e.message); clog('attach: ' + e.message); });
+        files.push(x);
+      });
       var tot = files.reduce(function (n, x) { return n + x.size; }, 0);
-      if (tot > 18 * 1048576) toast('Fayllar cəmi 18 MB-dan çox ola bilməz. Böyük faylı link kimi göndərin');
+      if (tot > 18 * 1048576) toast('Fayllar 18 MB-dan böyükdür — ən böyükləri yükləmə linki kimi göndəriləcək');
       drawFiles(); dirty = true;
     }
     drawFiles();
@@ -1164,22 +1170,55 @@
       // Unudulmuş qoşma xəbərdarlığı
       if (!files.length && !fwdAtts.length && /(əlavə ed|əlavədə|qoşma|faylı göndər|fayl əlavə|attach|приклад|во вложении|см\. файл)/i.test(edText()) && !confirm('Mətndə fayla istinad var, amma fayl əlavə olunmayıb. Yenə də göndərilsin?')) return null;
       var tot = files.reduce(function (n, x) { return n + x.size; }, 0);
-      if (tot > 18 * 1048576) { toast('Fayllar cəmi 18 MB-dan çox ola bilməz. Böyük faylı link kimi göndərin'); return null; }
+      var huge = files.filter(function (x) { return x.size > 95 * 1048576; })[0];
+      if (huge) { toast(huge.name + ': bir fayl 95 MB-dan böyük ola bilməz'); return null; }
       return pl;
     }
     function go(sendAt) {
       var pl = check(); if (!pl) return;
       var btn = $('#csend', w); btn.disabled = true; $('span', btn).textContent = 'Hazırlanır…';
-      Promise.all(files.map(function (x) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok({ name: x.name, type: x.type, b64: String(r.result).split(',')[1] || '' }); }; r.onerror = function () { no(new Error(x.name + ' oxunmadı')); }; r.readAsDataURL(x); }); }))
+      // 14.12: 18 MB-dan böyük olanda ən böyük fayllar R2-yə yüklənir, məktuba link kimi əlavə olunur
+      var att = files.slice(), big = [], tot = att.reduce(function (n, x) { return n + x.size; }, 0);
+      att.sort(function (a, b) { return b.size - a.size; });
+      while (tot > 18 * 1048576 && att.length) { var bx = att.shift(); big.push(bx); tot -= bx.size; }
+      var keep = files.filter(function (x) { return big.indexOf(x) < 0; });
+      bigUp(big, function (pc) { $('span', btn).textContent = 'Yüklənir… ' + pc + '%'; }).then(function (links) {
+        if (links.length) pl.html = (pl.html || '') + bigBlock(links);
+        $('span', btn).textContent = 'Hazırlanır…';
+        return Promise.all(keep.map(function (x) { return (x._b64 || Promise.reject(new Error(x.name + ' oxunmadı'))).then(function (b) { return { name: x.name, type: x.type, b64: b }; }); }))
         .then(function (fl) {
           var body = { to: pl.to, cc: pl.cc, bcc: pl.bcc, subject: pl.subject, html: pl.html, text: '', files: fl, reply_id: m && (mode === 'reply' || mode === 'all') ? m.id : null, fwd_id: m && mode === 'fwd' ? m.id : null, fwd_atts: fwdAtts, draft_id: draftId, send_at: sendAt || undefined };
           clearInterval(auto); w.classList.add('hide');
           sendWithUndo(body, function () { close(); }, function () { w.classList.remove('hide'); btn.disabled = false; $('span', btn).textContent = 'Göndər'; auto = setInterval(save, 12000); });
-        })
-        .catch(function (er) { btn.disabled = false; $('span', btn).textContent = 'Göndər'; toast(er.message); });
+        });
+      }).catch(function (er) { btn.disabled = false; $('span', btn).textContent = 'Göndər'; toast(er.message); clog('prepare: ' + er.message); });
     }
     f.onsubmit = function (e) { e.preventDefault(); go(); };
     $('#cplan', w).onclick = function () { pickSnooze(this, function (t) { go(t); }, 'Nə vaxt göndərilsin?'); };
+  }
+  // 14.12: böyük faylları ardıcıl yükləyir (irəliləyiş faizi ilə), linklərin siyahısını qaytarır
+  function clog(msg) { try { api('/clientlog', { method: 'POST', body: { msg: String(msg).slice(0, 400) } }).catch(function () {}); } catch (e) {} }
+  function bigUp(list, prog) {
+    var all = list.reduce(function (n, x) { return n + x.size; }, 0), done = 0, out = [];
+    return list.reduce(function (pr, x) {
+      return pr.then(function () {
+        return new Promise(function (ok, no) {
+          var q = new XMLHttpRequest();
+          q.open('PUT', '/api/big?name=' + encodeURIComponent(x.name) + '&type=' + encodeURIComponent(x.type || ''));
+          q.withCredentials = true;
+          q.upload.onprogress = function (e) { if (e.lengthComputable && all) prog(Math.min(99, Math.round((done + e.loaded) * 100 / all))); };
+          q.onload = function () { var j = {}; try { j = JSON.parse(q.responseText); } catch (e) {} if (q.status >= 200 && q.status < 300 && j.url) { done += x.size; out.push({ name: x.name, size: x.size, url: j.url }); ok(); } else no(new Error(j.error || (x.name + ' yüklənmədi (' + q.status + ')'))); };
+          q.onerror = function () { no(new Error('İnternet bağlantısı kəsildi, ' + x.name + ' yüklənmədi')); };
+          q.send(x);
+        });
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+  function bigBlock(links) {
+    var ex = new Date(Date.now() + 30 * 864e5), d = ('0' + ex.getDate()).slice(-2) + '.' + ('0' + (ex.getMonth() + 1)).slice(-2) + '.' + ex.getFullYear();
+    return '<div style="margin-top:18px;padding:12px 14px;border:1px solid #e3e6ea;border-radius:10px;font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.6">' +
+      '<div style="color:#6b7280;font-size:12px;margin-bottom:4px">Böyük ' + (links.length > 1 ? 'fayllar' : 'fayl') + ' link kimi əlavə olunub · ' + d + ' tarixinədək yüklənə bilər</div>' +
+      links.map(function (l) { return '<div>📎 <a href="' + esc(l.url) + '" style="color:#1a56db;text-decoration:none;font-weight:600">' + esc(l.name) + '</a> <span style="color:#6b7280">· ' + fsize(l.size) + '</span></div>'; }).join('') + '</div>';
   }
   // Göndərməni bir neçə saniyə gecikdirib «Geri al» imkanı verir
   function sendWithUndo(body, done, cancelled) {
@@ -1188,7 +1227,7 @@
       api('/send', { method: 'POST', body: body }).then(function (j) {
         done && done(); toast(j.planned ? 'Planlaşdırıldı: ' + fmtWhen(body.send_at) : 'Göndərildi'); loadCounts();
         if (['sent', 'drafts', 'outbox'].indexOf(S.folder) >= 0) loadList(false, true);
-      }).catch(function (er) { toast(er.message); cancelled && cancelled(); });
+      }).catch(function (er) { toast('Göndərilmədi: ' + er.message); clog('send: ' + er.message); cancelled && cancelled(); });
     }
     if (!delay) return fire();
     var tt = toast('Göndərilir…', function () { cancelledF = true; clearTimeout(t); toast('Göndərmə ləğv edildi'); cancelled && cancelled(); }, 'Geri al', delay + 500);

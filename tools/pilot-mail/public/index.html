@@ -21,7 +21,7 @@ try{var _p=JSON.parse(localStorage.getItem('om_prefs')||'{}'),_t=_p.theme||'auto
 <meta name="application-name" content="Odeo Mail">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app.css?v=44">
+<link rel="stylesheet" href="/app.css?v=45">
 <style>
 #splash{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:14px;background:#FBF8F2;animation:spOut .3s ease 1s forwards;pointer-events:none}
 #splash img{width:68px;height:68px;border-radius:16px;animation:spIn .5s cubic-bezier(.2,.8,.2,1) both}
@@ -40,7 +40,7 @@ html[data-boot=dark] #splash{background:#0E1814}html[data-boot=dark] #splash spa
 <div id="root"></div>
 <script>
 // Baş Ofisdən keçid: #sso=<token> gəlibsə əvvəl sessiya açılır, sonra tətbiq yüklənir (token ünvan sətrindən dərhal silinir)
-(function(){function go(){var s=document.createElement('script');s.src='/app.js?v=44';document.body.appendChild(s);}
+(function(){function go(){var s=document.createElement('script');s.src='/app.js?v=45';document.body.appendChild(s);}
 var m=/[#&]sso=([^&]+)/.exec(location.hash||'');if(!m)return go();
 try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 fetch('/api/sso',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({token:decodeURIComponent(m[1])})})

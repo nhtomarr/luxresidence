@@ -259,6 +259,8 @@ async function nightly(env) {
   const buf = await gz.arrayBuffer(), key = 'backup/' + day + '.jsonl.gz';
   await env.R2.put(key, buf, { httpMetadata: { contentType: 'application/gzip' } });
   await env.DB.prepare('INSERT OR REPLACE INTO backups(day,key,bytes,at) VALUES(?,?,?,?)').bind(day, key, buf.byteLength, now).run();
+  // Böyük fayl linkləri 30 gündən sonra silinir
+  try { let cur; do { const l = await env.R2.list({ prefix: 'big/', cursor: cur, limit: 1000 }); const old = l.objects.filter(o => now - new Date(o.uploaded).getTime() > 30 * DAY).map(o => o.key); if (old.length) await env.R2.delete(old); cur = l.truncated ? l.cursor : null; } while (cur); } catch (e) { console.log('big cleanup', e); }
   // 90 gündən köhnə nüsxələr silinir
   const old = await env.DB.prepare('SELECT day,key FROM backups WHERE at<?').bind(now - 90 * DAY).all();
   for (const o of old.results) { await env.R2.delete(o.key); await env.DB.prepare('DELETE FROM backups WHERE day=?').bind(o.day).run(); }
@@ -291,6 +293,28 @@ const FOLDERS = ['inbox', 'sent', 'drafts', 'spam', 'trash'];
 
 async function api(req, env, url, ctx) {
   const p = url.pathname.slice(4), M = req.method, ip = ipOf(req);
+  // -------- Böyük fayl linki (14.12.2026): 18 MB-dan böyük qoşmalar R2-yə yüklənir, məktuba yükləmə linki gedir (30 gün)
+  if (p === '/big' && M === 'PUT') {
+    const bu = await auth(req, env); if (!bu) return err('Giriş tələb olunur', 401);
+    const name = String(url.searchParams.get('name') || 'fayl').replace(/[\r\n"\\/]/g, '_').slice(0, 150) || 'fayl';
+    const qt = url.searchParams.get('type') || '', type = /^[\w.+-]+\/[\w.+-]+$/.test(qt) ? qt : 'application/octet-stream';
+    const len = +req.headers.get('content-length') || 0;
+    if (!len) return err('Fayl boşdur');
+    if (len > 95 * 1048576) return err('Bir fayl 95 MB-dan böyük ola bilməz');
+    const cnt = await env.DB.prepare("SELECT COUNT(*) n FROM audit WHERE user_id=? AND action='big' AND at>?").bind(bu.id, Date.now() - DAY).first().catch(() => null);
+    if (cnt && cnt.n >= 100) return err('Bu gün üçün böyük fayl limiti dolub');
+    const id = rid(24).replace(/[^A-Za-z0-9]/g, 'x');
+    const o = await env.R2.put('big/' + id, req.body, { httpMetadata: { contentType: type, contentDisposition: "attachment; filename*=UTF-8''" + encodeURIComponent(name) }, customMetadata: { user: String(bu.id), name } });
+    await audit(env, bu.id, 'big', name + ' (' + o.size + ' bayt)', ip);
+    return json({ ok: 1, url: 'https://mail.' + env.DOMAIN + '/api/big/' + id + '/' + encodeURIComponent(name), size: o.size, exp: Date.now() + 30 * DAY });
+  }
+  { const bm = p.match(/^\/big\/([A-Za-z0-9]{24})(?:\/.*)?$/);
+    if (bm && (M === 'GET' || M === 'HEAD')) {
+      const o = await env.R2.get('big/' + bm[1]);
+      if (!o) return new Response('Fayl tapılmadı və ya müddəti bitib (30 gün).', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      const hm = o.httpMetadata || {};
+      return new Response(M === 'HEAD' ? null : o.body, { headers: { 'content-type': hm.contentType || 'application/octet-stream', 'content-disposition': hm.contentDisposition || 'attachment', 'content-length': String(o.size), 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
+    } }
   let body = {};
   if (M === 'POST' || M === 'PATCH' || M === 'DELETE') { try { body = await req.json(); } catch (e) {} }
 
@@ -384,6 +408,8 @@ async function api(req, env, url, ctx) {
   const me = await auth(req, env);
   if (!me) return err('Giriş tələb olunur', 401);
   const admin = me.role === 'admin';
+  // 14.12: brauzerdə baş verən göndərmə xətalarını qeyd edir (səbəbi görmək üçün)
+  if (p === '/clientlog' && M === 'POST') { await audit(env, me.id, 'client_err', String(body.msg || '').slice(0, 400) + ' · ' + String(req.headers.get('user-agent') || '').slice(0, 80), ip); return json({ ok: 1 }); }
   // Müvəqqəti şifrə ilə girən istifadəçi əvvəlcə öz şifrəsini qoymalıdır
   if (me.must_change && !((p === '/me' && M === 'GET') || p === '/password' || p === '/logout')) return err('Əvvəlcə öz şifrənizi təyin edin', 403);
 

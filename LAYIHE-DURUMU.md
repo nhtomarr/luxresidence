@@ -938,3 +938,9 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Problem: paneldən çıxış saatı silinəndə `photo_out`/`out_dist` qalırdı, cədvəldə «—» yanında köhnə çıxış şəkli görünürdü (Nəbi Ağayev 14.12).
 - Həll: DB trigger `office_att_clear_orphans` (BEFORE INSERT/UPDATE) — check_out null olanda photo_out və out_dist, check_in null olanda photo_in və in_dist sıfırlanır. Bütün yollar (panel, RPC, əl ilə) üçün işləyir.
 - Nəbi 14.12 (id 2111): çıxış rəhbərin göstərişi ilə silindi (panel), selfi/məsafə təmizləndi.
+
+## 14.12.2026 — Pilot Həyat Poçt: böyük fayl linki, fayl oxuma, xəta qeydi (app.js v45, Worker 226c9a7c)
+- Elida Məmmədli: «Scan» məktubu getmirdi. Loglar: 09:38 /api/send «canceled» (sorğu yarıda kəsildi), 14:59 göndərmə serverə gəlməyib — brauzer faylı oxuya bilməyib (ehtimal). Fayl kiçikdir.
+- Klient: fayl əlavə olunan kimi oxunur (x._b64); oxunmasa aydın xəbərdarlıq, fayl siyahıdan çıxır. Göndərmə xətası «Göndərilmədi: …» + serverə /api/clientlog → audit `client_err` (səbəbi görmək üçün).
+- 18 MB-dan böyük olanda ən böyük fayllar PUT /api/big ilə R2 `big/<id>`-ə yüklənir (≤95 MB/fayl, gündə 100), məktuba «Böyük fayl link kimi…» bloku əlavə olunur; GET /api/big/<id>/<ad> ictimai yükləmə; nightly 30 gündən köhnələri silir.
+- Mənbə repoda: tools/pilot-mail (wrangler.example.toml, SSO_KEY daxil deyil). Real istifadəçi ilə uçdan-uca sınaq edilməyib.

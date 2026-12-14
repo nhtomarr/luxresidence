@@ -1,0 +1,37 @@
+name = "pilot-mail"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pilot-mail"
+database_id = "7f94c95a-aceb-4f83-a680-9b1030ff094c"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "pilot-mail"
+
+[[send_email]]
+name = "EMAIL"
+
+[triggers]
+crons = ["* * * * *", "0 23 * * *"]
+
+[observability]
+enabled = true
+
+[vars]
+BRAND = "Odeo Mail"
+DOMAIN = "pilothayat.az"
+SSO_KEY = "<Supabase service JWT — Cloudflare-dəki dəyər>"
+SSO_URL = "https://avqchschbbltnnasabdm.supabase.co"
+
+[[routes]]
+pattern = "mail.pilothayat.az"
+custom_domain = true
