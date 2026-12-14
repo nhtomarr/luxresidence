@@ -933,3 +933,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - `outConfirm()`: iş saatı (həmin günün planı, `dayHours`) bitməmiş çıxış vurulanda «Hələ işin bitmədi… N dəq erkən çıxış yazılacaq. Çıxış qeyd olunsun?» təsdiqi.
 - Həm tətbiqdaxili «Çıxışı qeyd et» skanında, həm QR linki ilə (autoCheck) işləyir. Növbəli (shift24) işçilər və «Çıxış vaxtını yenilə» üçün soruşmur.
 - Müzəffər Qurbanzadə 05.12: 18:06 QR çıxışı → 21:30 (rəhbərin sözü ilə, id 1793, qeyd yazıldı).
+
+## 14.12.2026 — Çıxış silinəndə köhnə selfi qalmır
+- Problem: paneldən çıxış saatı silinəndə `photo_out`/`out_dist` qalırdı, cədvəldə «—» yanında köhnə çıxış şəkli görünürdü (Nəbi Ağayev 14.12).
+- Həll: DB trigger `office_att_clear_orphans` (BEFORE INSERT/UPDATE) — check_out null olanda photo_out və out_dist, check_in null olanda photo_in və in_dist sıfırlanır. Bütün yollar (panel, RPC, əl ilə) üçün işləyir.
+- Nəbi 14.12 (id 2111): çıxış rəhbərin göstərişi ilə silindi (panel), selfi/məsafə təmizləndi.
