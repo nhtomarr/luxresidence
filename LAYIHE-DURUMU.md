@@ -944,3 +944,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Klient: fayl əlavə olunan kimi oxunur (x._b64); oxunmasa aydın xəbərdarlıq, fayl siyahıdan çıxır. Göndərmə xətası «Göndərilmədi: …» + serverə /api/clientlog → audit `client_err` (səbəbi görmək üçün).
 - 18 MB-dan böyük olanda ən böyük fayllar PUT /api/big ilə R2 `big/<id>`-ə yüklənir (≤95 MB/fayl, gündə 100), məktuba «Böyük fayl link kimi…» bloku əlavə olunur; GET /api/big/<id>/<ad> ictimai yükləmə; nightly 30 gündən köhnələri silir.
 - Mənbə repoda: tools/pilot-mail (wrangler.example.toml, SSO_KEY daxil deyil). Real istifadəçi ilə uçdan-uca sınaq edilməyib.
+
+## 14.12.2026 — Aylıq plan xəbərdarlığı + office-announce funksiyası
+- Elan id 12 «Aylıq iş planı — xəbərdarlıq» (adsız: created_by null, style hero, pinned). Nihatın sözü: imza/ad yox, tarix yox, kömək üçün «Marketinq şöbəsi».
+- Yeni edge function `office-announce` (verify_jwt=false, yalnız x-cron-secret): elanı bütün aktiv işçilərə Web Push/FCM + Telegram göndərir (office-telegram «announcement» məntiqinin surəti). Çağırış SQL-dən: net.http_post(... x-cron-secret: office_secrets.cron_secret, body {id}). Nəticə: 77 işçi, 40 cihaza push, Telegram 0 (heç kim qoşulmayıb).
+- Vəziyyət 14.12: dekabr planını 47 nəfərdən yalnız 2 nəfər göndərib (Esmira, Mahirə). Elida Məmmədlinin noyabr/dekabr planı yoxdur — Excel faylı gözlənilir.
