@@ -4,7 +4,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
-const MODELS = ['gpt-5', 'gpt-4.1', 'gpt-4o'];
+const MODELS = ['gpt-5', 'o3', 'gpt-4.1', 'gpt-4o'];
+const NO_TEMP = (m: string) => /^(gpt-5|o\d)/.test(m);
 
 const PROMPT = `Sən Bakıda tikinti şirkətinin mühasib köməkçisisən. Şəkil(lər)də xərc sənədi var: rəsmi qaimə-faktura, e-qaimə, kassa çeki, hesab-faktura VƏ YA əl ilə yazılmış qeyd/qəbz (kağız parçası). Bir neçə şəkil varsa, eyni sənədin səhifələridir.
 ƏL YAZISINA xüsusi diqqət et: Azərbaycan dilində latın və kiril hərfləri qarışıq yazıla bilər (məs. "Фibernet" = "Fibernet", "Цемент" = "Sement"). Hərfləri kontekstə görə düzgün oxu, tanınmış şirkət/mal adlarını düzgün yaz. Kölgə və pis işıq ola bilər — diqqətlə bax.
@@ -18,7 +19,11 @@ Yalnız bu JSON-u qaytar:
  "items": [{"name": "malın/xidmətin adı", "unit": "ölçü vahidi və ya null", "qty": ədəd və ya null, "price": vahid qiyməti və ya null, "amount": sətrin cəmi və ya null, "unclear": true/false}],
  "subtotal": ƏDV-siz cəm və ya null, "vat": ƏDV və ya null, "total": ödəniləcək yekun və ya null, "currency": "AZN",
  "notes": "qısa izah (Azərbaycan dilində): sənəd nədir, nə oxunmadı, hansı rəqəmin nə olduğu bilinmir"}
-Rəqəmlər JSON number olsun (1250.5). Pis oxunan sətirlərdə "unclear": true yaz.`;
+Rəqəmlər JSON number olsun (1250.5). Pis oxunan sətirlərdə "unclear": true yaz.
+ARİFMETİKA İLƏ YOXLA: kağız qaimələrdə sətir çox vaxt "miqdar x qiymət = məbləğ" kimi yazılır (məs. "200x12=2400", "5x16=80"). Hər sətirdə qty*price=amount olmalıdır; bir rəqəmi şübhəli oxumusansa, digər ikisinə görə düzəlt (200x12=2400 olduqda miqdar 2000 deyil, 200-dür; qiymət 1.2 deyil, 12-dir). "x" işarəsini rəqəm kimi oxuma. Ondalıq vergülü itirmə (89,4 → 89.4).
+YEKUN: sətirlərin cəmini hesabla və əl ilə yazılmış yekunla müqayisə et; yekun rəqəmi pis oxunursa, cəmə uyğun gələn oxunuşu seç. Kağızda bir neçə alıcı/qrup üçün ayrı-ayrı yekun ola bilər — onda total bütün sətirlərin cəmidir.
+TARİX: bu gün {{TODAY}}. İl yazılmayıbsa və ya "202_" kimi yarımçıqdırsa, cari ili götür. Gələcək və ya 1 ildən köhnə tarix çıxırsa, yenidən bax (məs. "04.12.2026").
+MAL ADLARI: tikinti və elektrik mallarının adları çox vaxt rusca sözlərlə, latın və ya kiril əl yazısı ilə yazılır: svetilnik, datçik/sensor, plafon, kabel, mufta, izolent, avtomat, rozetka, vıklyuçatel, lampa, projektor, boya, rəng, sement, armatur, profil, şurup, dübel, qips, kafel, truba, kran. Adı oxunaqlı Azərbaycan latın hərfləri ilə yaz (məs. "Svetilnik 60 sm"). Üstündən xətt çəkilmiş (qaralanmış) sətirləri götürmə.`;
 
 const num = (v: unknown) => { if (v === null || v === undefined || v === '') return null; const n = typeof v === 'number' ? v : Number(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
 const b64 = (buf: ArrayBuffer) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -41,7 +46,8 @@ Deno.serve(async (req) => {
     if (!isAdmin && inv.created_by !== user.id) return J({ error: 'İcazə yoxdur' }, 403);
     if (!inv.photos?.length) return J({ error: 'Şəkil yoxdur' }, 400);
 
-    const content: any[] = [{ type: 'text', text: PROMPT }];
+    const TODAY = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+    const content: any[] = [{ type: 'text', text: PROMPT.replace('{{TODAY}}', TODAY) }];
     for (const p of inv.photos.slice(0, 6)) {
       const { data: f, error } = await admin.storage.from('maliyye').download(p);
       if (error || !f) throw new Error('Şəkil açılmadı');
@@ -50,29 +56,56 @@ Deno.serve(async (req) => {
     const { data: sec } = await admin.from('office_secrets').select('openai_key').eq('id', 1).single();
     if (!sec?.openai_key) throw new Error('AI açarı yoxdur');
 
-    let out: any = null, model = '', lastErr = '';
-    for (const m of MODELS) {
-      const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + sec.openai_key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: m, ...(m.startsWith('gpt-5') ? {} : { temperature: 0 }), response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }) });
-      const j = await r.json();
-      if (r.ok) { try { out = JSON.parse(j.choices[0].message.content); model = m; break; } catch (_) { lastErr = 'Cavab oxunmadı'; } }
-      else { lastErr = j?.error?.message || 'AI xətası'; if (!/model|not found|does not exist|access|unsupported|temperature/i.test(lastErr)) break; }
-    }
-    if (!out) throw new Error(lastErr || 'Qaimə oxunmadı');
+    // AI çağırışı: mövcud ən güclü modeldən başlayır
+    let model = '';
+    const ask = async (messages: any[]) => {
+      let lastErr = '';
+      for (const m of (model ? [model] : MODELS)) {
+        const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + sec.openai_key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: m, ...(NO_TEMP(m) ? {} : { temperature: 0 }), response_format: { type: 'json_object' }, messages }) });
+        const j = await r.json();
+        if (r.ok) { try { const o = JSON.parse(j.choices[0].message.content); model = m; return o; } catch (_) { lastErr = 'Cavab oxunmadı'; } }
+        else { lastErr = j?.error?.message || 'AI xətası'; if (!/model|not found|does not exist|access|unsupported|temperature/i.test(lastErr)) break; }
+      }
+      throw new Error(lastErr || 'Qaimə oxunmadı');
+    };
+    // nəticəni yoxlayır: sətir arifmetikası və yekun
+    const check = (out: any) => {
+      const bad: string[] = [];
+      const items = (Array.isArray(out.items) ? out.items : []).map((x: any) => {
+        const qty = num(x.qty), price = num(x.price); let amount = num(x.amount); let flag = !!x.unclear;
+        let qq = qty, pp = price;
+        if (qq !== null && pp !== null && amount !== null && pp > 0 && Math.abs(qq * pp - amount) > 0.05) {
+          const q2 = amount / pp; if (Math.abs(q2 - Math.round(q2 * 1000) / 1000) < 1e-6 && Math.abs(q2 * pp - amount) < 0.01) { qq = Math.round(q2 * 1000) / 1000; flag = true; }
+        }
+        if (qq !== null && pp === null && amount !== null && qq > 0) pp = Math.round(amount / qq * 100) / 100;
+        if (qq !== null && pp !== null) { const calc = Math.round(qq * pp * 100) / 100; if (amount === null) amount = calc; else if (Math.abs(calc - amount) > Math.max(0.05, amount * 0.005)) { flag = true; bad.push('"' + x.name + '": ' + qty + ' x ' + price + ' ≠ ' + amount); } }
+        if (!x.name || amount === null) { flag = true; bad.push('"' + (x.name || '?') + '": ad və ya məbləğ yoxdur'); }
+        return { name: String(x.name || '').trim(), unit: x.unit ? String(x.unit).trim() : '', qty: qq, price: pp, amount, flag };
+      }).filter((x: any) => x.name || x.amount);
+      const sum = Math.round(items.reduce((s: number, x: any) => s + (x.amount || 0), 0) * 100) / 100;
+      const subtotal = num(out.subtotal), vat = num(out.vat); let total = num(out.total);
+      if (total === null) total = subtotal !== null ? Math.round((subtotal + (vat || 0)) * 100) / 100 : (items.length ? sum : null);
+      if (total === 0 && sum === 0) total = null;
+      const base = subtotal ?? (vat !== null && total !== null ? Math.round((total - vat) * 100) / 100 : total);
+      const mism = items.length > 0 && sum > 0 && base !== null && Math.abs(sum - base) > 0.05 && Math.abs(sum - (total || 0)) > 0.05;
+      if (mism) bad.push('sətirlərin cəmi ' + sum + ', yekun isə ' + total);
+      return { items, sum, subtotal, vat, total, mism, bad };
+    };
 
-    // yoxlama: sətir cəmləri və yekun
+    const msgs: any[] = [{ role: 'user', content }];
+    let out: any = await ask(msgs);
+    let c = check(out);
+    // ikinci baxış: arifmetika uyğun gəlmirsə, AI şəkilə yenidən baxıb özünü düzəldir
+    if (c.bad.length) {
+      try {
+        const out2 = await ask([...msgs, { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: 'Yoxlama bu uyğunsuzluqları tapdı: ' + c.bad.join('; ') + '. Şəkilə YENİDƏN diqqətlə bax (xüsusən bu sətirlərin rəqəmlərinə və əl yazısına), hər sətirdə miqdar x qiymət = məbləğ olsun və sətirlərin cəmi yekuna uyğun gəlsin. Şəkildə həqiqətən başqa cür yazılıbsa, şəkildəki kimi saxla. Düzəldilmiş TAM JSON-u eyni formatda qaytar.' }]);
+        const c2 = check(out2);
+        if (c2.bad.length <= c.bad.length) { out = out2; c = c2; }
+      } catch (_) { /* ilk nəticə qalır */ }
+    }
+    const { items, subtotal, vat, total } = c;
     const warn: string[] = [];
-    const items = (Array.isArray(out.items) ? out.items : []).map((x: any) => {
-      const qty = num(x.qty), price = num(x.price); let amount = num(x.amount); let flag = !!x.unclear;
-      if (qty !== null && price !== null) { const calc = Math.round(qty * price * 100) / 100; if (amount === null) amount = calc; else if (Math.abs(calc - amount) > Math.max(0.05, amount * 0.005)) flag = true; }
-      if (!x.name || amount === null) flag = true;
-      return { name: String(x.name || '').trim(), unit: x.unit ? String(x.unit).trim() : '', qty, price, amount, flag };
-    }).filter((x: any) => x.name || x.amount);
-    const sum = Math.round(items.reduce((s: number, x: any) => s + (x.amount || 0), 0) * 100) / 100;
-    const subtotal = num(out.subtotal), vat = num(out.vat); let total = num(out.total);
-    if (total === null) total = subtotal !== null ? Math.round((subtotal + (vat || 0)) * 100) / 100 : (items.length ? sum : null);
-    if (total === 0 && sum === 0) total = null;
-    const base = subtotal ?? (vat !== null && total !== null ? Math.round((total - vat) * 100) / 100 : total);
-    if (items.length && sum > 0 && base !== null && Math.abs(sum - base) > 0.05 && Math.abs(sum - (total || 0)) > 0.05) warn.push('Sətirlərin cəmi (' + sum.toFixed(2) + ') qaimənin yekunu ilə üst-üstə düşmür');
+    if (c.mism) warn.push('Sətirlərin cəmi (' + c.sum.toFixed(2) + ') qaimənin yekunu ilə üst-üstə düşmür');
     if (items.some((x: any) => x.flag)) warn.push('Bəzi sətirlər aydın oxunmadı — sarı ilə işarələnib');
     if (!out.inv_date) warn.push('Tarix oxunmadı');
     if (total === null || total === 0) warn.push('Məbləğ sənəddə yoxdur və ya oxunmadı — əl ilə yazın');
