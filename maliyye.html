@@ -108,6 +108,7 @@ table.items .x button:hover{background:var(--s3);color:var(--bad)}
 @keyframes sp{to{transform:rotate(360deg)}}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .filters select,.filters input{width:auto;height:38px;padding:0 10px}
+details.raw{margin-bottom:12px;padding:12px 16px}details.raw summary{cursor:pointer;color:var(--t2);font-size:14px}details.raw pre{white-space:pre-wrap;font-family:var(--m);font-size:13px;margin:10px 0 0;color:var(--t1)}details.raw p{margin:6px 0 0;font-size:13px;color:var(--t2)}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;overflow:auto;display:none;cursor:zoom-out}
 .zoom img{display:block;max-width:none;width:min(1600px,200%);margin:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -204,6 +205,7 @@ function vEdit(v){tabs();var c=CUR,ed=canEdit(),dis=ed?'':' disabled';
   '<div class="ed"><div class="ph">'+((c.photos||[]).map(function(p){return URLS[p]?'<img src="'+URLS[p]+'" alt="Qaimə şəkli" data-z="1">':'';}).join('')||'<div class="empty card">Şəkil yoxdur</div>')+'</div><div>'+
   (c.status==='rejected'&&c.mgr_note?'<div class="warn bad"><p><b>Maliyyənin qeydi:</b> '+esc(c.mgr_note)+'</p></div>':'')+
   (warn.length&&c.status!=='approved'?'<div class="warn">'+warn.map(function(w){return '<p>'+esc(w)+'</p>';}).join('')+'</div>':'')+
+  (c.ai_raw&&c.ai_raw.raw_text?'<details class="card raw"><summary>Sənəddə oxunan mətn'+(c.ai_raw.doc_type==='el-yazisi'?' · əl yazısı':'')+'</summary><pre>'+esc(c.ai_raw.raw_text)+'</pre>'+(c.ai_raw.supplier_phone?'<p>Telefon: '+esc(c.ai_raw.supplier_phone)+'</p>':'')+'</details>':'')+
   '<div class="card"><div class="fg">'+
    '<div class="w"><label>Təchizatçı</label><input class="f" id="e_sup" value="'+esc(c.supplier||'')+'"'+dis+'></div>'+
    '<div><label>VÖEN</label><input class="f" id="e_voen" inputmode="numeric" value="'+esc(c.supplier_voen||'')+'"'+dis+'></div>'+
