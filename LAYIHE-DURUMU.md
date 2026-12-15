@@ -955,3 +955,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Baş Ofisin 54 aktiv işçisinin şifrəsi Nihatın sözü ilə 123456 edildi (VMM hesablarına toxunulmayıb); giriş siyahısı xlsx verildi.
 - Limitin səbəbi: bio-adms edge function çağırışları — qapı terminalı (VGU6261301547, damafon) hər 2 san, maaş terminalı (NYU7261304234) hər 10 san → ayda ~1,56 mln çağırış (pulsuz limit 500 min). Damafon intervalı bio_devices.info.delay = 5 edildi (Nihatın sözü), CHECK əmri göndərildi (bio_cmds id 587). Ümumi çağırış 38/dəq → ~12–18/dəq.
 - Gecə sorğuları əsasən bio_devices/bio_cmds idi (saatda ~6 500).
+
+## 15.12.2026 — Pilot Həyat Poçt v47: qoşmalar əvvəlcədən yüklənir
+- Elida: 12:19 göndərmə (1,5 MB fayl) serverə gedərkən səhifə yenidən açıldı → sorğu «canceled», məktub qaralamada qaldı. v46: göndərmə gözləyəndə beforeunload xəbərdarlığı + «click» diaqnostikası (audit client_err). v47: fayl əlavə olunan kimi PUT /api/att → R2 `up/<id>` (2 gün sonra nightly silir), göndərmədə yalnız açar gedir.
+- DİQQƏT: R2-də `att/<uid>/...` məktubların DAİMİ qoşmalarıdır — təmizləmə yalnız `up/` və `big/` prefikslərinə toxunur (ilk versiyada səhvən att/ yazılmışdı, deploydan ~1 saat sonra, gecə təmizləməsindən əvvəl düzəldildi, heç nə silinməyib).
+- Uçdan-uca test: test istifadəçisi id 24 (test.sistem@pilothayat.az, indi active=0): 1,5 MB PDF → Elidaya və özünə göndərildi, qoşma ölçüsü dəqiq gəldi.

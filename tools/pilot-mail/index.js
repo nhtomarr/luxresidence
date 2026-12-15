@@ -187,7 +187,7 @@ async function sendMail(env, me, b, ip) {
   for (const f of (Array.isArray(b.files) ? b.files : []).slice(0, 20)) {
     const name = String(f.name || 'fayl').replace(/[\r\n"\\/]/g, '_').slice(0, 150), type = /^[\w.+-]+\/[\w.+-]+$/.test(f.type || '') ? f.type : 'application/octet-stream';
     if (f.key && /^[A-Za-z0-9]{24}$/.test(String(f.key))) {
-      const o = await env.R2.get('att/' + f.key);
+      const o = await env.R2.get('up/' + f.key);
       if (!o || (o.customMetadata || {}).user !== String(me.id)) throw new Error('Qoşma tapılmadı: ' + name + '. Faylı yenidən əlavə edin');
       files.push({ name, type, content: new Uint8Array(await o.arrayBuffer()) });
     } else files.push({ name, type, content: ub64(String(f.b64 || '').replace(/\s+/g, '')) });
@@ -268,7 +268,7 @@ async function nightly(env) {
   const buf = await gz.arrayBuffer(), key = 'backup/' + day + '.jsonl.gz';
   await env.R2.put(key, buf, { httpMetadata: { contentType: 'application/gzip' } });
   await env.DB.prepare('INSERT OR REPLACE INTO backups(day,key,bytes,at) VALUES(?,?,?,?)').bind(day, key, buf.byteLength, now).run();
-  try { let cur; do { const l = await env.R2.list({ prefix: 'att/', cursor: cur, limit: 1000 }); const old = l.objects.filter(o => now - new Date(o.uploaded).getTime() > 2 * DAY).map(o => o.key); if (old.length) await env.R2.delete(old); cur = l.truncated ? l.cursor : null; } while (cur); } catch (e) { console.log('att cleanup', e); }
+  try { let cur; do { const l = await env.R2.list({ prefix: 'up/', cursor: cur, limit: 1000 }); const old = l.objects.filter(o => now - new Date(o.uploaded).getTime() > 2 * DAY).map(o => o.key); if (old.length) await env.R2.delete(old); cur = l.truncated ? l.cursor : null; } while (cur); } catch (e) { console.log('att cleanup', e); }
   // Böyük fayl linkləri 30 gündən sonra silinir
   try { let cur; do { const l = await env.R2.list({ prefix: 'big/', cursor: cur, limit: 1000 }); const old = l.objects.filter(o => now - new Date(o.uploaded).getTime() > 30 * DAY).map(o => o.key); if (old.length) await env.R2.delete(old); cur = l.truncated ? l.cursor : null; } while (cur); } catch (e) { console.log('big cleanup', e); }
   // 90 gündən köhnə nüsxələr silinir
@@ -318,13 +318,13 @@ async function api(req, env, url, ctx) {
     await audit(env, bu.id, 'big', name + ' (' + o.size + ' bayt)', ip);
     return json({ ok: 1, url: 'https://mail.' + env.DOMAIN + '/api/big/' + id + '/' + encodeURIComponent(name), size: o.size, exp: Date.now() + 30 * DAY });
   }
-  // 15.12: qoşma əlavə olunan kimi R2-yə yüklənir (att/<id>, 2 gün sonra silinir)
+  // 15.12: qoşma əlavə olunan kimi R2-yə yüklənir (up/<id>, müvəqqəti, 2 gün sonra silinir). DİQQƏT: att/ prefiksi məktubların daimi qoşmalarıdır — ona toxunma
   if (p === '/att' && M === 'PUT') {
     const au = await auth(req, env); if (!au) return err('Giriş tələb olunur', 401);
     const len = +req.headers.get('content-length') || 0;
     if (!len) return err('Fayl boşdur'); if (len > 25 * 1048576) return err('Fayl çox böyükdür');
     const id = rid(24).replace(/[^A-Za-z0-9]/g, 'x');
-    await env.R2.put('att/' + id, req.body, { customMetadata: { user: String(au.id) } });
+    await env.R2.put('up/' + id, req.body, { customMetadata: { user: String(au.id) } });
     return json({ ok: 1, key: id });
   }
   { const bm = p.match(/^\/big\/([A-Za-z0-9]{24})(?:\/.*)?$/);
