@@ -25,3 +25,9 @@ Archivo şrifti (geniş başlıqlar), düz səthlər.
 
 ## Yeni hesaba köçürmə
 `vmm` sxemini dump edib yeni layihədə `public` kimi bərpa et, edge funksiyaları köçür, frontend-də URL/açarı dəyiş.
+
+
+## 15.12.2026 — canlı düzəliş (build.py-sız)
+- build.py hazırkı Baş Ofis kodu ilə artıq uyğun gəlmir (`[dual]` əvəzləməsi tapılmır; Baş Ofisdə 124+ dəyişiklik). Ona görə canlı `ofis.vmm.az` faylları götürülüb, yalnız `assets/vmm-a.js` sonuna `patches/2026-12-15-sifre-duymesi.js` əlavə edilib, versiya 20261104a → 20261215a (index.html, sw.js), `npx wrangler deploy` (Worker `vmm-ofis`, version f3835241).
+- Düzəliş: «yalnız HR»/sahibkar hesabında (Azad) «Profilim» bölməsi gizli olduğu üçün şifrə dəyişmək mümkün deyildi → başlıqda «Şifrə» düyməsi, mövcud şifrə formasını pəncərədə açır.
+- Növbəti dəfə build.py ilə yığmazdan əvvəl: `[dual]` və digər əvəzləmələri yeni Baş Ofis koduna uyğunlaşdırın və bu patch-i daxil edin.
