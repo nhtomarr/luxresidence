@@ -1021,6 +1021,9 @@
       [].forEach.call(list || [], function (x) {
         if (files.length >= 20) return;
         // 14.12: fayl əlavə olunan kimi oxunur — sonradan «oxunmadı» xətası olmasın (bulud/şəbəkə qovluğundakı fayllar)
+        // 15.12: fayl dərhal serverə (R2) yüklənir; göndərmədə yalnız açarı gedir
+        if (x.size <= 18 * 1048576) x._key = new Promise(function (ok, no) { var q = new XMLHttpRequest(); q.open('PUT', '/api/att'); q.withCredentials = true; q.onload = function () { var j = {}; try { j = JSON.parse(q.responseText); } catch (e) {} if (q.status < 300 && j.key) ok(j.key); else no(new Error(j.error || 'yüklənmədi')); }; q.onerror = function () { no(new Error('bağlantı')); }; q.send(x); });
+        if (x._key) x._key.catch(function (e) { clog('att-upload: ' + x.name + ' ' + e.message); });
         x._b64 = new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error(x.name + ' faylı oxunmadı. Faylı əvvəlcə kompüterə (məs. Masaüstü) köçürüb yenidən əlavə edin')); }; r.readAsDataURL(x); });
         x._b64.catch(function (e) { var i = files.indexOf(x); if (i >= 0) { files.splice(i, 1); drawFiles(); } toast(e.message); clog('attach: ' + e.message); });
         files.push(x);
@@ -1186,7 +1189,7 @@
       bigUp(big, function (pc) { $('span', btn).textContent = 'Yüklənir… ' + pc + '%'; }).then(function (links) {
         if (links.length) pl.html = (pl.html || '') + bigBlock(links);
         $('span', btn).textContent = 'Hazırlanır…';
-        return Promise.all(keep.map(function (x) { return (x._b64 || Promise.reject(new Error(x.name + ' oxunmadı'))).then(function (b) { return { name: x.name, type: x.type, b64: b }; }); }))
+        return Promise.all(keep.map(function (x) { var viaB64 = function () { return (x._b64 || Promise.reject(new Error(x.name + ' oxunmadı'))).then(function (b) { return { name: x.name, type: x.type, b64: b }; }); }; return x._key ? x._key.then(function (k) { return { name: x.name, type: x.type, key: k }; }, viaB64) : viaB64(); }))
         .then(function (fl) {
           var body = { to: pl.to, cc: pl.cc, bcc: pl.bcc, subject: pl.subject, html: pl.html, text: '', files: fl, reply_id: m && (mode === 'reply' || mode === 'all') ? m.id : null, fwd_id: m && mode === 'fwd' ? m.id : null, fwd_atts: fwdAtts, draft_id: draftId, send_at: sendAt || undefined };
           clearInterval(auto); w.classList.add('hide');
