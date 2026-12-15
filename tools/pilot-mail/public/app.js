@@ -1175,7 +1175,8 @@
       return pl;
     }
     function go(sendAt) {
-      var pl = check(); if (!pl) return;
+      clog('click: ' + files.length + ' fayl, ' + Math.round(files.reduce(function (n, x) { return n + x.size; }, 0) / 1024) + ' KB, kimə=' + String(f.to.value || '').slice(0, 60));
+      var pl = check(); if (!pl) { clog('check: dayandı'); return; }
       var btn = $('#csend', w); btn.disabled = true; $('span', btn).textContent = 'Hazırlanır…';
       // 14.12: 18 MB-dan böyük olanda ən böyük fayllar R2-yə yüklənir, məktuba link kimi əlavə olunur
       var att = files.slice(), big = [], tot = att.reduce(function (n, x) { return n + x.size; }, 0);
@@ -1221,16 +1222,20 @@
       links.map(function (l) { return '<div>📎 <a href="' + esc(l.url) + '" style="color:#1a56db;text-decoration:none;font-weight:600">' + esc(l.name) + '</a> <span style="color:#6b7280">· ' + fsize(l.size) + '</span></div>'; }).join('') + '</div>';
   }
   // Göndərməni bir neçə saniyə gecikdirib «Geri al» imkanı verir
+  // 15.12: göndərmə gözləyəndə səhifə bağlanıb/yenilənməsin — yoxsa məktub itir, qaralamada qalır
+  var PENDING = 0;
+  window.addEventListener('beforeunload', function (e) { if (PENDING > 0) { e.preventDefault(); e.returnValue = 'Məktub hələ göndərilir'; return 'Məktub hələ göndərilir'; } });
   function sendWithUndo(body, done, cancelled) {
     var planned = body.send_at && body.send_at > Date.now() + 60000, delay = planned ? 0 : (PR.undo || 0) * 1000, cancelledF = false, t;
+    PENDING++; var _left = false; function left() { if (!_left) { _left = true; PENDING--; } }
     function fire() {
       api('/send', { method: 'POST', body: body }).then(function (j) {
-        done && done(); toast(j.planned ? 'Planlaşdırıldı: ' + fmtWhen(body.send_at) : 'Göndərildi'); loadCounts();
+        left(); done && done(); toast(j.planned ? 'Planlaşdırıldı: ' + fmtWhen(body.send_at) : 'Göndərildi'); loadCounts();
         if (['sent', 'drafts', 'outbox'].indexOf(S.folder) >= 0) loadList(false, true);
-      }).catch(function (er) { toast('Göndərilmədi: ' + er.message); clog('send: ' + er.message); cancelled && cancelled(); });
+      }).catch(function (er) { left(); toast('Göndərilmədi: ' + er.message); clog('send: ' + er.message); cancelled && cancelled(); });
     }
     if (!delay) return fire();
-    var tt = toast('Göndərilir…', function () { cancelledF = true; clearTimeout(t); toast('Göndərmə ləğv edildi'); cancelled && cancelled(); }, 'Geri al', delay + 500);
+    var tt = toast('Göndərilir… səhifəni bağlamayın', function () { cancelledF = true; clearTimeout(t); left(); clog('undo: ləğv edildi'); toast('Göndərmə ləğv edildi'); cancelled && cancelled(); }, 'Geri al', delay + 500);
     t = setTimeout(function () { if (cancelledF) return; tt._kill && tt._kill(); fire(); }, delay);
   }
   function loadTemplates() { return TEMPLATES ? Promise.resolve(TEMPLATES) : api('/templates').then(function (j) { TEMPLATES = j.list; return TEMPLATES; }); }

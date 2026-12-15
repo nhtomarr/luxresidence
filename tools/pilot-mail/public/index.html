@@ -40,7 +40,7 @@ html[data-boot=dark] #splash{background:#0E1814}html[data-boot=dark] #splash spa
 <div id="root"></div>
 <script>
 // Baş Ofisdən keçid: #sso=<token> gəlibsə əvvəl sessiya açılır, sonra tətbiq yüklənir (token ünvan sətrindən dərhal silinir)
-(function(){function go(){var s=document.createElement('script');s.src='/app.js?v=45';document.body.appendChild(s);}
+(function(){function go(){var s=document.createElement('script');s.src='/app.js?v=46';document.body.appendChild(s);}
 var m=/[#&]sso=([^&]+)/.exec(location.hash||'');if(!m)return go();
 try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 fetch('/api/sso',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({token:decodeURIComponent(m[1])})})
