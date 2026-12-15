@@ -282,6 +282,12 @@ function exportXl(rows){if(!window.XLSX)return toast('Excel modulu yüklənir, b
   var b=[['Tarix','Təchizatçı','Qaimə №','Obyekt','Mal','Miqdar','Vahid','Qiymət','Məbləğ']];rows.forEach(function(x){(x.items||[]).forEach(function(i){b.push([dmy(x.inv_date),x.supplier||'',x.inv_no||'',x.project||'',i.name,i.qty,i.unit||'',i.price,i.amount]);});});
   var wb=XLSX.utils.book_new();var s1=XLSX.utils.aoa_to_sheet(a),s2=XLSX.utils.aoa_to_sheet(b);s1['!cols']=[{wch:5},{wch:11},{wch:30},{wch:12},{wch:12},{wch:15},{wch:12},{wch:14},{wch:13},{wch:20}];s2['!cols']=[{wch:11},{wch:28},{wch:12},{wch:15},{wch:40},{wch:10},{wch:8},{wch:11},{wch:13}];
   XLSX.utils.book_append_sheet(wb,s1,'Qaimələr');XLSX.utils.book_append_sheet(wb,s2,'Mallar');XLSX.writeFile(wb,'Qaimeler-'+(RP.m==='all'?'hamisi':RP.m)+'.xlsx');}
+/* ---------- Canlı yenilənmə: siyahı 8 saniyədən bir yenilənir, yeni qaimə gələndə bildiriş ---------- */
+var SEEN=null;
+setInterval(function(){if(!sb||document.hidden||CUR||TAB==='new')return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+  var before=LIST.map(function(x){return x.id+':'+x.status+':'+x.total;}).join('|');
+  load().then(function(){var ids=LIST.map(function(x){return x.id;});if(SEEN){var nw=ids.filter(function(i){return SEEN.indexOf(i)<0;});if(nw.length)toast(nw.length===1?'Yeni qaimə gəldi':nw.length+' yeni qaimə gəldi');}SEEN=ids;
+    var after=LIST.map(function(x){return x.id+':'+x.status+':'+x.total;}).join('|');if(after!==before&&!CUR&&TAB!=='new')render();}).catch(function(){});},8000);
 </script>
 </body>
 </html>
