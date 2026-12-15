@@ -970,3 +970,4 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Axın: təchizatçı (Hüseyn Cəfərzadə, perm `maliyye`) şəkil çəkir → fin-ocr oxuyur (status draft) → yoxlayıb göndərir (sent) → maliyyə (perm `maliyye_admin`: Mahirə, Yalçın) təsdiqləyir/geri qaytarır → Hesabat + Excel.
 - Cədvəllər: fin_invoices (items jsonb, RLS, fin_inv_guard, sys_audit), fin_projects; şəkillər gizli Storage bucket `maliyye/<uid>/<id>/`. Silmə = deleted_at (zibil qutusu).
 - Test hesabı (təchizatçı rolu): test.maliyye@pilothayat.az.
+- 15.12: OCR Claude Fable 5.2-yə keçdi (office_secrets.anthropic_key, platform.claude.com açar adı "maliyye-qaime-ocr", müddəti 14.01.2027 — yeniləmək lazımdır). Ehtiyat: Opus 5.5, sonra OpenAI gpt-4.1. Arifmetik yoxlama + ikinci baxış. 3 nümunə qaimədə yekunlar və sətirlər 100% düz (gpt-4.1 ilə 1/3). Ödəniş hələlik $51 promo kreditdən (25.12.2026-ya qədər).

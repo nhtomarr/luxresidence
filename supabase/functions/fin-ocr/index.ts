@@ -4,7 +4,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
-const MODELS = ['gpt-5', 'o3', 'gpt-4.1', 'gpt-4o'];
+const CLAUDE_MODELS = ['claude-fable-5-2', 'claude-opus-5-5'];
+const MODELS = ['gpt-4.1', 'gpt-4o'];
 const NO_TEMP = (m: string) => /^(gpt-5|o\d)/.test(m);
 
 const PROMPT = `Sən Bakıda tikinti şirkətinin mühasib köməkçisisən. Şəkil(lər)də xərc sənədi var: rəsmi qaimə-faktura, e-qaimə, kassa çeki, hesab-faktura VƏ YA əl ilə yazılmış qeyd/qəbz (kağız parçası). Bir neçə şəkil varsa, eyni sənədin səhifələridir.
@@ -47,24 +48,38 @@ Deno.serve(async (req) => {
     if (!inv.photos?.length) return J({ error: 'Şəkil yoxdur' }, 400);
 
     const TODAY = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
-    const content: any[] = [{ type: 'text', text: PROMPT.replace('{{TODAY}}', TODAY) }];
+    const promptText = PROMPT.replace('{{TODAY}}', TODAY);
+    const imgs: { mt: string; data: string }[] = [];
     for (const p of inv.photos.slice(0, 6)) {
       const { data: f, error } = await admin.storage.from('maliyye').download(p);
       if (error || !f) throw new Error('Şəkil açılmadı');
-      content.push({ type: 'image_url', image_url: { url: 'data:' + (f.type || 'image/jpeg') + ';base64,' + b64(await f.arrayBuffer()), detail: 'high' } });
+      imgs.push({ mt: f.type || 'image/jpeg', data: b64(await f.arrayBuffer()) });
     }
-    const { data: sec } = await admin.from('office_secrets').select('openai_key').eq('id', 1).single();
-    if (!sec?.openai_key) throw new Error('AI açarı yoxdur');
+    const { data: sec } = await admin.from('office_secrets').select('openai_key,anthropic_key').eq('id', 1).single();
+    if (!sec?.openai_key && !sec?.anthropic_key) throw new Error('AI açarı yoxdur');
 
-    // AI çağırışı: mövcud ən güclü modeldən başlayır
+    // AI çağırışı: əvvəl Claude (əl yazısında ən güclü), alınmasa OpenAI.
+    // turns: [{role:'user'|'assistant', text}] — birinci user mesajına şəkillər əlavə olunur
     let model = '';
-    const ask = async (messages: any[]) => {
+    const parseJson = (t: string) => { const m = String(t || '').match(/\{[\s\S]*\}/); if (!m) throw new Error('Cavab oxunmadı'); return JSON.parse(m[0]); };
+    const askClaude = async (m: string, turns: any[]) => {
+      const messages = turns.map((t, i) => ({ role: t.role, content: i === 0 ? [...imgs.map((x) => ({ type: 'image', source: { type: 'base64', media_type: x.mt, data: x.data } })), { type: 'text', text: t.text }] : t.text }));
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': sec.anthropic_key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: m, max_tokens: 8000, system: 'Yalnız JSON qaytar, başqa heç nə yazma.', messages }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j?.error?.message || 'Claude xətası');
+      return parseJson((j.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join(''));
+    };
+    const askOpenAI = async (m: string, turns: any[]) => {
+      const messages = turns.map((t, i) => ({ role: t.role, content: i === 0 ? [{ type: 'text', text: t.text }, ...imgs.map((x) => ({ type: 'image_url', image_url: { url: 'data:' + x.mt + ';base64,' + x.data, detail: 'high' } }))] : t.text }));
+      const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + sec.openai_key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: m, ...(NO_TEMP(m) ? {} : { temperature: 0 }), response_format: { type: 'json_object' }, messages }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j?.error?.message || 'AI xətası');
+      return parseJson(j.choices[0].message.content);
+    };
+    const CHAIN = [...(sec.anthropic_key ? CLAUDE_MODELS.map((m) => ['claude', m]) : []), ...(sec.openai_key ? MODELS.map((m) => ['openai', m]) : [])];
+    const ask = async (turns: any[]) => {
       let lastErr = '';
-      for (const m of (model ? [model] : MODELS)) {
-        const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + sec.openai_key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: m, ...(NO_TEMP(m) ? {} : { temperature: 0 }), response_format: { type: 'json_object' }, messages }) });
-        const j = await r.json();
-        if (r.ok) { try { const o = JSON.parse(j.choices[0].message.content); model = m; return o; } catch (_) { lastErr = 'Cavab oxunmadı'; } }
-        else { lastErr = j?.error?.message || 'AI xətası'; if (!/model|not found|does not exist|access|unsupported|temperature/i.test(lastErr)) break; }
+      for (const [prov, m] of (model ? CHAIN.filter((x) => x[1] === model) : CHAIN)) {
+        try { const o = prov === 'claude' ? await askClaude(m, turns) : await askOpenAI(m, turns); model = m; return o; }
+        catch (e) { lastErr = String((e as Error)?.message || e); }
       }
       throw new Error(lastErr || 'Qaimə oxunmadı');
     };
@@ -92,13 +107,13 @@ Deno.serve(async (req) => {
       return { items, sum, subtotal, vat, total, mism, bad };
     };
 
-    const msgs: any[] = [{ role: 'user', content }];
+    const msgs: any[] = [{ role: 'user', text: promptText }];
     let out: any = await ask(msgs);
     let c = check(out);
     // ikinci baxış: arifmetika uyğun gəlmirsə, AI şəkilə yenidən baxıb özünü düzəldir
     if (c.bad.length) {
       try {
-        const out2 = await ask([...msgs, { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: 'Yoxlama bu uyğunsuzluqları tapdı: ' + c.bad.join('; ') + '. Şəkilə YENİDƏN diqqətlə bax (xüsusən bu sətirlərin rəqəmlərinə və əl yazısına), hər sətirdə miqdar x qiymət = məbləğ olsun və sətirlərin cəmi yekuna uyğun gəlsin. Şəkildə həqiqətən başqa cür yazılıbsa, şəkildəki kimi saxla. Düzəldilmiş TAM JSON-u eyni formatda qaytar.' }]);
+        const out2 = await ask([...msgs, { role: 'assistant', text: JSON.stringify(out) }, { role: 'user', text: 'Yoxlama bu uyğunsuzluqları tapdı: ' + c.bad.join('; ') + '. Şəkilə YENİDƏN diqqətlə bax (xüsusən bu sətirlərin rəqəmlərinə və əl yazısına), hər sətirdə miqdar x qiymət = məbləğ olsun və sətirlərin cəmi yekuna uyğun gəlsin. Şəkildə həqiqətən başqa cür yazılıbsa, şəkildəki kimi saxla. Düzəldilmiş TAM JSON-u eyni formatda qaytar.' }]);
         const c2 = check(out2);
         if (c2.bad.length <= c.bad.length) { out = out2; c = c2; }
       } catch (_) { /* ilk nəticə qalır */ }
