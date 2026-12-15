@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maliyyə — qaimələr</title>
+<meta name="theme-color" content="#f5f5f2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maliyyə">
+<link rel="icon" href="/favicon.svg">
+<style>
+/* Maliyyə paneli: sakit neytral fon, bir vurğu rəngi, rəqəmlər cədvəl şriftində */
+:root{--bg:#f5f5f2;--s1:#fff;--s2:#fafaf8;--s3:#efefeb;--ln:rgba(20,20,15,.09);--ln2:rgba(20,20,15,.16);--t1:#16160f;--t2:#55554e;--t3:#8c8c84;--acc:#1f47c8;--acc-s:rgba(31,71,200,.08);--ok:#1c7a4b;--ok-s:rgba(28,122,75,.09);--warn:#a86a07;--warn-s:rgba(214,150,20,.12);--bad:#b23a26;--bad-s:rgba(178,58,38,.08);--r:12px;--f:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--m:ui-monospace,'SF Mono','JetBrains Mono',Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--s1:#1b1b19;--s2:#20201e;--s3:#2a2a27;--ln:rgba(255,255,245,.08);--ln2:rgba(255,255,245,.15);--t1:#f1f1ea;--t2:#b3b3aa;--t3:#7f7f77;--acc:#7c9cff;--acc-s:rgba(124,156,255,.12);--ok:#5fc48f;--ok-s:rgba(95,196,143,.12);--warn:#e0b04a;--warn-s:rgba(224,176,74,.13);--bad:#ef7a64;--bad-s:rgba(239,122,100,.12)}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:1120px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(96px + env(safe-area-inset-bottom,0px));visibility:hidden}
+.bar{display:flex;align-items:center;gap:12px;height:56px}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--t1);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:14px}
+.bar b{font-weight:600;font-size:16px}.bar .who{margin-left:auto;color:var(--t3);font-size:13px;text-align:right}
+.bar .who a{color:var(--t2);text-decoration:none;margin-left:8px}
+.tabs{display:flex;gap:4px;margin:8px 0 20px;overflow-x:auto;scrollbar-width:none}
+.tab{border:0;background:none;padding:8px 14px;border-radius:8px;color:var(--t2);cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s}
+.tab:hover{background:var(--s3)}.tab.on{background:var(--s1);color:var(--t1);box-shadow:0 0 0 1px var(--ln)}
+.tab .n{font-family:var(--m);font-size:12px;color:var(--t3);margin-left:6px}
+h1{font-size:24px;font-weight:500;margin:4px 0 4px;letter-spacing:-.01em}
+.lead{color:var(--t2);margin:0 0 20px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:16px}
+.btn{border:1px solid var(--ln2);background:var(--s1);border-radius:10px;padding:0 16px;height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--s2)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;pointer-events:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{filter:brightness(1.07)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ghost{border-color:transparent;background:none;color:var(--t2)}.btn.ghost:hover{background:var(--s3)}
+.btn.danger{color:var(--bad)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Hüseynin əsas ekranı */
+.shoot{display:grid;grid-template-columns:1fr;gap:16px}
+.cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:36px 20px;border:1.5px dashed var(--ln2);border-radius:16px;background:var(--s1);cursor:pointer;text-align:center;transition:border-color .15s,background-color .15s}
+.cam:hover{border-color:var(--acc);background:var(--acc-s)}
+.cam svg{width:36px;height:36px;stroke:var(--acc)}
+.cam b{font-weight:500;font-size:17px}.cam span{color:var(--t3);font-size:13px}
+.lbl{font-size:13px;color:var(--t2);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--ln2);background:var(--s1);border-radius:999px;padding:6px 14px;cursor:pointer;transition:background-color .15s,border-color .15s}
+.chip.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{position:relative;width:84px;height:112px;border-radius:10px;overflow:hidden;border:1px solid var(--ln);background:var(--s3)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:6px;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:14px;line-height:1}
+.thumb.add{display:grid;place-items:center;color:var(--t3);cursor:pointer;border-style:dashed;font-size:24px}
+textarea,input.f,select.f{width:100%;border:1px solid var(--ln2);border-radius:10px;background:var(--s1);padding:9px 12px;font-size:16px}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+/* siyahı */
+.list{display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 16px;border-bottom:1px solid var(--ln);cursor:pointer;transition:background-color .15s}
+.it:last-child{border-bottom:0}.it:hover{background:var(--s2)}
+.it .a{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .b{color:var(--t3);font-size:13px}
+.it .m{font-family:var(--m);font-variant-numeric:tabular-nums;text-align:right;font-size:15px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);justify-self:end}
+.st i{width:7px;height:7px;border-radius:50%;background:var(--t3)}
+.st.reading i{background:var(--acc);animation:blink 1.2s ease-in-out infinite}.st.draft i{background:var(--warn)}.st.sent i{background:var(--acc)}.st.approved i{background:var(--ok)}.st.rejected i{background:var(--bad)}
+@keyframes blink{50%{opacity:.25}}
+.empty{padding:40px 16px;text-align:center;color:var(--t3)}
+/* redaktor */
+.ed{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media (max-width:860px){.ed{grid-template-columns:1fr}}
+.ph{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px}
+.ph img{width:100%;border-radius:12px;border:1px solid var(--ln);background:var(--s3);cursor:zoom-in;display:block}
+@media (max-width:860px){.ph{position:static;flex-direction:row;overflow-x:auto}.ph img{width:auto;height:220px}}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.fg .w{grid-column:1/-1}
+.fg label{display:block;font-size:12px;color:var(--t3);margin:0 0 4px}
+.warn{background:var(--warn-s);color:var(--t1);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.warn p{margin:0}.warn p+p{margin-top:4px}
+.bad{background:var(--bad-s)}
+table.items{width:100%;border-collapse:collapse;font-size:14px}
+table.items th{font-weight:400;color:var(--t3);font-size:12px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln)}
+table.items td{padding:4px 6px;border-bottom:1px solid var(--ln);vertical-align:middle}
+table.items tr.fl td{background:var(--warn-s)}
+table.items input{width:100%;border:1px solid transparent;border-radius:6px;background:transparent;padding:6px;font-size:14px}
+table.items input:hover{border-color:var(--ln2)}table.items input:focus{border-color:var(--acc);background:var(--s1);outline:none}
+table.items .n input,table.items td.n{font-family:var(--m);font-variant-numeric:tabular-nums;text-align:right}
+table.items .x{width:28px}table.items .x button{border:0;background:none;color:var(--t3);cursor:pointer;width:28px;height:28px;border-radius:6px}
+table.items .x button:hover{background:var(--s3);color:var(--bad)}
+@media (max-width:600px){table.items thead{display:none}table.items tr{display:grid;grid-template-columns:1fr 1fr 1fr 28px;border-bottom:1px solid var(--ln);padding:6px 0}table.items td{border:0;padding:2px}table.items td.nm{grid-column:1/-1}table.items td.un{display:none}}
+.tot{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:14px 16px;font-size:14px;color:var(--t2)}
+.tot b{font-family:var(--m);font-variant-numeric:tabular-nums;font-weight:400;color:var(--t1);text-align:right}
+.tot .big{font-size:17px;color:var(--t1)}.tot .big b{font-size:19px;font-weight:500}
+.tot input{width:130px;text-align:right;font-family:var(--m)}
+.acts{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+/* hesabat */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:16px}.kpi small{display:block;color:var(--t3);font-size:13px}.kpi b{display:block;font-family:var(--m);font-variant-numeric:tabular-nums;font-weight:500;font-size:24px;margin-top:4px}
+.kpi span{font-size:12px;color:var(--t3)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.rgrid{grid-template-columns:1fr}}
+.rbox{padding:16px}.rbox h3{font-size:14px;font-weight:500;margin:0 0 12px}
+.bars{display:flex;flex-direction:column;gap:10px}
+.br .t{display:flex;justify-content:space-between;gap:12px;font-size:14px}.br .t span:last-child{font-family:var(--m);font-variant-numeric:tabular-nums}
+.br .l{height:6px;border-radius:3px;background:var(--s3);margin-top:4px;overflow:hidden}.br .l i{display:block;height:100%;background:var(--t2);border-radius:3px}
+.br:first-child .l i{background:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--t1);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.prog{display:flex;align-items:center;gap:12px;padding:20px;color:var(--t2)}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--ln2);border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters select,.filters input{width:auto;height:38px;padding:0 10px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;overflow:auto;display:none;cursor:zoom-out}
+.zoom img{display:block;max-width:none;width:min(1600px,200%);margin:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bar"><div class="mark">₼</div><b>Maliyyə</b><div class="who" id="who"></div></div>
+  <div class="tabs" id="tabs"></div>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="zoom" id="zoom" onclick="this.style.display='none'"><img id="zoomImg" alt=""></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" multiple hidden>
+<script src="/assets/lux-auth.js?v=155"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+/* Maliyyə — qaimələr. Hüseyn şəkil çəkir → AI oxuyur → Mahirə yoxlayıb təsdiqləyir → hesabat */
+var sb=null,ME=null,ROLE=null,PROJ=[],LIST=[],NAMES={},TAB='new',NEW={proj:'',files:[],note:''},CUR=null,URLS={};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(v){if(v==null||v===''||isNaN(v))return '—';var n=Math.round(Number(v)*100)/100,neg=n<0;n=Math.abs(n);var p=n.toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (neg?'−':'')+p[0]+','+p[1]+' ₼';}
+function numIn(v){return v==null||v===''?'':String(Math.round(Number(v)*1000)/1000).replace('.',',');}
+function parseNum(s){if(s==null)return null;s=String(s).replace(/\s/g,'').replace(',','.');if(s==='')return null;var n=Number(s);return isFinite(n)?n:null;}
+function dmy(d){if(!d)return '—';var p=String(d).slice(0,10).split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on');},2800);}
+function err(e){console.error(e);toast((e&&(e.message||e.error))||'Xəta baş verdi');}
+var ST={reading:'Oxunur',draft:'Yoxlanmalı',sent:'Göndərilib',approved:'Təsdiqlənib',rejected:'Geri qaytarılıb'};
+function stTag(s){return '<span class="st '+s+'"><i></i>'+(ST[s]||s)+'</span>';}
+var ICAM='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+luxAuth({perms:['maliyye','maliyye_admin','dev','sys'],title:'Maliyyə',sub:'Baş Ofis hesabınızla daxil olun',logo:false,noAdminLink:true,accent:'#1f47c8',bg:'#f5f5f2',onReady:function(client,me){sb=client||window.luxSb;ME=me;var p=me.perms||[];ROLE=(me.is_admin||p.indexOf('maliyye_admin')>=0||p.indexOf('dev')>=0||p.indexOf('sys')>=0)?'admin':'user';
+  $('who').innerHTML=esc(me.full_name||me.email)+'<a href="#" id="out">Çıxış</a>';$('out').onclick=function(e){e.preventDefault();sb.auth.signOut().then(function(){location.reload();});};
+  $('app').style.visibility='visible';TAB=ROLE==='admin'?'inbox':'new';boot();}});
+
+function boot(){Promise.all([sb.from('fin_projects').select('name').eq('active',true).order('sort'),ROLE==='admin'?sb.from('office_employees').select('user_id,full_name'):Promise.resolve({data:[]})]).then(function(r){
+  if(r[0].error)throw r[0].error;PROJ=(r[0].data||[]).map(function(x){return x.name;});(r[1].data||[]).forEach(function(e){if(e.user_id)NAMES[e.user_id]=e.full_name;});
+  var h=location.hash.match(/^#q(\d+)$/);return load().then(function(){if(h)openInv(+h[1]);else render();});}).catch(err);}
+function load(){var q=sb.from('fin_invoices').select('id,created_at,created_by,project,supplier,inv_no,inv_date,total,status,items,vat,subtotal,photos,note,mgr_note,sent_at,approved_at,ai_warn').is('deleted_at',null).order('created_at',{ascending:false}).limit(1000);
+  return q.then(function(r){if(r.error)throw r.error;LIST=r.data||[];});}
+
+function tabs(){var t=ROLE==='admin'?[['inbox','Yoxlanacaq',LIST.filter(function(x){return x.status==='sent';}).length],['all','Bütün qaimələr',''],['report','Hesabat',''],['new','Yeni qaimə','']]:[['new','Yeni qaimə',''],['mine','Mənim qaimələrim',LIST.filter(function(x){return x.status==='draft'||x.status==='rejected';}).length||'']];
+  $('tabs').innerHTML=t.map(function(x){return '<button class="tab'+(TAB===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+(x[2]?'<span class="n">'+x[2]+'</span>':'')+'</button>';}).join('');
+  [].forEach.call($('tabs').children,function(b){b.onclick=function(){TAB=b.dataset.t;CUR=null;history.replaceState(null,'',location.pathname);render();};});}
+function render(){tabs();var v=$('view');if(TAB==='new')return vNew(v);if(TAB==='report')return vReport(v);vList(v);}
+
+/* ---------- Yeni qaimə ---------- */
+function vNew(v){if(!NEW.proj&&PROJ.length)NEW.proj=PROJ[0];
+  v.innerHTML='<h1>Yeni qaimə</h1><p class="lead">Qaimənin şəklini çəkin — sistem özü oxuyub siyahıya yazacaq.</p><div class="shoot">'+
+  (NEW.files.length?'':'<div class="cam" id="cam">'+ICAM+'<b>Qaimənin şəklini çək</b><span>Qaimə düz və tam görünsün, kölgə düşməsin</span></div>')+
+  (NEW.files.length?'<div><p class="lbl">Səhifələr ('+NEW.files.length+')</p><div class="thumbs" id="th">'+NEW.files.map(function(f,i){return '<div class="thumb"><img src="'+f.url+'" alt=""><button data-i="'+i+'" aria-label="Sil">×</button></div>';}).join('')+'<div class="thumb add" id="addPg" title="Daha bir səhifə">+</div></div></div>':'')+
+  '<div class="row"><button class="btn ghost" id="gal">Qalereyadan seç</button></div>'+
+  '<div><p class="lbl">Hansı obyekt üçündür</p><div class="chips" id="pj">'+PROJ.map(function(p){return '<button class="chip'+(p===NEW.proj?' on':'')+'">'+esc(p)+'</button>';}).join('')+'</div></div>'+
+  '<div><p class="lbl">Qeyd (istəyə görə)</p><textarea id="nt" placeholder="Məsələn: 3-cü blok üçün sement">'+esc(NEW.note)+'</textarea></div>'+
+  '<div class="row"><button class="btn pri" id="go" style="height:48px;padding:0 24px"'+(NEW.files.length?'':' disabled')+'>Göndər və oxut</button></div></div>';
+  if($('cam'))$('cam').onclick=function(){$('fCam').click();};if($('addPg'))$('addPg').onclick=function(){$('fCam').click();};
+  $('gal').onclick=function(){$('fGal').click();};
+  [].forEach.call(document.querySelectorAll('#th button'),function(b){b.onclick=function(){NEW.files.splice(+b.dataset.i,1);vNew(v);};});
+  [].forEach.call($('pj').children,function(b){b.onclick=function(){NEW.proj=b.textContent;[].forEach.call($('pj').children,function(c){c.classList.toggle('on',c===b);});};});
+  $('nt').oninput=function(){NEW.note=this.value;};$('go').onclick=submitNew;}
+function addFiles(list){var arr=[].slice.call(list||[]);if(!arr.length)return;Promise.all(arr.map(shrink)).then(function(bl){bl.forEach(function(b){NEW.files.push({blob:b,url:URL.createObjectURL(b)});});if(TAB==='new')vNew($('view'));}).catch(err);}
+$('fCam').onchange=function(){addFiles(this.files);this.value='';};$('fGal').onchange=function(){addFiles(this.files);this.value='';};
+function shrink(file){return new Promise(function(res,rej){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var M=2200,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,M/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Şəkil hazırlanmadı'));},'image/jpeg',.86);};img.onerror=function(){rej(new Error('Şəkil açılmadı'));};img.src=u;});}
+function submitNew(){var b=$('go');b.disabled=true;var v=$('view');var id;
+  v.innerHTML='<div class="card prog"><div class="spin"></div><div id="pm">Şəkillər yüklənir…</div></div>';
+  sb.from('fin_invoices').insert({project:NEW.proj||null,note:NEW.note||null,status:'reading'}).select('id').single().then(function(r){if(r.error)throw r.error;id=r.data.id;
+    return Promise.all(NEW.files.map(function(f,i){var p=ME.user_id+'/'+id+'/'+(i+1)+'-'+Date.now()+'.jpg';return sb.storage.from('maliyye').upload(p,f.blob,{contentType:'image/jpeg'}).then(function(x){if(x.error)throw x.error;return p;});}));
+  }).then(function(paths){return sb.from('fin_invoices').update({photos:paths}).eq('id',id);}).then(function(r){if(r.error)throw r.error;
+    $('pm').textContent='Qaimə oxunur… (10–30 saniyə)';return sb.functions.invoke('fin-ocr',{body:{id:id}});
+  }).then(function(r){if(r.error)toast('Avtomatik oxunmadı — məlumatları əl ilə yazın');NEW={proj:NEW.proj,files:[],note:''};return load();}).then(function(){TAB=ROLE==='admin'?'all':'mine';openInv(id);})
+  .catch(function(e){err(e);if(id){load().then(function(){openInv(id);});}else vNew(v);});}
+
+/* ---------- Siyahı ---------- */
+var FL={q:'',st:'',pj:''};
+function vList(v){var src=LIST.filter(function(x){if(TAB==='inbox')return x.status==='sent';return true;});
+  if(TAB==='all'){src=src.filter(function(x){return (!FL.st||x.status===FL.st)&&(!FL.pj||x.project===FL.pj)&&(!FL.q||((x.supplier||'')+' '+(x.inv_no||'')+' '+(NAMES[x.created_by]||'')).toLowerCase().indexOf(FL.q.toLowerCase())>=0);});}
+  var title=TAB==='inbox'?'Yoxlanacaq qaimələr':TAB==='mine'?'Mənim qaimələrim':'Bütün qaimələr';
+  var lead=TAB==='inbox'?'Təchizatçının göndərdiyi, təsdiq gözləyən qaimələr':TAB==='mine'?'Göndərdiyiniz qaimələr və statusları':src.length+' qaimə · cəmi '+money(src.reduce(function(s,x){return s+(+x.total||0);},0));
+  v.innerHTML='<h1>'+title+'</h1><p class="lead">'+lead+'</p>'+
+  (TAB==='all'?'<div class="filters"><input class="f" id="fq" placeholder="Axtar" value="'+esc(FL.q)+'"><select class="f" id="fs"><option value="">Bütün statuslar</option>'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(FL.st===k?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select><select class="f" id="fp"><option value="">Bütün obyektlər</option>'+PROJ.map(function(p){return '<option'+(FL.pj===p?' selected':'')+'>'+esc(p)+'</option>';}).join('')+'</select></div>':'')+
+  '<div class="card list">'+(src.length?src.map(function(x){return '<div class="it" data-id="'+x.id+'"><div class="a">'+esc(x.supplier||'Təchizatçı oxunmayıb')+'</div><div class="m">'+money(x.total)+'</div><div class="b">'+dmy(x.inv_date)+(x.inv_no?' · №'+esc(x.inv_no):'')+(x.project?' · '+esc(x.project):'')+(ROLE==='admin'&&NAMES[x.created_by]?' · '+esc(NAMES[x.created_by]):'')+'</div>'+stTag(x.status)+'</div>';}).join(''):'<div class="empty">'+(TAB==='inbox'?'Yoxlanacaq qaimə yoxdur':'Hələ qaimə yoxdur')+'</div>')+'</div>';
+  [].forEach.call(v.querySelectorAll('.it'),function(e){e.onclick=function(){openInv(+e.dataset.id);};});
+  if($('fq')){$('fq').oninput=function(){FL.q=this.value;var p=this.selectionStart;vList(v);$('fq').focus();$('fq').setSelectionRange(p,p);};$('fs').onchange=function(){FL.st=this.value;vList(v);};$('fp').onchange=function(){FL.pj=this.value;vList(v);};}}
+
+/* ---------- Qaimə redaktoru ---------- */
+function signed(paths){var need=paths.filter(function(p){return !URLS[p];});if(!need.length)return Promise.resolve();return sb.storage.from('maliyye').createSignedUrls(need,3600).then(function(r){(r.data||[]).forEach(function(x){if(x.signedUrl)URLS[x.path]=x.signedUrl;});});}
+function openInv(id){sb.from('fin_invoices').select('*').eq('id',id).single().then(function(r){if(r.error)throw r.error;CUR=JSON.parse(JSON.stringify(r.data));CUR.items=CUR.items||[];history.replaceState(null,'',location.pathname+'#q'+id);return signed(CUR.photos||[]);}).then(function(){vEdit($('view'));window.scrollTo(0,0);}).catch(err);}
+function canEdit(){return ROLE==='admin'?CUR.status!=='approved':(CUR.status==='draft'||CUR.status==='rejected'||CUR.status==='reading');}
+function lineSum(){return Math.round(CUR.items.reduce(function(s,x){return s+(+x.amount||0);},0)*100)/100;}
+function vEdit(v){tabs();var c=CUR,ed=canEdit(),dis=ed?'':' disabled';
+  var warn=(c.ai_warn||[]).filter(Boolean);
+  v.innerHTML='<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="back">← Geri</button><span class="sp"></span>'+stTag(c.status)+'</div>'+
+  '<div class="ed"><div class="ph">'+((c.photos||[]).map(function(p){return URLS[p]?'<img src="'+URLS[p]+'" alt="Qaimə şəkli" data-z="1">':'';}).join('')||'<div class="empty card">Şəkil yoxdur</div>')+'</div><div>'+
+  (c.status==='rejected'&&c.mgr_note?'<div class="warn bad"><p><b>Maliyyənin qeydi:</b> '+esc(c.mgr_note)+'</p></div>':'')+
+  (warn.length&&c.status!=='approved'?'<div class="warn">'+warn.map(function(w){return '<p>'+esc(w)+'</p>';}).join('')+'</div>':'')+
+  '<div class="card"><div class="fg">'+
+   '<div class="w"><label>Təchizatçı</label><input class="f" id="e_sup" value="'+esc(c.supplier||'')+'"'+dis+'></div>'+
+   '<div><label>VÖEN</label><input class="f" id="e_voen" inputmode="numeric" value="'+esc(c.supplier_voen||'')+'"'+dis+'></div>'+
+   '<div><label>Qaimə №</label><input class="f" id="e_no" value="'+esc(c.inv_no||'')+'"'+dis+'></div>'+
+   '<div><label>Tarix</label><input class="f" type="date" id="e_dt" value="'+esc(c.inv_date||'')+'"'+dis+'></div>'+
+   '<div><label>Obyekt</label><select class="f" id="e_pj"'+dis+'>'+PROJ.concat(c.project&&PROJ.indexOf(c.project)<0?[c.project]:[]).map(function(p){return '<option'+(p===c.project?' selected':'')+'>'+esc(p)+'</option>';}).join('')+'</select></div>'+
+   (c.note?'<div class="w"><label>Qeyd</label><div>'+esc(c.note)+'</div></div>':'')+
+   (ROLE==='admin'?'<div class="w" style="color:var(--t3);font-size:13px">Göndərən: '+esc(NAMES[c.created_by]||'—')+' · '+dmy(c.created_at)+(c.ai_model?' · oxudu: '+esc(c.ai_model):'')+'</div>':'')+
+  '</div></div>'+
+  '<div class="card" style="margin-top:12px;overflow:hidden"><table class="items"><thead><tr><th>Malın adı</th><th class="n" style="text-align:right">Miqdar</th><th>Vahid</th><th class="n" style="text-align:right">Qiymət</th><th class="n" style="text-align:right">Məbləğ</th><th class="x"></th></tr></thead><tbody id="tb"></tbody></table>'+
+  (ed?'<div style="padding:8px"><button class="btn ghost" id="addRow">+ Sətir əlavə et</button></div>':'')+
+  '<div class="tot" id="tot"></div></div>'+
+  '<div class="acts" id="acts"></div></div></div>';
+  drawItems();drawTot();drawActs();
+  $('back').onclick=function(){CUR=null;history.replaceState(null,'',location.pathname);render();};
+  [].forEach.call(v.querySelectorAll('img[data-z]'),function(i){i.onclick=function(){$('zoomImg').src=i.src;$('zoom').style.display='block';};});
+  if($('addRow'))$('addRow').onclick=function(){CUR.items.push({name:'',unit:'',qty:null,price:null,amount:null});drawItems();var ins=$('tb').querySelectorAll('tr:last-child input');if(ins[0])ins[0].focus();};}
+function drawItems(){var ed=canEdit(),dis=ed?'':' disabled';
+  $('tb').innerHTML=CUR.items.map(function(x,i){return '<tr'+(x.flag?' class="fl"':'')+' data-i="'+i+'"><td class="nm"><input data-k="name" value="'+esc(x.name)+'" placeholder="Malın adı"'+dis+'></td><td class="n"><input data-k="qty" inputmode="decimal" value="'+numIn(x.qty)+'" placeholder="Miqdar"'+dis+'></td><td class="un"><input data-k="unit" value="'+esc(x.unit||'')+'"'+dis+'></td><td class="n"><input data-k="price" inputmode="decimal" value="'+numIn(x.price)+'" placeholder="Qiymət"'+dis+'></td><td class="n"><input data-k="amount" inputmode="decimal" value="'+numIn(x.amount)+'" placeholder="Məbləğ"'+dis+'></td><td class="x">'+(ed?'<button data-del="'+i+'" aria-label="Sətri sil">×</button>':'')+'</td></tr>';}).join('')||'<tr><td colspan="6" class="empty">Sətir yoxdur</td></tr>';
+  [].forEach.call($('tb').querySelectorAll('input'),function(inp){inp.oninput=function(){var i=+inp.closest('tr').dataset.i,k=inp.dataset.k,it=CUR.items[i];
+    if(k==='name'||k==='unit')it[k]=inp.value;else{it[k]=parseNum(inp.value);if((k==='qty'||k==='price')&&it.qty!=null&&it.price!=null){it.amount=Math.round(it.qty*it.price*100)/100;var a=inp.closest('tr').querySelector('[data-k=amount]');a.value=numIn(it.amount);}}
+    it.flag=false;inp.closest('tr').classList.remove('fl');CUR.dirty=1;drawTot();};});
+  [].forEach.call($('tb').querySelectorAll('[data-del]'),function(b){b.onclick=function(){CUR.items.splice(+b.dataset.del,1);CUR.dirty=1;drawItems();drawTot();};});}
+function drawTot(){var s=lineSum(),ed=canEdit(),c=CUR;
+  var mism=c.total!=null&&Math.abs(s-c.total)>0.05&&Math.abs(s+(+c.vat||0)-c.total)>0.05&&!(c.subtotal!=null&&Math.abs(s-c.subtotal)<=0.05);
+  $('tot').innerHTML='<span>Sətirlərin cəmi</span><b>'+money(s)+'</b><span>ƏDV</span><b>'+(ed?'<input class="f" id="e_vat" inputmode="decimal" value="'+numIn(c.vat)+'" placeholder="0">':money(c.vat))+'</b>'+
+   '<span class="big">Qaimənin yekunu</span><b class="big">'+(ed?'<input class="f" id="e_tot" inputmode="decimal" value="'+numIn(c.total)+'">':money(c.total))+'</b>'+
+   (mism?'<span style="color:var(--warn);grid-column:1/-1">Sətirlərin cəmi qaimənin yekunu ilə üst-üstə düşmür — fərq '+money(Math.abs((c.total||0)-s-(+c.vat||0)))+'</span>':'');
+  if($('e_vat'))$('e_vat').onchange=function(){c.vat=parseNum(this.value);CUR.dirty=1;drawTot();};
+  if($('e_tot'))$('e_tot').onchange=function(){c.total=parseNum(this.value);CUR.dirty=1;drawTot();};}
+function drawActs(){var a=[],c=CUR;
+  if(ROLE==='admin'){if(c.status!=='approved'){a.push('<button class="btn ok" id="aOk">Təsdiqlə</button>');a.push('<button class="btn" id="aSave">Yadda saxla</button>');a.push('<button class="btn" id="aRej">Geri qaytar</button>');a.push('<button class="btn ghost" id="aRe">Yenidən oxut</button>');}else a.push('<button class="btn" id="aUn">Təsdiqi geri al</button>');a.push('<span class="sp"></span><button class="btn ghost danger" id="aDel">Zibil qutusuna</button>');}
+  else if(canEdit()){a.push('<button class="btn pri" id="aSend" style="height:48px;padding:0 24px">Yoxladım, göndər</button><button class="btn" id="aSave">Yadda saxla</button><button class="btn ghost" id="aRe">Yenidən oxut</button>');}
+  $('acts').innerHTML=a.join('');
+  var on=function(i,f){if($(i))$(i).onclick=f;};
+  on('aSave',function(){save().then(function(){toast('Yadda saxlanıldı');});});
+  on('aSend',function(){if(!CUR.items.length&&!CUR.total)return toast('Ən azı yekun məbləği yazın');save({status:'sent'}).then(function(){toast('Maliyyəyə göndərildi');back();});});
+  on('aOk',function(){save({status:'approved',mgr_note:null}).then(function(){toast('Təsdiqləndi');back();});});
+  on('aUn',function(){save({status:'sent'},true).then(function(){openInv(CUR.id);});});
+  on('aRej',function(){var n=prompt('Təchizatçıya qeyd: nə düzəldilməlidir?');if(n===null)return;save({status:'rejected',mgr_note:n||null}).then(function(){toast('Geri qaytarıldı');back();});});
+  on('aRe',function(){if(CUR.dirty&&!confirm('Əl ilə etdiyiniz dəyişikliklər silinəcək. Davam edilsin?'))return;var v=$('view');v.innerHTML='<div class="card prog"><div class="spin"></div><div>Qaimə yenidən oxunur…</div></div>';sb.functions.invoke('fin-ocr',{body:{id:CUR.id}}).then(function(r){if(r.error)toast('Oxunmadı');openInv(CUR.id);});});
+  on('aDel',function(){if(!confirm('Qaimə zibil qutusuna köçürülsün? 30 gün ərzində bərpa etmək olar.'))return;sb.from('fin_invoices').update({deleted_at:new Date().toISOString()}).eq('id',CUR.id).then(function(r){if(r.error)return err(r.error);toast('Zibil qutusuna köçürüldü');back();});});}
+function back(){CUR=null;history.replaceState(null,'',location.pathname);load().then(render);}
+function save(extra,noFields){var c=CUR,u={};
+  if(!noFields&&canEdit()){u={supplier:$('e_sup').value.trim()||null,supplier_voen:$('e_voen').value.replace(/\D/g,'')||null,inv_no:$('e_no').value.trim()||null,inv_date:$('e_dt').value||null,project:$('e_pj').value||null,
+    items:c.items.filter(function(x){return x.name||x.amount;}).map(function(x){return {name:x.name||'',unit:x.unit||'',qty:x.qty,price:x.price,amount:x.amount,flag:!!x.flag};}),vat:c.vat,total:c.total!=null?c.total:Math.round((lineSum()+(+c.vat||0))*100)/100};
+    u.subtotal=c.vat!=null&&u.total!=null?Math.round((u.total-c.vat)*100)/100:c.subtotal;
+    if(extra&&(extra.status==='sent'||extra.status==='approved'))u.ai_warn=[];}
+  Object.assign(u,extra||{});
+  return sb.from('fin_invoices').update(u).eq('id',c.id).select('id').then(function(r){if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Dəyişiklik saxlanmadı (icazə yoxdur)');CUR.dirty=0;Object.assign(CUR,u);}).catch(function(e){err(e);throw e;});}
+
+/* ---------- Hesabat ---------- */
+var RP={m:new Date().toISOString().slice(0,7),pj:'',only:'approved'};
+function vReport(v){var months={};LIST.forEach(function(x){var d=(x.inv_date||x.created_at||'').slice(0,7);if(d)months[d]=1;});months[RP.m]=1;
+  var ms=Object.keys(months).sort().reverse();
+  var rows=LIST.filter(function(x){var d=(x.inv_date||x.created_at||'').slice(0,7);return (RP.m==='all'||d===RP.m)&&(!RP.pj||x.project===RP.pj)&&(RP.only==='approved'?x.status==='approved':(x.status==='approved'||x.status==='sent'));});
+  var tot=rows.reduce(function(s,x){return s+(+x.total||0);},0),vat=rows.reduce(function(s,x){return s+(+x.vat||0);},0),pend=LIST.filter(function(x){return x.status==='sent';});
+  var by=function(f){var m={};rows.forEach(function(x){var k=f(x)||'—';m[k]=(m[k]||0)+(+x.total||0);});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});};
+  var it={};rows.forEach(function(x){(x.items||[]).forEach(function(i){var k=(i.name||'').trim().toLowerCase();if(!k)return;if(!it[k])it[k]={n:i.name,a:0,q:0,u:i.unit};it[k].a+=(+i.amount||0);it[k].q+=(+i.qty||0);});});
+  var items=Object.keys(it).map(function(k){return it[k];}).sort(function(a,b){return b.a-a.a;}).slice(0,10);
+  var bars=function(arr){var mx=arr.length?arr[0][1]:1;return '<div class="bars">'+(arr.slice(0,8).map(function(x){return '<div class="br"><div class="t"><span>'+esc(x[0])+'</span><span>'+money(x[1])+'</span></div><div class="l"><i style="width:'+Math.max(2,Math.round(x[1]/mx*100))+'%"></i></div></div>';}).join('')||'<div class="empty">Məlumat yoxdur</div>')+'</div>';};
+  v.innerHTML='<h1>Hesabat</h1><p class="lead">Qaimələrdən avtomatik yığılır</p>'+
+  '<div class="filters"><select class="f" id="rm"><option value="all"'+(RP.m==='all'?' selected':'')+'>Bütün aylar</option>'+ms.map(function(m){var p=m.split('-');return '<option value="'+m+'"'+(RP.m===m?' selected':'')+'>'+['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'][+p[1]-1]+' '+p[0]+'</option>';}).join('')+'</select>'+
+  '<select class="f" id="rp"><option value="">Bütün obyektlər</option>'+PROJ.map(function(p){return '<option'+(RP.pj===p?' selected':'')+'>'+esc(p)+'</option>';}).join('')+'</select>'+
+  '<select class="f" id="ro"><option value="approved"'+(RP.only==='approved'?' selected':'')+'>Yalnız təsdiqlənmiş</option><option value="both"'+(RP.only!=='approved'?' selected':'')+'>Təsdiqlənmiş + gözləyən</option></select><span class="sp"></span><button class="btn" id="xl">Excel-ə çıxar</button></div>'+
+  '<div class="kpis"><div class="card kpi"><small>Cəmi xərc</small><b>'+money(tot)+'</b><span>'+rows.length+' qaimə</span></div><div class="card kpi"><small>O cümlədən ƏDV</small><b>'+money(vat)+'</b></div><div class="card kpi"><small>Təsdiq gözləyir</small><b>'+money(pend.reduce(function(s,x){return s+(+x.total||0);},0))+'</b><span>'+pend.length+' qaimə</span></div></div>'+
+  '<div class="rgrid"><div class="card rbox"><h3>Obyektlər üzrə</h3>'+bars(by(function(x){return x.project;}))+'</div><div class="card rbox"><h3>Təchizatçılar üzrə</h3>'+bars(by(function(x){return x.supplier;}))+'</div></div>'+
+  '<div class="card" style="margin-top:16px;overflow:hidden"><div class="rbox" style="padding-bottom:0"><h3>Ən çox xərc gedən mallar</h3></div><table class="items"><thead><tr><th>Mal</th><th class="n" style="text-align:right">Miqdar</th><th class="n" style="text-align:right">Məbləğ</th></tr></thead><tbody>'+
+  (items.map(function(x){return '<tr><td>'+esc(x.n)+'</td><td class="n">'+numIn(x.q)+' '+esc(x.u||'')+'</td><td class="n">'+money(x.a)+'</td></tr>';}).join('')||'<tr><td colspan="3" class="empty">Məlumat yoxdur</td></tr>')+'</tbody></table></div>';
+  $('rm').onchange=function(){RP.m=this.value;vReport(v);};$('rp').onchange=function(){RP.pj=this.value;vReport(v);};$('ro').onchange=function(){RP.only=this.value;vReport(v);};
+  $('xl').onclick=function(){exportXl(rows);};}
+function exportXl(rows){if(!window.XLSX)return toast('Excel modulu yüklənir, bir az sonra yenidən basın');
+  var a=[['№','Tarix','Təchizatçı','VÖEN','Qaimə №','Obyekt','ƏDV','Yekun','Status','Göndərən']];rows.forEach(function(x,i){a.push([i+1,dmy(x.inv_date),x.supplier||'',x.supplier_voen||'',x.inv_no||'',x.project||'',+x.vat||0,+x.total||0,ST[x.status],NAMES[x.created_by]||'']);});
+  var b=[['Tarix','Təchizatçı','Qaimə №','Obyekt','Mal','Miqdar','Vahid','Qiymət','Məbləğ']];rows.forEach(function(x){(x.items||[]).forEach(function(i){b.push([dmy(x.inv_date),x.supplier||'',x.inv_no||'',x.project||'',i.name,i.qty,i.unit||'',i.price,i.amount]);});});
+  var wb=XLSX.utils.book_new();var s1=XLSX.utils.aoa_to_sheet(a),s2=XLSX.utils.aoa_to_sheet(b);s1['!cols']=[{wch:5},{wch:11},{wch:30},{wch:12},{wch:12},{wch:15},{wch:12},{wch:14},{wch:13},{wch:20}];s2['!cols']=[{wch:11},{wch:28},{wch:12},{wch:15},{wch:40},{wch:10},{wch:8},{wch:11},{wch:13}];
+  XLSX.utils.book_append_sheet(wb,s1,'Qaimələr');XLSX.utils.book_append_sheet(wb,s2,'Mallar');XLSX.writeFile(wb,'Qaimeler-'+(RP.m==='all'?'hamisi':RP.m)+'.xlsx');}
+</script>
+</body>
+</html>
