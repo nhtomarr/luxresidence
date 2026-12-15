@@ -964,3 +964,9 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 ## 15.12.2026 — Üzrlü gecikmə detallı görünür (ofis-a.js v182)
 - `realLate(e,ds,a)`: gəliş − həmin günün iş başlanğıcı (dayHours), güzəştdən (CFG.grace_min) çox olarsa dəqiqə. late_min=0 olan, amma əslində gec gəlinən günlərdə «vaxtında» əvəzinə boz «N dəq gec» + «işlə bağlı · sayılmır» (excused) və ya «üzrlü · sayılmır» (əl ilə sıfırlanıb). İşçinin ay pəncərəsi (emDraw) və gündəlik cədvəl (renderDay).
 - 15.12 sistem dayanması: 13 işçinin gəlişi əl ilə yazıldı, Aysel Əliyeva və Qumru Cəfərovanın gəlişi düzəldildi (Nihatın siyahısı). Zivər 08.12 (id 1890) excused=true.
+
+## Maliyyə — qaimələr (15.12.2026)
+- Test: https://luxresidence.pages.dev/maliyye (sonra maliyye.pilothayat.az). Fayl: maliyye.html; AI: edge function fin-ocr (OpenAI vision, office_secrets.openai_key); sxem: tools/maliyye/schema.sql.
+- Axın: təchizatçı (Hüseyn Cəfərzadə, perm `maliyye`) şəkil çəkir → fin-ocr oxuyur (status draft) → yoxlayıb göndərir (sent) → maliyyə (perm `maliyye_admin`: Mahirə, Yalçın) təsdiqləyir/geri qaytarır → Hesabat + Excel.
+- Cədvəllər: fin_invoices (items jsonb, RLS, fin_inv_guard, sys_audit), fin_projects; şəkillər gizli Storage bucket `maliyye/<uid>/<id>/`. Silmə = deleted_at (zibil qutusu).
+- Test hesabı (təchizatçı rolu): test.maliyye@pilothayat.az.
