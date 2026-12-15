@@ -960,3 +960,7 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Elida: 12:19 göndərmə (1,5 MB fayl) serverə gedərkən səhifə yenidən açıldı → sorğu «canceled», məktub qaralamada qaldı. v46: göndərmə gözləyəndə beforeunload xəbərdarlığı + «click» diaqnostikası (audit client_err). v47: fayl əlavə olunan kimi PUT /api/att → R2 `up/<id>` (2 gün sonra nightly silir), göndərmədə yalnız açar gedir.
 - DİQQƏT: R2-də `att/<uid>/...` məktubların DAİMİ qoşmalarıdır — təmizləmə yalnız `up/` və `big/` prefikslərinə toxunur (ilk versiyada səhvən att/ yazılmışdı, deploydan ~1 saat sonra, gecə təmizləməsindən əvvəl düzəldildi, heç nə silinməyib).
 - Uçdan-uca test: test istifadəçisi id 24 (test.sistem@pilothayat.az, indi active=0): 1,5 MB PDF → Elidaya və özünə göndərildi, qoşma ölçüsü dəqiq gəldi.
+
+## 15.12.2026 — Üzrlü gecikmə detallı görünür (ofis-a.js v182)
+- `realLate(e,ds,a)`: gəliş − həmin günün iş başlanğıcı (dayHours), güzəştdən (CFG.grace_min) çox olarsa dəqiqə. late_min=0 olan, amma əslində gec gəlinən günlərdə «vaxtında» əvəzinə boz «N dəq gec» + «işlə bağlı · sayılmır» (excused) və ya «üzrlü · sayılmır» (əl ilə sıfırlanıb). İşçinin ay pəncərəsi (emDraw) və gündəlik cədvəl (renderDay).
+- 15.12 sistem dayanması: 13 işçinin gəlişi əl ilə yazıldı, Aysel Əliyeva və Qumru Cəfərovanın gəlişi düzəldildi (Nihatın siyahısı). Zivər 08.12 (id 1890) excused=true.
