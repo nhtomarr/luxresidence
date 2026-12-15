@@ -949,3 +949,9 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Elan id 12 «Aylıq iş planı — xəbərdarlıq» (adsız: created_by null, style hero, pinned). Nihatın sözü: imza/ad yox, tarix yox, kömək üçün «Marketinq şöbəsi».
 - Yeni edge function `office-announce` (verify_jwt=false, yalnız x-cron-secret): elanı bütün aktiv işçilərə Web Push/FCM + Telegram göndərir (office-telegram «announcement» məntiqinin surəti). Çağırış SQL-dən: net.http_post(... x-cron-secret: office_secrets.cron_secret, body {id}). Nəticə: 77 işçi, 40 cihaza push, Telegram 0 (heç kim qoşulmayıb).
 - Vəziyyət 14.12: dekabr planını 47 nəfərdən yalnız 2 nəfər göndərib (Esmira, Mahirə). Elida Məmmədlinin noyabr/dekabr planı yoxdur — Excel faylı gözlənilir.
+
+## 15.12.2026 — Supabase bağlandı (402), Pro plan, terminal intervalı
+- Səhər bütün sistemlərdə (Baş Ofis, VMM, komendant, kommunal) giriş 402 verdi: Supabase pulsuz plan limiti aşıldığı üçün layihəni məhdudlaşdırdı. Nihat Pro plana keçdi (11:35). 11:39-da ~1 dəq yenidən başlatma (521/522) — tətbiq server xətasını «kod/parol səhvdir» kimi göstərir, sessiyalar silindi.
+- Baş Ofisin 54 aktiv işçisinin şifrəsi Nihatın sözü ilə 123456 edildi (VMM hesablarına toxunulmayıb); giriş siyahısı xlsx verildi.
+- Limitin səbəbi: bio-adms edge function çağırışları — qapı terminalı (VGU6261301547, damafon) hər 2 san, maaş terminalı (NYU7261304234) hər 10 san → ayda ~1,56 mln çağırış (pulsuz limit 500 min). Damafon intervalı bio_devices.info.delay = 5 edildi (Nihatın sözü), CHECK əmri göndərildi (bio_cmds id 587). Ümumi çağırış 38/dəq → ~12–18/dəq.
+- Gecə sorğuları əsasən bio_devices/bio_cmds idi (saatda ~6 500).
