@@ -1,4 +1,4 @@
-// fin-ocr — qaimənin şəklini süni intellektlə oxuyur və fin_invoices sətrinə yazır.
+// fin-ocr — qaimənin və ya Forma 2 aktının şəklini süni intellektlə oxuyur və fin_invoices sətrinə yazır.
 // Giriş: { id } (fin_invoices.id). Şəkillər "maliyye" bucket-indədir.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -26,6 +26,21 @@ YEKUN: sətirlərin cəmini hesabla və əl ilə yazılmış yekunla müqayisə 
 TARİX: bu gün {{TODAY}}. İl yazılmayıbsa və ya "202_" kimi yarımçıqdırsa, cari ili götür. Gələcək və ya 1 ildən köhnə tarix çıxırsa, yenidən bax (məs. "04.12.2026").
 MAL ADLARI: tikinti və elektrik mallarının adları çox vaxt rusca sözlərlə, latın və ya kiril əl yazısı ilə yazılır: svetilnik, datçik/sensor, plafon, kabel, mufta, izolent, avtomat, rozetka, vıklyuçatel, lampa, projektor, boya, rəng, sement, armatur, profil, şurup, dübel, qips, kafel, truba, kran. Adı oxunaqlı Azərbaycan latın hərfləri ilə yaz (məs. "Svetilnik 60 sm"). Üstündən xətt çəkilmiş (qaralanmış) sətirləri götürmə.`;
 
+const PROMPT_F2 = `Sən Bakıda tikinti şirkətinin mühasib köməkçisisən. Şəkildə "Forma 2" — "... tarixə yerinə yetirilən işlər haqqında AKT" var (sifarişçi adətən "Lux Residence" MMC). Bu akt anbardan podratçıya verilən material və ya görülən işlər üçündür. Sütunlar: s/s, İşlərin adı, Miqdarı, Ölçü vahidi, Vahidinin dəyəri, Ümumi dəyəri. Qiymət sütunları çox vaxt BOŞ olur — boşdursa null yaz, uydurma.
+ƏL YAZISINA xüsusi diqqət et: latın və kiril hərfləri qarışıq ola bilər. Tikinti materialları: astar, gips, şpaklyovka, sement, qum, kafel, kley, profil, şurup, dübel, boya, armatur, kərpic, blok, izolyasiya, kabel. Ölçü vahidləri: palet, kisə, ədəd, kq, ton, m, m², m³, rulon, vedrə, qutu.
+Əvvəlcə şəkildəki BÜTÜN mətni sətir-sətir "raw_text"-ə köçür, sonra strukturla. Üstündən xətt çəkilmiş sətirləri götürmə.
+TARİX: bu gün {{TODAY}}. İl yarımçıqdırsa cari ili götür.
+Yalnız bu JSON-u qaytar:
+{"doc_type": "forma2", "raw_text": "bütün mətn",
+ "customer": "sifarişçi", "customer_voen": "VÖEN və ya null",
+ "contractor": "baş podratçı (şəxs və ya şirkət adı, oxunaqlı latın hərfləri ilə)",
+ "issued_by": "aşağıdakı imza: vəzifə və ad (məs. 'Anbardar Ümid Nəsibov') və ya null",
+ "act_no": "aktın nömrəsi və ya null", "inv_date": "YYYY-MM-DD və ya null",
+ "items": [{"name": "işin/malın adı", "unit": "ölçü vahidi", "qty": ədəd, "price": vahidin dəyəri və ya null, "amount": ümumi dəyər və ya null, "unclear": true/false}],
+ "total": yekun və ya null,
+ "notes": "qısa izah: nə oxunmadı"}
+Rəqəmlər JSON number olsun.`;
+
 const num = (v: unknown) => { if (v === null || v === undefined || v === '') return null; const n = typeof v === 'number' ? v : Number(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
 const b64 = (buf: ArrayBuffer) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 
@@ -38,17 +53,18 @@ Deno.serve(async (req) => {
     const { data: u } = await admin.auth.getUser(jwt); const user = u?.user; if (!user) return J({ error: 'Giriş tələb olunur' }, 401);
     const { data: prof } = await admin.from('lux_profiles').select('perms,is_admin').eq('user_id', user.id).maybeSingle();
     const perms: string[] = prof?.perms || [];
-    const isAdmin = !!prof?.is_admin || perms.some((p) => ['maliyye_admin', 'dev', 'sys'].includes(p));
+    const isAdmin = !!prof?.is_admin || perms.some((p) => ['maliyye_admin', 'maliyye_tesdiq', 'dev', 'sys'].includes(p));
     if (!isAdmin && !perms.includes('maliyye')) return J({ error: 'İcazə yoxdur' }, 403);
 
     const b = await req.json(); id = Number(b.id);
-    const { data: inv } = await admin.from('fin_invoices').select('id,created_by,photos,status').eq('id', id).maybeSingle();
-    if (!inv) return J({ error: 'Qaimə tapılmadı' }, 404);
+    const { data: inv } = await admin.from('fin_invoices').select('id,created_by,photos,status,doc_type').eq('id', id).maybeSingle();
+    if (!inv) return J({ error: 'Sənəd tapılmadı' }, 404);
+    const F2 = inv.doc_type === 'forma2';
     if (!isAdmin && inv.created_by !== user.id) return J({ error: 'İcazə yoxdur' }, 403);
     if (!inv.photos?.length) return J({ error: 'Şəkil yoxdur' }, 400);
 
     const TODAY = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
-    const promptText = PROMPT.replace('{{TODAY}}', TODAY);
+    const promptText = (F2 ? PROMPT_F2 : PROMPT).replace('{{TODAY}}', TODAY);
     const imgs: { mt: string; data: string }[] = [];
     for (const p of inv.photos.slice(0, 6)) {
       const { data: f, error } = await admin.storage.from('maliyye').download(p);
@@ -94,7 +110,7 @@ Deno.serve(async (req) => {
         }
         if (qq !== null && pp === null && amount !== null && qq > 0) pp = Math.round(amount / qq * 100) / 100;
         if (qq !== null && pp !== null) { const calc = Math.round(qq * pp * 100) / 100; if (amount === null) amount = calc; else if (Math.abs(calc - amount) > Math.max(0.05, amount * 0.005)) { flag = true; bad.push('"' + x.name + '": ' + qty + ' x ' + price + ' ≠ ' + amount); } }
-        if (!x.name || amount === null) { flag = true; bad.push('"' + (x.name || '?') + '": ad və ya məbləğ yoxdur'); }
+        if (!x.name || (amount === null && !F2)) { flag = true; bad.push('"' + (x.name || '?') + '": ad və ya məbləğ yoxdur'); }
         return { name: String(x.name || '').trim(), unit: x.unit ? String(x.unit).trim() : '', qty: qq, price: pp, amount, flag };
       }).filter((x: any) => x.name || x.amount);
       const sum = Math.round(items.reduce((s: number, x: any) => s + (x.amount || 0), 0) * 100) / 100;
@@ -118,17 +134,35 @@ Deno.serve(async (req) => {
         if (c2.bad.length <= c.bad.length) { out = out2; c = c2; }
       } catch (_) { /* ilk nəticə qalır */ }
     }
-    const { items, subtotal, vat, total } = c;
+    const { items, subtotal, vat } = c; let total = c.total;
     const warn: string[] = [];
-    if (c.mism) warn.push('Sətirlərin cəmi (' + c.sum.toFixed(2) + ') qaimənin yekunu ilə üst-üstə düşmür');
+    if (F2) {
+      // qiyməti boş sətirlərə son təsdiqlənmiş qaimələrdən qiymət təklif et
+      const { data: hist } = await admin.from('fin_invoices').select('items,inv_date').eq('doc_type', 'qaime').in('status', ['approved', 'checked']).is('deleted_at', null).order('inv_date', { ascending: false }).limit(300);
+      const norm = (t: string) => String(t || '').toLocaleLowerCase('az').replace(/[^a-zəöüğışç0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+      let sug = 0;
+      for (const it of items as any[]) {
+        if (it.price !== null) continue;
+        const n = norm(it.name).split(' ')[0]; if (!n || n.length < 3) continue;
+        for (const h of hist || []) { const m = (h.items || []).find((x: any) => x.price && norm(x.name).split(' ').includes(n) && (!it.unit || !x.unit || norm(x.unit) === norm(it.unit))); if (m) { it.price = m.price; it.price_hint = true; if (it.qty !== null) it.amount = Math.round(it.qty * m.price * 100) / 100; sug++; break; } }
+      }
+      const sum = Math.round((items as any[]).reduce((s2: number, x: any) => s2 + (x.amount || 0), 0) * 100) / 100;
+      if (total === null && sum > 0) total = sum;
+      if ((items as any[]).some((x: any) => x.price === null)) warn.push('Aktda qiymət yazılmayıb — maliyyə şöbəsi qiyməti daxil etməlidir');
+      if (sug) warn.push(sug + ' sətrin qiyməti son qaimələrdən təklif olunub (mavi) — yoxlayın');
+      if (!out.contractor) warn.push('Baş podratçının adı oxunmadı');
+    } else {
+      if (c.mism) warn.push('Sətirlərin cəmi (' + c.sum.toFixed(2) + ') qaimənin yekunu ilə üst-üstə düşmür');
+      if (total === null || total === 0) warn.push('Məbləğ sənəddə yoxdur və ya oxunmadı — əl ilə yazın');
+      if (!out.supplier) warn.push('Təchizatçının adı oxunmadı');
+    }
     if (items.some((x: any) => x.flag)) warn.push('Bəzi sətirlər aydın oxunmadı — sarı ilə işarələnib');
     if (!out.inv_date) warn.push('Tarix oxunmadı');
-    if (total === null || total === 0) warn.push('Məbləğ sənəddə yoxdur və ya oxunmadı — əl ilə yazın');
-    if (!out.supplier) warn.push('Təchizatçının adı oxunmadı');
     if (out.notes) warn.push(String(out.notes).slice(0, 300));
     let d: string | null = out.inv_date && /^\d{4}-\d{2}-\d{2}$/.test(out.inv_date) ? out.inv_date : null;
 
-    const upd = { supplier: out.supplier || null, supplier_voen: out.supplier_voen ? String(out.supplier_voen).replace(/\D/g, '').slice(0, 10) || null : null, inv_no: out.inv_no || null, inv_date: d, items, subtotal, vat, total, currency: out.currency || 'AZN', ai_model: model, ai_warn: warn, ai_raw: out, status: inv.status === 'reading' ? 'draft' : inv.status };
+    const upd: any = { supplier: F2 ? null : (out.supplier || null), supplier_voen: !F2 && out.supplier_voen ? String(out.supplier_voen).replace(/\D/g, '').slice(0, 10) || null : null, inv_no: (F2 ? out.act_no : out.inv_no) || null, inv_date: d, items, subtotal: F2 ? null : subtotal, vat: F2 ? null : vat, total, currency: out.currency || 'AZN', ai_model: model, ai_warn: warn, ai_raw: out, status: inv.status === 'reading' ? 'draft' : inv.status };
+    if (F2) { upd.contractor = out.contractor || null; upd.issued_by = out.issued_by || null; }
     const { error: ue } = await admin.from('fin_invoices').update(upd).eq('id', id);
     if (ue) throw ue;
     return J({ ok: true, ...upd });
