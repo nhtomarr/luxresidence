@@ -984,4 +984,9 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Hesabat: 12 ay trendi, obyekt/təchizatçı/podratçı/göndərən, qiymət dəyişməsi, Excel 7 vərəq, çap.
 - Tətbiqlər: apps/maliyye-android (Capacitor, server.url), apps/maliyye-windows (Electron, NSIS). CI: .github/workflows/maliyye-apps.yml → release `maliyye-android`, `maliyye-windows` (imzasız).
 - Test hesabları: test.maliyye, test.tesdiq, test.muhasib (@pilothayat.az).
-- QALIB: `fin_inv_u` siyasətinə WITH CHECK (təchizatçı `sent` edə bilsin) — Supabase təsdiqi gözləyir.
+- `fin_inv_u` WITH CHECK əlavə olundu (təchizatçı `sent` edə bilir); `fin_names()` RPC adlar üçün. 3 rolun axını test olundu (16.12).
+
+### 360 Tur paneli (16.12)
+- tur.pilothayat.az — Worker `tur` + D1 `tur` (813f560f-394c-4dd1-b888-0192de51a885) + R2 `tur-files`. Kod: apps/tur (deploy: `npx wrangler deploy`, token office_secrets.cf_workers_token).
+- Layihə → nöqtələr → 360° şəkillər (orijinal + .p.jpg 4096 önizləmə + .t.jpg 640). Plan şəkli, nöqtənin planda yeri, nöqtələr arası keçidlər — döşəmədə ox yoxdur; sonra render versiyası.
+- Təlimat bölməsi panelin içindədir. Admin: nihat@pilothayat.az.
