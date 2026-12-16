@@ -175,7 +175,7 @@ luxAuth({perms:['maliyye','maliyye_admin','maliyye_tesdiq','dev','sys'],title:'M
   $('who').innerHTML=esc(me.full_name||me.email)+'<br><span style="font-size:12px">'+({admin:'Admin',approver:'Təsdiqləyən',checker:'Maliyyə yoxlaması',user:'Təchizat'})[ROLE]+'</span><a href="#" id="out">Çıxış</a>';$('out').onclick=function(e){e.preventDefault();sb.auth.signOut().then(function(){location.reload();});};
   $('app').style.visibility='visible';TAB=MGR?'inbox':'new';boot();}});
 
-function boot(){Promise.all([sb.from('fin_projects').select('name').eq('active',true).order('sort'),MGR?sb.from('office_employees').select('user_id,full_name'):Promise.resolve({data:[]}),MGR?sb.from('lux_profiles').select('user_id,full_name'):Promise.resolve({data:[]})]).then(function(r){
+function boot(){Promise.all([sb.from('fin_projects').select('name').eq('active',true).order('sort'),MGR?sb.from('office_employees').select('user_id,full_name'):Promise.resolve({data:[]}),MGR?sb.rpc('fin_names'):Promise.resolve({data:[]})]).then(function(r){
   if(r[0].error)throw r[0].error;PROJ=(r[0].data||[]).map(function(x){return x.name;});
   (r[2].data||[]).concat(r[1].data||[]).forEach(function(e){if(e.user_id&&e.full_name)NAMES[e.user_id]=e.full_name;});NAMES[ME.user_id]=ME.full_name||ME.email;
   var h=location.hash.match(/^#q(\d+)$/);return load().then(function(){if(h)openInv(+h[1]);else render();});}).catch(err);}
@@ -324,7 +324,7 @@ function save(extra,noFields){var c=CUR,u={};
 var RP={m:new Date(Date.now()+4*3600e3).toISOString().slice(0,7),pj:'',ty:'',sc:'ok'};
 function ym(x){return (x.inv_date||x.created_at||'').slice(0,7);}
 function inScope(x){return RP.sc==='ok'?(x.status==='approved'||x.status==='checked'):RP.sc==='chk'?x.status==='checked':(x.status==='approved'||x.status==='checked'||x.status==='sent');}
-function vReport(v){var months={};LIST.forEach(function(x){var d=ym(x);if(d)months[d]=1;});months[RP.m]=1;
+function vReport(v){var months={};LIST.forEach(function(x){var d=ym(x);if(d)months[d]=1;});if(RP.m!=='all')months[RP.m]=1;
   var ms=Object.keys(months).sort().reverse();
   var base=LIST.filter(function(x){return inScope(x)&&(!RP.pj||x.project===RP.pj)&&(!RP.ty||(x.doc_type||'qaime')===RP.ty);});
   var rows=base.filter(function(x){return RP.m==='all'||ym(x)===RP.m;});
