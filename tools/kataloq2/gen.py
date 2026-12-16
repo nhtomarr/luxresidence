@@ -19,8 +19,10 @@ OTAQ = {1: '1 otaqlı', 2: '2 otaqlı', 3: '3 otaqlı', 4: '4 otaqlı'}
 def az(x): return f'{x:,.2f}'.replace(',', ' ').replace('.', ',')
 def ar(s): return s.replace('.', ',')
 
-FONTS_SPEC = [('PF','normal','400 900','playfair-display-{r}-wght-normal'),('PF','italic','400 900','playfair-display-{r}-wght-italic'),
-  ('IN','normal','100 900','inter-{r}-wght-normal'),('CG','normal','500','cormorant-garamond-{r}-500-normal'),('CG','italic','500','cormorant-garamond-{r}-500-italic'),
+FONTS_SPEC = [('PF','normal','400','playfair-display-{r}-400-normal'),('PF','normal','500','playfair-display-{r}-500-normal'),
+  ('PF','italic','400','playfair-display-{r}-400-italic'),('PF','italic','500','playfair-display-{r}-500-italic'),
+  ('IN','normal','400','inter-{r}-400-normal'),('IN','normal','500','inter-{r}-500-normal'),('IN','normal','600','inter-{r}-600-normal'),
+  ('CG','normal','500','cormorant-garamond-{r}-500-normal'),('CG','italic','500','cormorant-garamond-{r}-500-italic'),
   ('JM','normal','100 800','jetbrains-mono-{r}-wght-normal')]
 RANGES = {'latin': 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
           'latin-ext': 'U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'}
