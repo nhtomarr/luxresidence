@@ -1,0 +1,95 @@
+name: Maliyyə tətbiqləri (Android + Windows)
+on:
+  push:
+    paths: ['apps/maliyye-android/**', 'apps/maliyye-windows/**', '.github/workflows/maliyye-apps.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/maliyye-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Asılılıqlar
+        run: npm install --no-audit --no-fund
+      - name: Android layihəsi
+        run: npx cap add android
+      - name: İkon və açılış ekranı
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#16160f' --splashBackgroundColor '#16160f'
+      - name: İcazələr (kamera)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
+          grep -c CAMERA $M
+      - name: İmza açarı (varsa)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > $RUNNER_TEMP/upload.jks; echo "KSF=$RUNNER_TEMP/upload.jks" >> $GITHUB_ENV; fi
+      - name: İmza ayarı
+        if: env.KSF != ''
+        env:
+          P: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          A: ${{ secrets.ANDROID_KEY_ALIAS }}
+          K: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          cat >> android/app/build.gradle <<EOT
+          android {
+            signingConfigs { rel { storeFile file(System.getenv('KSF')); storePassword System.getenv('P'); keyAlias System.getenv('A'); keyPassword System.getenv('K') } }
+            buildTypes { release { signingConfig signingConfigs.rel; minifyEnabled false } }
+          }
+          EOT
+      - name: Sinxronizasiya
+        run: npx cap sync android
+      - name: APK yığ
+        working-directory: apps/maliyye-android/android
+        env:
+          P: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          A: ${{ secrets.ANDROID_KEY_ALIAS }}
+          K: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          if [ -n "$KSF" ]; then ./gradlew assembleRelease --no-daemon; else ./gradlew assembleDebug --no-daemon; fi
+          mkdir -p ../out && cp $(ls app/build/outputs/apk/*/*.apk | head -1) ../out/Maliyye.apk && ls -la ../out
+      - uses: actions/upload-artifact@v4
+        with: { name: maliyye-apk, path: apps/maliyye-android/out/Maliyye.apk }
+      - name: Birbaşa yükləmə linki
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete maliyye-android -y --cleanup-tag -R ${{ github.repository }} || true
+          gh release create maliyye-android out/Maliyye.apk -R ${{ github.repository }} --title "Maliyyə — Android" --notes "Avtomatik yığım ${{ github.run_number }}" --latest=false
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/maliyye-windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Asılılıqlar
+        run: npm install --no-audit --no-fund
+      - name: Quraşdırıcı (.exe) yığ
+        run: npm run dist
+      - name: Fayl
+        shell: bash
+        run: cp dist/Maliyye-Setup-*.exe dist/Maliyye-Setup.exe && ls -la dist
+      - uses: actions/upload-artifact@v4
+        with: { name: maliyye-windows, path: apps/maliyye-windows/dist/Maliyye-Setup.exe }
+      - name: Birbaşa yükləmə linki
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete maliyye-windows -y --cleanup-tag -R ${{ github.repository }} || true
+          gh release create maliyye-windows dist/Maliyye-Setup.exe -R ${{ github.repository }} --title "Maliyyə — Windows" --notes "Avtomatik yığım ${{ github.run_number }}" --latest=false

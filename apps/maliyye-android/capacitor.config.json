@@ -1,0 +1,13 @@
+{
+  "appId": "az.pilothayat.maliyye",
+  "appName": "Maliyyə",
+  "webDir": "www",
+  "server": {
+    "url": "https://maliyye.pilothayat.az/",
+    "androidScheme": "https",
+    "errorPath": "offline.html",
+    "allowNavigation": ["maliyye.pilothayat.az", "*.supabase.co", "cdnjs.cloudflare.com", "cdn.jsdelivr.net"]
+  },
+  "android": { "allowMixedContent": false, "backgroundColor": "#f5f5f2" },
+  "plugins": { "StatusBar": { "overlaysWebView": false, "style": "LIGHT", "backgroundColor": "#f5f5f2" } }
+}
