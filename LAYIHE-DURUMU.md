@@ -976,3 +976,12 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - tools/kataloq2/{gen.py,shot.py,pdf.py,fonts,img}. `python3 gen.py a && python3 pdf.py` → LUX-Residence-Menzil-kataloqu-2026.pdf (A4, 24 səh.). Nümunələr: `gen.py a|b|c sample` (B gecə, C memar albomu — rədd edilmədi, seçilmədi).
 - Struktur: üz (gecə aerial), layihə haqqında (4,2 ha, 11 bina, 14–20, 77,8%), foto səhifəsi, 3 bölmə (B3–6, B9–11, B1: foto + mərtəbə sxemi), 16 plan (otaq siyahısı + ümumi sahə), «Axşam» foto, arxa (telefon, ünvan).
 - Planlar assets/plans/*.webp (sayt), otaq ölçüləri tools/kataloq/data.py (təqdimatdan). B1 planlarında nömrə yoxdur → siyahıda nöqtə. 123,55 və 124,70 otaq siyahıları mənbədə eynidir.
+
+### Maliyyə v2 (16.12)
+- Domen: maliyye.pilothayat.az (Pages custom domain + CNAME, `maliyyeHost` middleware-də).
+- Axın: təchizat (maliyye) göndərir → Yalçın müəllim (maliyye_tesdiq) təsdiqləyir → Mahirə xanım (maliyye_admin) yekun yoxlayır (status `checked`, `paid` işarəsi). Bildiriş: `fin_notify` → `_office_push`.
+- Forma 2: `doc_type='forma2'`, sahələr `contractor`, `issued_by`. Qiymət boş gəlir; fin-ocr v8 son təsdiqlənmiş qaimələrdən qiymət təklif edir (`price_hint`).
+- Hesabat: 12 ay trendi, obyekt/təchizatçı/podratçı/göndərən, qiymət dəyişməsi, Excel 7 vərəq, çap.
+- Tətbiqlər: apps/maliyye-android (Capacitor, server.url), apps/maliyye-windows (Electron, NSIS). CI: .github/workflows/maliyye-apps.yml → release `maliyye-android`, `maliyye-windows` (imzasız).
+- Test hesabları: test.maliyye, test.tesdiq, test.muhasib (@pilothayat.az).
+- QALIB: `fin_inv_u` siyasətinə WITH CHECK (təchizatçı `sent` edə bilsin) — Supabase təsdiqi gözləyir.
