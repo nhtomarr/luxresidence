@@ -1,0 +1,21 @@
+name = "tur"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+routes = [{ pattern = "tur.pilothayat.az", custom_domain = true }]
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/f/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tur"
+database_id = "813f560f-394c-4dd1-b888-0192de51a885"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "tur-files"
+
+[observability]
+enabled = true
