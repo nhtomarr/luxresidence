@@ -1,0 +1,72 @@
+<!doctype html><html lang="az"><meta charset="utf-8"><style>@font-face{font-family:PF;font-style:normal;font-weight:400 900;src:url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:PF;font-style:normal;font-weight:400 900;src:url(fonts/playfair-display-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:PF;font-style:italic;font-weight:400 900;src:url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:PF;font-style:italic;font-weight:400 900;src:url(fonts/playfair-display-latin-ext-wght-italic.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:IN;font-style:normal;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:IN;font-style:normal;font-weight:100 900;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:CG;font-style:normal;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:CG;font-style:normal;font-weight:500;src:url(fonts/cormorant-garamond-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:CG;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:CG;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-ext-500-italic.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:JM;font-style:normal;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:JM;font-style:normal;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#cfcac3}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:lining-nums tabular-nums}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page;margin:0 auto 6mm}
+@media print{.pg{margin:0}}
+sup{font-size:.52em;vertical-align:.75em;line-height:0}
+img{display:block}
+.cover-img,.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+.pg{background:#f3f0e9;color:#1f1d1a;font-family:IN,sans-serif}
+.pg:before{content:"";position:absolute;inset:8mm;border:.35mm solid #1f1d1a;pointer-events:none}
+.grid{position:absolute;inset:8mm;background-image:linear-gradient(rgba(31,29,26,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(31,29,26,.05) 1px,transparent 1px);background-size:5mm 5mm}
+.mono{font-family:JM,monospace}
+.lbl{font-family:JM,monospace;font-size:6.8pt;letter-spacing:.12em;text-transform:uppercase;color:#5f5a52}
+.acc{color:#b4462a}
+.st{position:absolute;right:8mm;bottom:8mm;width:96mm;border-left:.35mm solid #1f1d1a;border-top:.35mm solid #1f1d1a;display:grid;grid-template-columns:1fr 1fr 18mm;font-family:JM,monospace;font-size:6.5pt;background:#f3f0e9}
+.st div{border-right:.2mm solid #1f1d1a;border-bottom:.2mm solid #1f1d1a;padding:1.4mm 2mm;line-height:1.35}
+.st div:nth-child(3n){border-right:0}
+.st span{display:block;color:#7a746b;font-size:5.5pt;letter-spacing:.1em;text-transform:uppercase}
+.st b{font-weight:600;font-size:7.5pt}
+.st .big{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:0}
+.st .big b{font-family:PF;font-size:18pt;font-weight:500;color:#b4462a}
+.cov .win{position:absolute;left:18mm;right:18mm;top:18mm;height:170mm;border:.35mm solid #1f1d1a}
+.cov .win img{width:100%;height:100%;object-fit:cover;filter:saturate(.92)}
+.cov .cm{position:absolute;width:6mm;height:6mm;border-color:#b4462a;border-style:solid}
+.cov h1{position:absolute;left:18mm;top:198mm;font-family:PF;font-weight:500;font-size:38pt;line-height:1.02}
+.cov h1 em{font-style:italic;font-weight:400;color:#b4462a}
+.cov .s{position:absolute;left:18mm;top:232mm;width:90mm;font-size:8.5pt;line-height:1.6;color:#4a463f}
+.cov .logo{position:absolute;right:20mm;top:198mm;width:26mm}
+.cov .dim{position:absolute;left:18mm;right:18mm;top:191mm;height:3mm;border-left:.2mm solid #b4462a;border-right:.2mm solid #b4462a}
+.cov .dim:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.2mm solid #b4462a}
+.cov .dim span{position:absolute;left:50%;top:-1.6mm;transform:translateX(-50%);background:#f3f0e9;padding:0 2mm;font-family:JM;font-size:6pt;color:#b4462a}
+.pl .hd{position:absolute;left:16mm;top:16mm;right:16mm;display:flex;justify-content:space-between}
+.pl .area{font-family:PF;font-weight:500;font-size:54pt;line-height:.95;margin-top:2mm}
+.pl .area small{font-size:20pt;font-weight:400;color:#5f5a52;margin-left:2mm}
+.pl .ty{font-family:PF;font-style:italic;font-size:14pt;color:#b4462a}
+.pl .plan{position:absolute;left:16mm;right:16mm;top:54mm;height:128mm;display:flex;align-items:center;justify-content:center;background:#fbfaf6;border:.2mm solid #1f1d1a}
+.pl .plan img{max-width:92%;max-height:92%}
+.pl .plan .n{position:absolute;left:3mm;top:2.5mm}
+.pl .plan .ax{position:absolute;right:3mm;bottom:2.5mm}
+.pl .rm{position:absolute;left:16mm;top:188mm;width:92mm;font-size:8.3pt}
+.pl .rm div{display:grid;grid-template-columns:7mm 1fr auto;padding:1.15mm 0;border-bottom:.2mm dashed #a9a296}
+.pl .rm i{font-style:normal;font-family:JM;color:#b4462a;font-size:7pt}
+.pl .rm b{font-family:JM;font-weight:500;font-size:7.8pt}
+.pl .rm .t{border-bottom:0;border-top:.35mm solid #1f1d1a;margin-top:1mm;padding-top:1.6mm}
+.pl .key{position:absolute;left:116mm;right:16mm;top:188mm;height:44mm;display:flex;align-items:center;justify-content:center;border:.2mm solid #1f1d1a;background:#fbfaf6}
+.pl .key img{max-width:92%;max-height:88%;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.1)}
+</style><body><section class="pg cov"><div class="grid"></div><div class="win"><img src="../../assets/img1-hd.webp" style="object-position:50% 40%"></div><i class="cm" style="left:15mm;top:15mm;border-width:.5mm 0 0 .5mm"></i><i class="cm" style="right:15mm;top:15mm;border-width:.5mm .5mm 0 0"></i><i class="cm" style="left:15mm;top:185mm;border-width:0 0 .5mm .5mm"></i><i class="cm" style="right:15mm;top:185mm;border-width:0 .5mm .5mm 0"></i>
+<div class="dim"><span>4,2 ha · 11 bina · 14 / 16 / 20 mərtəbə</span></div>
+<h1>Mənzil<br><em>kataloqu</em></h1><img class="logo" src="../../assets/brand/logo/lux-residence-saquli-ink.png">
+<p class="s">Bakının prestijli məkanlarından birində yerləşən Lux Residence komfort, müasir memarlıq və premium yaşayış standartlarını bir araya gətirir.</p>
+<div class="st" style="width:96mm"><div><span>Layihə</span><b>LUX RESIDENCE</b></div><div><span>Ünvan</span><b>Yasamal, Bakı</b></div><div class="big"><span>Buraxılış</span><b>26</b></div>
+<div><span>Sənəd</span><b>Mənzil planları</b></div><div><span>Tarix</span><b>12.2026</b></div></div></section><section class="pg pl"><div class="grid"></div><div class="hd"><div><div class="lbl">Bina 3, 4, 5, 6 · Mənzil № 3</div>
+<div class="area">134,33<small>m²</small></div><div class="ty">3 otaqlı mənzil</div></div></div>
+<div class="plan"><span class="lbl n">Mənzil planı</span><img src="../../assets/plans/3otaq-134.33.webp"><span class="lbl ax">↑ Şimal</span></div>
+<div class="rm"><div class="lbl" style="margin-bottom:1.5mm;display:block">Eksplikasiya, m²</div><div><i>01</i><span>Yataq otağı</span><b>26,08</b></div><div><i>02</i><span>Yataq otağı</span><b>17,94</b></div><div><i>03</i><span>Qarderob</span><b>4,18</b></div><div><i>04</i><span>Dəhliz</span><b>10,77</b></div><div><i>05</i><span>Mətbəx</span><b>16,67</b></div><div><i>06</i><span>Eyvan</span><b>8,51</b></div><div><i>07</i><span>Zal</span><b>27,36</b></div><div><i>08</i><span>Holl</span><b>13,92</b></div><div><i>09</i><span>S.Q.</span><b>5,95</b></div><div><i>10</i><span>S.Q.</span><b>2,95</b></div></div>
+<div class="key"><img src="../kataloq/key-b36.png"></div><div class="st"><div><span>Layihə</span><b>LUX RESIDENCE</b></div><div><span>Bina</span><b>Bina 3, 4, 5, 6</b></div><div class="big"><span>Vərəq</span><b>09</b></div>
+<div><span>Mənzil tipi</span><b>3 otaqlı</b></div><div><span>Ümumi sahə</span><b>134,33 m²</b></div></div></section></body></html>

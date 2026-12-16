@@ -971,3 +971,8 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - Cədvəllər: fin_invoices (items jsonb, RLS, fin_inv_guard, sys_audit), fin_projects; şəkillər gizli Storage bucket `maliyye/<uid>/<id>/`. Silmə = deleted_at (zibil qutusu).
 - Test hesabı (təchizatçı rolu): test.maliyye@pilothayat.az.
 - 15.12: OCR Claude Fable 5.2-yə keçdi (office_secrets.anthropic_key, platform.claude.com açar adı "maliyye-qaime-ocr", müddəti 14.01.2027 — yeniləmək lazımdır). Ehtiyat: Opus 5.5, sonra OpenAI gpt-4.1. Arifmetik yoxlama + ikinci baxış. 3 nümunə qaimədə yekunlar və sətirlər 100% düz (gpt-4.1 ilə 1/3). Ödəniş hələlik $51 promo kreditdən (25.12.2026-ya qədər).
+
+## 16.12.2026 — LUX mənzil kataloqu v2 (sıfırdan, «Terrakota qalereya»)
+- tools/kataloq2/{gen.py,shot.py,pdf.py,fonts,img}. `python3 gen.py a && python3 pdf.py` → LUX-Residence-Menzil-kataloqu-2026.pdf (A4, 24 səh.). Nümunələr: `gen.py a|b|c sample` (B gecə, C memar albomu — rədd edilmədi, seçilmədi).
+- Struktur: üz (gecə aerial), layihə haqqında (4,2 ha, 11 bina, 14–20, 77,8%), foto səhifəsi, 3 bölmə (B3–6, B9–11, B1: foto + mərtəbə sxemi), 16 plan (otaq siyahısı + ümumi sahə), «Axşam» foto, arxa (telefon, ünvan).
+- Planlar assets/plans/*.webp (sayt), otaq ölçüləri tools/kataloq/data.py (təqdimatdan). B1 planlarında nömrə yoxdur → siyahıda nöqtə. 123,55 və 124,70 otaq siyahıları mənbədə eynidir.

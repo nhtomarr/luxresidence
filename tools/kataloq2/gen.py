@@ -13,7 +13,8 @@ NO = {'b36': {'111.64':1,'70.37':2,'134.33':3,'73.42':4,'150.66':5,'174.53':6},
       'b1': {'128.43':1,'187.93':2,'245.72':3,'157.54':4}}
 FLOORS = {'b36': '14 və 16 mərtəbəli', 'b911': '14 mərtəbəli', 'b1': '20 mərtəbəli'}
 KEY = {'b36': '../kataloq/key-b36.png', 'b911': '../kataloq/key-b911.png', 'b1': '../kataloq/key-b1.png'}
-SECT_PHOTO = {'b36': R+'img1-hd.webp', 'b911': R+'3d-gunduz.webp', 'b1': R+'img6.webp'}
+SECT_PHOTO = {'b36': 'img/img1-hd.jpg', 'b911': 'img/3d-gunduz.jpg', 'b1': 'img/img6.jpg'}
+SECT_FIT = {'b1': 'object-fit:contain;background:#14100d'}
 OTAQ = {1: '1 otaqlı', 2: '2 otaqlı', 3: '3 otaqlı', 4: '4 otaqlı'}
 def az(x): return f'{x:,.2f}'.replace(',', ' ').replace('.', ',')
 def ar(s): return s.replace('.', ',')
@@ -86,6 +87,8 @@ CSS_A = '''
 .gal img{width:100%;height:100%;object-fit:cover}
 .gal .cap{position:absolute;left:16mm;top:150mm;color:#fff}
 .gal .cap h3{font-family:PF;font-weight:400;font-style:italic;font-size:26pt;line-height:1.1}
+.pho .cap{position:absolute;left:16mm;right:16mm;bottom:16mm;color:#fff}.pho .cap .lbl{color:#f3d9c9}.pho .cap h3{font-family:PF;font-weight:400;font-style:italic;font-size:30pt;line-height:1.1;margin-top:3mm}
+.pho:after{content:'';position:absolute;left:0;right:0;bottom:0;height:90mm;background:linear-gradient(180deg,rgba(20,12,8,0),rgba(20,12,8,.55))}.pho .cap{z-index:2}
 /* bölmə */
 .sec .ph{position:absolute;left:0;right:0;top:0;height:150mm}
 .sec .ph img{width:100%;height:100%;object-fit:cover}
@@ -107,6 +110,7 @@ CSS_A = '''
 .pl .rm div{display:grid;grid-template-columns:7mm 1fr auto;align-items:baseline;padding:1.35mm 0;border-bottom:1px solid #e6dbcf;break-inside:avoid;font-size:9pt}
 .pl .rm div i{font-style:normal;font-weight:600;color:#b4462a;font-size:7.5pt}
 .pl .rm div b{font-weight:600}
+.pl .rm .tt{border-bottom:0;border-top:1px solid #2a1c14;margin-top:1mm}.pl .rm .tt span,.pl .rm .tt b{color:#b4462a;font-weight:600}
 /* arxa */
 .bk{background:#b4462a!important;color:#fbf3ea}
 .bk .logo{position:absolute;left:50%;top:70mm;transform:translateX(-50%);width:46mm}
@@ -116,10 +120,10 @@ CSS_A = '''
 .bk .c p{margin-top:8mm;color:#f3d9c9}
 .bk .w{position:absolute;left:16mm;right:16mm;bottom:12mm;display:flex;justify-content:space-between;font-size:7.5pt;letter-spacing:.22em;text-transform:uppercase;color:#f3d9c9;border-top:1px solid rgba(251,243,234,.35);padding-top:4mm}
 '''
-def foot_a(n, t): return f'<div class="foot"><span>Lux Residence · {t}</span><b>{n:02d}</b></div>'
+def foot_a(n, t): return f'<div class="foot"><span><span lang="en">Lux Residence</span> · {t}</span><b>{n:02d}</b></div>'
 
 def a_cover():
-    return f'''<section class="pg cov"><div class="ph"><img src="{R}img2-hd.webp" style="object-position:50% 40%"></div>
+    return f'''<section class="pg cov"><div class="ph"><img src="img/img2-hd.jpg" style="object-position:50% 40%"></div>
 <div class="tag">Mənzil kataloqu · 2026</div>
 <div class="band"><div><h1>Zövqlü insanların<br><em>seçimi</em></h1><p class="s">{INTRO}</p></div>
 <img class="logo" src="{R}brand/logo/lux-residence-saquli-rust.png"></div>
@@ -127,29 +131,34 @@ def a_cover():
 
 def a_about(n):
     nums = [('4,2 ha', 'ərazi'), ('11', 'yaşayış binası'), ('14–20', 'mərtəbə'), ('77,8%', 'açıq məkan və yaşıllıq')]
-    return f'''<section class="pg abt"><div class="ph"><img src="{R}img4.webp" style="object-position:40% 50%"></div>
+    return f'''<section class="pg abt"><div class="ph"><img src="img/tower-3-8.jpg" style="object-position:60% 50%"></div>
 <div class="tx"><div class="lbl acc">Layihə haqqında</div><h2>Şəhərin mərkəzində<br><em>sakit həyat</em></h2>
 <p>{INTRO} {INTRO2}</p>
 <div class="nums">{''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a,b in nums)}</div>
-<ul>{''.join(f'<li><i>{i+1:02d}</i>{f}</li>' for i,f in enumerate(FEAT[1:]))}</ul></div>{foot_a(n,'Layihə')}</section>'''
+<ul>{''.join(f'<li><i>{i+1:02d}</i>{f}</li>' for i,f in enumerate(FEAT[1:]))}</ul></div>{foot_a(n,'Layihə').replace('class="foot"','class="foot" style="right:104mm"')}</section>'''
 
 def a_gal(n):
-    return f'''<section class="pg gal"><div class="t"><img src="{R}tower-3-8.webp" style="object-position:50% 60%"></div>
-<div class="cap"><div class="lbl" style="color:#f3d9c9">Memarlıq</div><h3>Dəniz mənzərəli<br>yüksək mərtəbələr</h3></div>
-<div class="b1"><img src="{R}kalk/hero.webp" style="object-position:40% 50%"></div><div class="b2"><img src="{R}img3.jpg" style="object-position:30% 50%"></div>
+    return f'''<section class="pg gal"><div class="t"><img src="img/img4.jpg" style="object-position:62% 50%"></div>
+<div class="cap"><div class="lbl" style="color:#f3d9c9">Memarlıq</div><h3>Hər detalda<br>zövq və rahatlıq</h3></div>
+<div class="b1"><img src="img/kalk_hero.jpg" style="object-position:40% 50%"></div><div class="b2"><img src="img/img3.jpg" style="object-position:66% 50%"></div>
 </section>'''
+
+def a_photo(n, img, lbl, cap, pos='50% 50%'):
+    return f'''<section class="pg pho"><img class="full" src="{img}" style="object-position:{pos}">
+<div class="cap"><div class="lbl">{lbl}</div><h3>{cap}</h3></div></section>'''
 
 def a_sec(n, g, idx):
     name, _ = G[g]
     cnt = sum(1 for a in A if a[0] == g)
-    return f'''<section class="pg sec"><div class="ph"><img src="{SECT_PHOTO[g]}"></div>
+    return f'''<section class="pg sec"><div class="ph" style="background:#14100d"><img src="{SECT_PHOTO[g]}" style="{SECT_FIT.get(g,'')}"></div>
 <div class="no">BÖLMƏ {idx:02d} · {cnt} PLAN</div><h2>{name}</h2><div class="fl">{FLOORS[g]} · mərtəbə planı</div>
 <div class="key"><img src="{KEY[g]}"></div>{foot_a(n, name)}</section>'''
 
 def a_plan(n, a):
     g, r, s, f, rooms = a
     tot = sum(x[1] for x in rooms)
-    rm = ''.join(f'<div><i>{i+1}</i><span>{x[0]}</span><b>{az(x[1])} m²</b></div>' for i, x in enumerate(rooms))
+    rm = ''.join(f'<div><i>{(i+1) if g != "b1" else "·"}</i><span>{x[0]}</span><b>{az(x[1])} m²</b></div>' for i, x in enumerate(rooms))
+    rm += f'<div class="tt"><i></i><span>Ümumi sahə</span><b>{ar(s)} m²</b></div>'
     return f'''<section class="pg pl"><div class="hd"><div><div class="ty">{OTAQ[r]} mənzil</div>
 <div class="area">{ar(s)}<small>m²</small></div></div>
 <div class="meta">{G[g][0]}<b>№ {NO[g][s]}</b>mənzil</div></div>
@@ -206,15 +215,15 @@ CSS_B = '''
 .pl .rm i{font-style:normal;color:#c9a46c;font-size:7.5pt;font-weight:600}
 .pl .rm b{font-weight:500;color:#efe6da}
 '''
-def foot_b(n, t): return f'<div class="foot"><span>Lux Residence · {t}</span><b>{n:02d}</b></div>'
+def foot_b(n, t): return f'<div class="foot"><span><span lang="en">Lux Residence</span> · {t}</span><b>{n:02d}</b></div>'
 def b_cover():
-    return f'''<section class="pg cov"><div class="ph"><img src="{R}img2-hd.webp" style="object-position:55% 35%"></div><div class="sh"></div>
+    return f'''<section class="pg cov"><div class="ph"><img src="img/img2-hd.jpg" style="object-position:55% 35%"></div><div class="sh"></div>
 <img class="logo" src="{R}brand/logo/lux-residence-saquli-white.png">
 <div class="tx"><div class="lbl">Mənzil kataloqu · 2026</div><h1>Zövqlü insanların<br><em>seçimi</em></h1><p class="s">{INTRO}</p></div>
 <div class="yr"><span>Yasamal · Bakı</span><span>luxresidence.az</span></div></section>'''
 def b_about(n):
     nums = [('4,2 ha', 'ərazi'), ('11', 'yaşayış binası'), ('14–20', 'mərtəbə'), ('77,8%', 'açıq məkan')]
-    return f'''<section class="pg abt"><div class="ph"><img src="{R}3d-gece.webp"></div>
+    return f'''<section class="pg abt"><div class="ph"><img src="img/3d-gece.jpg"></div>
 <div class="tx"><div><div class="lbl">Layihə haqqında</div><h2>Şəhərin işığında<br><em>sakit həyat</em></h2><p>{INTRO2}</p></div>
 <div class="nums">{''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a,b in nums)}</div>
 <ul>{''.join(f'<li>{f}</li>' for f in FEAT[1:])}</ul></div>{foot_b(n,'Layihə')}</section>'''
@@ -276,7 +285,7 @@ def c_cover():
     corners = ''.join(f'<i class="cm" style="{p}"></i>' for p in [
         'left:15mm;top:15mm;border-width:.5mm 0 0 .5mm', 'right:15mm;top:15mm;border-width:.5mm .5mm 0 0',
         'left:15mm;top:185mm;border-width:0 0 .5mm .5mm', 'right:15mm;top:185mm;border-width:0 .5mm .5mm 0'])
-    return f'''<section class="pg cov"><div class="grid"></div><div class="win"><img src="{R}img1-hd.webp" style="object-position:50% 40%"></div>{corners}
+    return f'''<section class="pg cov"><div class="grid"></div><div class="win"><img src="img/img1-hd.jpg" style="object-position:50% 40%"></div>{corners}
 <div class="dim"><span>4,2 ha · 11 bina · 14 / 16 / 20 mərtəbə</span></div>
 <h1>Mənzil<br><em>kataloqu</em></h1><img class="logo" src="{R}brand/logo/lux-residence-saquli-ink.png">
 <p class="s">{INTRO}</p>
@@ -303,6 +312,8 @@ def build():
         else:
             n = 2; pages = [a_cover(), a_about(2), a_gal(3)]; n = 4; idx = 0
             for g in ['b36', 'b911', 'b1']:
+                if g == 'b911':
+                    pages.append(a_photo(n, 'img/3d-gece.jpg', 'Axşam', 'Şəhərin işıqları<br>pəncərənizdə', '50% 40%')); n += 1
                 idx += 1; pages.append(a_sec(n, g, idx)); n += 1
                 for a in sorted([x for x in A if x[0] == g], key=lambda x: float(x[2])):
                     pages.append(a_plan(n, a)); n += 1
@@ -311,6 +322,6 @@ def build():
         css += CSS_B; pages = [b_cover(), b_plan(9, sample), b_about(2)]
     else:
         css += CSS_C; pages = [c_cover(), c_plan(9, sample)]
-    open(f'out-{D}.html', 'w').write(f'<!doctype html><html lang="az"><meta charset="utf-8"><style>{css}</style><body>{"".join(pages)}</body></html>')
+    open(f'out-{D}.html', 'w').write(f'<!doctype html><html lang="az"><title>LUX Residence — Mənzil kataloqu 2026</title><meta charset="utf-8"><style>{css}</style><body>{"".join(pages)}</body></html>')
 
 build()

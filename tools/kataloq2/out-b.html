@@ -1,0 +1,71 @@
+<!doctype html><html lang="az"><meta charset="utf-8"><style>@font-face{font-family:PF;font-style:normal;font-weight:400 900;src:url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:PF;font-style:normal;font-weight:400 900;src:url(fonts/playfair-display-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:PF;font-style:italic;font-weight:400 900;src:url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:PF;font-style:italic;font-weight:400 900;src:url(fonts/playfair-display-latin-ext-wght-italic.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:IN;font-style:normal;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:IN;font-style:normal;font-weight:100 900;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:CG;font-style:normal;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:CG;font-style:normal;font-weight:500;src:url(fonts/cormorant-garamond-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:CG;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:CG;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-ext-500-italic.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:JM;font-style:normal;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:JM;font-style:normal;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#cfcac3}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:lining-nums tabular-nums}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page;margin:0 auto 6mm}
+@media print{.pg{margin:0}}
+sup{font-size:.52em;vertical-align:.75em;line-height:0}
+img{display:block}
+.cover-img,.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+.pg{background:#17120f;color:#efe6da;font-family:IN,sans-serif}
+.gd{color:#c9a46c}
+.lbl{font-size:7pt;letter-spacing:.26em;text-transform:uppercase;font-weight:500;color:#c9a46c}
+.foot{position:absolute;left:16mm;right:16mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7pt;letter-spacing:.16em;text-transform:uppercase;color:#8a7d70;border-top:1px solid #3a302a;padding-top:3mm}
+.foot b{font-weight:500;color:#c9a46c}
+.cov .ph{position:absolute;inset:0}
+.cov .ph img{width:100%;height:100%;object-fit:cover}
+.cov .sh{position:absolute;left:0;right:0;bottom:0;height:130mm;background:linear-gradient(180deg,rgba(23,18,15,0),#17120f 62%)}
+.cov .logo{position:absolute;left:16mm;top:16mm;width:30mm}
+.cov .tx{position:absolute;left:16mm;right:16mm;bottom:30mm}
+.cov h1{font-family:CG;font-weight:500;font-size:54pt;line-height:.95;margin-top:5mm}
+.cov h1 em{font-style:italic;color:#c9a46c}
+.cov .s{margin-top:6mm;font-size:9.5pt;line-height:1.6;color:#b9ad9f;max-width:120mm}
+.cov .yr{position:absolute;left:16mm;right:16mm;bottom:12mm;display:flex;justify-content:space-between;font-size:7pt;letter-spacing:.22em;text-transform:uppercase;color:#8a7d70}
+.abt .ph{position:absolute;left:0;right:0;top:0;height:120mm}
+.abt .ph img{width:100%;height:100%;object-fit:cover}
+.abt .tx{position:absolute;left:16mm;right:16mm;top:132mm;display:grid;grid-template-columns:1fr 1fr;gap:10mm}
+.abt h2{font-family:CG;font-weight:500;font-size:34pt;line-height:1;margin-top:4mm}
+.abt h2 em{font-style:italic;color:#c9a46c}
+.abt p{font-size:9.5pt;line-height:1.7;color:#c4b8aa;margin-top:5mm}
+.abt .nums{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.abt .nums div{border-top:1px solid #3a302a;padding-top:3mm}
+.abt .nums b{display:block;font-family:CG;font-weight:500;font-size:30pt;line-height:1;color:#c9a46c}
+.abt .nums span{font-size:8pt;color:#a39687}
+.abt ul{list-style:none;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:10mm;margin-top:2mm}
+.abt li{font-size:9pt;padding:2.4mm 0;border-bottom:1px solid #2e2621;color:#d9cfc2}
+.abt li:before{content:"";display:inline-block;width:1.4mm;height:1.4mm;background:#c9a46c;transform:rotate(45deg);margin:0 3mm .5mm 0}
+.pl .hd{position:absolute;left:16mm;right:16mm;top:16mm;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #3a302a;padding-bottom:5mm}
+.pl .area{font-family:CG;font-weight:500;font-size:62pt;line-height:.9}
+.pl .area small{font-size:22pt;color:#c9a46c;margin-left:2mm}
+.pl .ty{font-family:CG;font-style:italic;font-size:17pt;color:#c9a46c;margin-bottom:1mm}
+.pl .meta{text-align:right;font-size:7pt;letter-spacing:.2em;text-transform:uppercase;color:#8a7d70;line-height:2.1}
+.pl .meta b{display:block;font-family:CG;font-size:26pt;color:#efe6da;letter-spacing:0;font-weight:500;line-height:1}
+.pl .plan{position:absolute;left:12mm;right:12mm;top:56mm;height:150mm;display:flex;align-items:center;justify-content:center}
+.pl .plan img{max-width:100%;max-height:100%;filter:drop-shadow(0 6mm 10mm rgba(0,0,0,.55))}
+.pl .rm{position:absolute;left:16mm;right:16mm;top:214mm;columns:2;column-gap:12mm}
+.pl .rm div{display:grid;grid-template-columns:7mm 1fr auto;padding:1.35mm 0;border-bottom:1px solid #2e2621;font-size:9pt;color:#d9cfc2;break-inside:avoid}
+.pl .rm i{font-style:normal;color:#c9a46c;font-size:7.5pt;font-weight:600}
+.pl .rm b{font-weight:500;color:#efe6da}
+</style><body><section class="pg cov"><div class="ph"><img src="../../assets/img2-hd.webp" style="object-position:55% 35%"></div><div class="sh"></div>
+<img class="logo" src="../../assets/brand/logo/lux-residence-saquli-white.png">
+<div class="tx"><div class="lbl">Mənzil kataloqu · 2026</div><h1>Zövqlü insanların<br><em>seçimi</em></h1><p class="s">Bakının prestijli məkanlarından birində yerləşən Lux Residence komfort, müasir memarlıq və premium yaşayış standartlarını bir araya gətirir.</p></div>
+<div class="yr"><span>Yasamal · Bakı</span><span>luxresidence.az</span></div></section><section class="pg pl"><div class="hd"><div><div class="ty">3 otaqlı mənzil</div><div class="area">134,33<small>m²</small></div></div>
+<div class="meta">Bina 3, 4, 5, 6<b>№ 3</b></div></div>
+<div class="plan"><img src="../../assets/plans/3otaq-134.33.webp"></div><div class="rm"><div><i>1</i><span>Yataq otağı</span><b>26,08 m²</b></div><div><i>2</i><span>Yataq otağı</span><b>17,94 m²</b></div><div><i>3</i><span>Qarderob</span><b>4,18 m²</b></div><div><i>4</i><span>Dəhliz</span><b>10,77 m²</b></div><div><i>5</i><span>Mətbəx</span><b>16,67 m²</b></div><div><i>6</i><span>Eyvan</span><b>8,51 m²</b></div><div><i>7</i><span>Zal</span><b>27,36 m²</b></div><div><i>8</i><span>Holl</span><b>13,92 m²</b></div><div><i>9</i><span>S.Q.</span><b>5,95 m²</b></div><div><i>10</i><span>S.Q.</span><b>2,95 m²</b></div></div><div class="foot"><span>Lux Residence · Bina 3, 4, 5, 6</span><b>09</b></div></section><section class="pg abt"><div class="ph"><img src="../../assets/3d-gece.webp"></div>
+<div class="tx"><div><div class="lbl">Layihə haqqında</div><h2>Şəhərin işığında<br><em>sakit həyat</em></h2><p>4,2 hektar ərazidə inşa edilən, 14, 16 və 20 mərtəbəli 11 binadan ibarət yaşayış kompleksi yüksək keyfiyyətli tikinti materialları və müasir texnologiyalarla fərqlənir.</p></div>
+<div class="nums"><div><b>4,2 ha</b><span>ərazi</span></div><div><b>11</b><span>yaşayış binası</span></div><div><b>14–20</b><span>mərtəbə</span></div><div><b>77,8%</b><span>açıq məkan</span></div></div>
+<ul><li>Geniş yaşıllıq və istirahət zonaları</li><li>Uşaq oyun meydançaları və bağça</li><li>Fitness mərkəzləri</li><li>Futbol meydançası</li><li>Marketlər və ticarət obyektləri</li><li>Mənzilləri azad planlama imkanı</li></ul></div><div class="foot"><span>Lux Residence · Layihə</span><b>02</b></div></section></body></html>
