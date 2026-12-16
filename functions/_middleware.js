@@ -39,6 +39,15 @@ async function komendantHost(ctx, url) {
   if (p.startsWith('/assets/') || /^\/(komendant|sakin)\.webmanifest$/.test(p) || /^\/(favicon|apple-touch-icon)/.test(p) || p === '/bg.js') return ctx.next();
   return Response.redirect(url.origin + '/', 302);
 }
+// ---- Maliyyə sistemi (maliyye.pilothayat.az): qaimələr, Forma 2, hesabat ----
+async function maliyyeHost(ctx, url) {
+  const p = url.pathname;
+  const noindex = (r) => { const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex, nofollow'); return new Response(r.body, { status: r.status, headers: h }); };
+  if (p === '/' || p === '/index.html' || p === '/maliyye' || p === '/maliyye.html') return noindex(await ctx.env.ASSETS.fetch(new Request(new URL('/maliyye' + url.search, url).toString(), ctx.request)));
+  if (p === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain' } });
+  if (p.startsWith('/assets/') || p.startsWith('/maliyye/') || /^\/(favicon|apple-touch-icon)/.test(p) || p === '/maliyye.webmanifest' || p === '/maliyye-sw.js') return ctx.next();
+  return Response.redirect(url.origin + '/', 302);
+}
 async function officeHost(ctx, url) {
   const p = url.pathname;
   const noindex = (r) => { const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex, nofollow'); return new Response(r.body, { status: r.status, headers: h }); };
@@ -138,6 +147,7 @@ export async function onRequest(ctx) {
   if (url.hostname === 'techizat.pilothayat.az') return techizatHost(ctx, url);
   if (PILOT_HOSTS.has(url.hostname)) return pilotHost(ctx, url);
   if (url.hostname === 'komendant.pilothayat.az') return komendantHost(ctx, url);
+  if (url.hostname === 'maliyye.pilothayat.az') return maliyyeHost(ctx, url);
   if (url.hostname === 'kommunal.pilothayat.az') return kommunalHost(ctx, url);
   if (url.pathname === '/ph' || url.pathname.startsWith('/ph/')) { if (/\.py$/.test(url.pathname)) return new Response('Not found', { status: 404 }); const r = await ctx.next(); const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex, nofollow'); return new Response(r.body, { status: r.status, headers: h }); }
   // ---- Nizami City daxili sistemləri (nizamicity.az) ----
