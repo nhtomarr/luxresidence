@@ -91,9 +91,12 @@ Deno.serve(async (req) => {
       const a = r.main_qty == null ? null : Number(r.main_qty), o = r.other_qty == null ? null : Number(r.other_qty);
       let st = String(r.status || '');
       if (st === 'uyğun' || st === 'fərq') st = a != null && o != null && Math.abs(a - o) < 1e-6 ? 'uyğun' : (a != null && o != null ? 'fərq' : st);
+      // qaimədə olub aktda olmayan mal — anbarda qalır (xəta deyil); aktda qaimədən artıq — yoxlanmalıdır
+      if (!F2 && st === 'aktda yoxdur') st = 'hələ verilməyib';
       return { name: String(r.name || ''), unit: r.unit || '', main_qty: a, other_qty: o, other_unit: r.other_unit || null, diff: a != null && o != null ? Math.round((a - o) * 1000) / 1000 : null, status: st, note: r.note || null };
-    });
-    const status = !linked.length ? 'yoxdur' : rows.every((r: any) => r.status === 'uyğun') ? 'uyğun' : 'fərq';
+    }).filter((r: any) => !(F2 && r.main_qty == null)); // aktın müqayisəsində qaimənin verilməmiş malları göstərilmir
+    const bad = (r: any) => r.status === 'fərq' || r.status === 'vahid fərqli' || r.status === 'qaimədə yoxdur';
+    const status = !linked.length ? 'yoxdur' : rows.some(bad) ? 'fərq' : 'uyğun';
     const match = { at: new Date().toISOString(), model, manual: !!manual, other_type: other, linked: list.filter((c: any) => linked.includes(c.id)).map((c: any) => ({ id: c.id, inv_date: c.inv_date, name: c.doc_type === 'forma2' ? c.contractor : c.supplier })), rows: linked.length ? rows : out.rows || rows, summary: String(out.summary || '').slice(0, 600) };
     const { error: ue } = await admin.from('fin_invoices').update({ match, link_ids: linked, match_status: status }).eq('id', id);
     if (ue) throw ue;

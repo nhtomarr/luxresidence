@@ -323,7 +323,7 @@ function mBadge(x){var f=isF2(x),m=x.match_status;if(!m)return '';
   if(m==='uyğun')return '<span class="mt ok">'+(f?'qaimə ✓':'akt ✓')+'</span>';
   if(m==='fərq')return '<span class="mt bad">fərq var</span>';
   return '<span class="mt">'+(f?'qaimə yoxdur':'akt yoxdur')+'</span>';}
-var MST={'uyğun':'ok','fərq':'bad','vahid fərqli':'warn','aktda yoxdur':'warn','qaimədə yoxdur':'warn','aktda artıq':'bad'};
+var MST={'uyğun':'ok','fərq':'bad','vahid fərqli':'warn','hələ verilməyib':'','qaimədə yoxdur':'bad','aktda yoxdur':''};
 function drawCmp(){var c=CUR,f=isF2(c),m=c.match,box=$('cmp');if(!box)return;if(c.status==='reading'){box.innerHTML='';return;}
   var oth=f?'qaimə':'akt',Oth=f?'Qaimə':'Akt';
   var head='<div class="rbox" style="padding-bottom:8px"><div class="row" style="align-items:center"><h3 style="margin:0">'+(f?'Qaimə ilə müqayisə':'Akt ilə müqayisə')+'</h3><span class="sp"></span><button class="btn ghost" id="cmpPick" style="height:34px">'+(f?'Qaiməni seç':'Aktı seç')+'</button><button class="btn" id="cmpRun" style="height:34px">Yenidən tutuşdur</button></div>';
