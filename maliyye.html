@@ -222,7 +222,7 @@ function submitNew(){var b=$('go');b.disabled=true;var v=$('view');var id;
     return Promise.all(NEW.files.map(function(f,i){var p=ME.user_id+'/'+id+'/'+(i+1)+'-'+Date.now()+'.jpg';return sb.storage.from('maliyye').upload(p,f.blob,{contentType:'image/jpeg'}).then(function(x){if(x.error)throw x.error;return p;});}));
   }).then(function(paths){return sb.from('fin_invoices').update({photos:paths}).eq('id',id);}).then(function(r){if(r.error)throw r.error;
     $('pm').textContent='Sənəd oxunur… (10–30 saniyə)';return sb.functions.invoke('fin-ocr',{body:{id:id}});
-  }).then(function(r){if(r.error)toast('Avtomatik oxunmadı — məlumatları əl ilə yazın');else{$('pm').textContent=(NEW.type==='forma2'?'Qaimələrlə':'Aktlarla')+' tutuşdurulur…';return sb.functions.invoke('fin-match',{body:{id:id}}).then(function(){return r;},function(){return r;});}return r;}).then(function(r){NEW={proj:NEW.proj,files:[],note:'',type:NEW.type};return load();}).then(function(){TAB=MGR?'all':'mine';openInv(id);})
+  }).then(function(r){if(r.error)toast('Avtomatik oxunmadı — məlumatları əl ilə yazın');else{$('pm').textContent=(NEW.type==='forma2'?'Qaimələrlə':'Aktlarla')+' tutuşdurulur…';return sb.functions.invoke('fin-match',{body:{id:id}}).then(function(m){var l=(m&&m.data&&m.data.match&&m.data.match.linked)||[];l.forEach(function(x){sb.functions.invoke('fin-match',{body:{id:x.id}});});return r;},function(){return r;});}return r;}).then(function(r){NEW={proj:NEW.proj,files:[],note:'',type:NEW.type};return load();}).then(function(){TAB=MGR?'all':'mine';openInv(id);})
   .catch(function(e){err(e);if(id){load().then(function(){openInv(id);});}else vNew(v);});}
 
 /* ---------- Siyahı ---------- */

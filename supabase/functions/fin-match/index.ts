@@ -22,7 +22,7 @@ NAMİZƏD ${mainType === 'forma2' ? 'QAİMƏLƏR' : 'AKTLAR'}:
 ${cands.map((c) => `--- id=${c.id}, tarix ${c.inv_date || '?'}, ${c.doc_type === 'forma2' ? 'podratçı ' + (c.contractor || '?') : 'təchizatçı ' + (c.supplier || '?')}\n${itemsTxt(c.items)}`).join('\n') || '(yoxdur)'}
 
 Tapşırıq:
-1. Namizədlərdən əsas sənədlə həqiqətən əlaqəli olanları seç: eyni mallar (ad əl yazısında fərqli yazıla bilər: "skopka 18" = "Skoba N18", "kabel 3x2,5" = "Kabel 3x2,5", "izolent" = "İzolent Özlux", "kolodka" ≈ "Kolot"). Ölçü (1x2,5 ≠ 1x4 ≠ 3x2,5; N12 ≠ N18) fərqlidirsə, bu FƏRQLİ maldır. Heç bir mal üst-üstə düşmürsə, o sənədi seçmə.
+1. Namizədlərdən əsas sənədlə həqiqətən əlaqəli olanları seç: eyni mallar (ad əl yazısında fərqli yazıla bilər: "skopka 18" = "Skoba N18", "kabel 3x2,5" = "Kabel 3x2,5", "izolent" = "İzolent Özlux", "kolodka" ≈ "Kolot"). Ölçü (1x2,5 ≠ 1x4 ≠ 3x2,5; N12 ≠ N18) fərqlidirsə, bu FƏRQLİ maldır. Heç bir mal üst-üstə düşmürsə, o sənədi seçmə. TARİX SIRASINA GÖRƏ RƏDD ETMƏ: bu şirkətdə akt adətən qaimədən ƏVVƏL yazılır (mal əvvəl verilir, qaimə sonra gəlir) — bu normaldır, qeyd etmə.
 2. Əsas sənəddəki hər mal üçün seçilmiş sənədlərdəki uyğun miqdarların CƏMİNİ tap.
 3. Vahidlər fərqlidirsə (metr və top/rulon, ədəd və bağlama/paçka), çevirmə məlum deyilsə status "vahid fərqli" yaz, uydurma.
 4. Seçilmiş sənədlərdə olub əsas sənəddə olmayan malları da ayrıca sətir kimi əlavə et.
@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     if (manual) q = q.in('id', manual.length ? manual : [-1]);
     else {
       const d = main.inv_date || String(main.created_at).slice(0, 10);
-      q = F2 ? q.gte('inv_date', day(d, -90)).lte('inv_date', day(d, 10)) : q.gte('inv_date', day(d, -10)).lte('inv_date', day(d, 90));
+      q = F2 ? q.gte('inv_date', day(d, -45)).lte('inv_date', day(d, 60)) : q.gte('inv_date', day(d, -60)).lte('inv_date', day(d, 45));
       if (main.project) q = q.or(`project.eq."${main.project}",project.is.null`);
     }
     const { data: cands } = await q.order('inv_date', { ascending: false }).limit(20);
