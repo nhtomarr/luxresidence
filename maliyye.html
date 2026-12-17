@@ -139,6 +139,8 @@ details.raw{margin-bottom:12px;padding:12px 16px}details.raw summary{cursor:poin
 .it .mb{display:inline-flex;align-items:center}
 table.cmpt td.n{white-space:nowrap}
 @media (max-width:600px){table.cmpt td.n::before{content:none}table.cmpt{font-size:14px}}
+.fab{display:none}
+@media (max-width:860px){.fab{display:flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:30;border:0;border-radius:28px;height:52px;padding:0 20px;background:var(--t1);color:var(--bg);font:500 16px var(--f);box-shadow:0 6px 20px rgba(0,0,0,.18)}.fab span{font-size:22px;line-height:1}.fab[hidden]{display:none}.app{padding-bottom:96px}}
 @media print{.tabs,.filters,.bar .who,.acts,#xl,#pr{display:none!important}.app{max-width:none;padding:0}.card{break-inside:avoid}body{background:#fff}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -195,15 +197,17 @@ function inboxList(){var s=INBOX[ROLE]||[];return LIST.filter(function(x){return
 function tabs(){var t=MGR?[['inbox',ROLE==='approver'?'Təsdiq gözləyir':ROLE==='checker'?'Yoxlanacaq':'Gözləyənlər',inboxList().length],['all','Bütün sənədlər',''],['report','Hesabat',''],['new','Yeni sənəd','']]:[['new','Yeni sənəd',''],['mine','Mənim sənədlərim',LIST.filter(function(x){return x.status==='draft'||x.status==='rejected';}).length||'']];
   $('tabs').innerHTML=t.map(function(x){return '<button class="tab'+(TAB===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+(x[2]?'<span class="n">'+x[2]+'</span>':'')+'</button>';}).join('');
   [].forEach.call($('tabs').children,function(b){b.onclick=function(){TAB=b.dataset.t;CUR=null;history.replaceState(null,'',location.pathname);render();};});}
-function render(){tabs();var v=$('view');if(TAB==='new')return vNew(v);if(TAB==='report')return vReport(v);vList(v);}
+function render(){tabs();fab();var v=$('view');if(TAB==='new')return vNew(v);if(TAB==='report')return vReport(v);vList(v);}
 
 /* ---------- Yeni sənəd ---------- */
+/* telefonda «Yeni sənəd» həmişə əl altında olsun */
+function fab(){var f=$('fab');if(!f){f=document.createElement('button');f.id='fab';f.className='fab';f.innerHTML='<span>+</span> Yeni sənəd';f.onclick=function(){TAB='new';CUR=null;history.replaceState(null,'',location.pathname);render();window.scrollTo(0,0);};document.body.appendChild(f);}f.hidden=(TAB==='new'||!!CUR);}
 function vNew(v){if(!NEW.proj&&PROJ.length)NEW.proj=PROJ[0];var f2=NEW.type==='forma2',dn=f2?'aktın':'qaimənin';
   v.innerHTML='<h1>Yeni sənəd</h1><p class="lead">Sənədin şəklini çəkin — sistem özü oxuyub siyahıya yazacaq.</p><div class="shoot">'+
   '<div><div class="seg" id="ty"><button data-v="qaime"'+(!f2?' class="on"':'')+'>Qaimə</button><button data-v="forma2"'+(f2?' class="on"':'')+'>Forma 2 (akt)</button></div></div>'+
   (NEW.files.length?'':'<div class="cam" id="cam">'+ICAM+'<b>'+(f2?'Aktın':'Qaimənin')+' şəklini çək</b><span>Sənəd düz və tam görünsün, kölgə düşməsin</span></div>')+
   (NEW.files.length?'<div><p class="lbl">Səhifələr ('+NEW.files.length+')</p><div class="thumbs" id="th">'+NEW.files.map(function(f,i){return '<div class="thumb"><img src="'+f.url+'" alt=""><button data-i="'+i+'" aria-label="Sil">×</button></div>';}).join('')+'<div class="thumb add" id="addPg" title="Daha bir səhifə">+</div></div></div>':'')+
-  '<div class="row"><button class="btn ghost" id="gal">Qalereyadan seç</button></div>'+
+  '<div class="row"><button class="btn" id="gal" style="height:48px">Telefondakı şəkildən seç</button></div>'+
   '<div><p class="lbl">Hansı obyekt üçündür</p><div class="chips" id="pj">'+PROJ.map(function(p){return '<button class="chip'+(p===NEW.proj?' on':'')+'">'+esc(p)+'</button>';}).join('')+'</div></div>'+
   '<div><p class="lbl">Qeyd (istəyə görə)</p><textarea id="nt" placeholder="'+(f2?'Məsələn: 3-cü blok, suvaq işləri':'Məsələn: 3-cü blok üçün sement')+'">'+esc(NEW.note)+'</textarea></div>'+
   '<div class="row"><button class="btn pri" id="go" style="height:48px;padding:0 24px"'+(NEW.files.length?'':' disabled')+'>Göndər və oxut</button></div></div>';
@@ -248,7 +252,7 @@ function lineSum(){return Math.round(CUR.items.reduce(function(s,x){return s+(+x
 function flowHtml(c){var st=['sent','approved','checked'],i=st.indexOf(c.status);
   var step=function(done,t,who,when){return '<div'+(done?' class="d"':'')+'><b>'+t+'</b>'+(done?esc(who||'—')+(when?' · '+dmyt(when):''):'gözləyir')+'</div>';};
   return '<div class="card flow">'+step(c.status!=='draft'&&c.status!=='reading'&&c.status!=='rejected','Göndərildi',NAMES[c.created_by],c.sent_at)+step(i>=1,'Təsdiq',NAMES[c.approved_by],c.approved_at)+step(i>=2,'Yoxlama',NAMES[c.checked_by],c.checked_at)+'</div>';}
-function vEdit(v){tabs();var c=CUR,ed=canEdit(),dis=ed?'':' disabled',f2=isF2(c);
+function vEdit(v){tabs();fab();var c=CUR,ed=canEdit(),dis=ed?'':' disabled',f2=isF2(c);
   var warn=(c.ai_warn||[]).filter(Boolean);
   v.innerHTML='<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="back">← Geri</button><span style="color:var(--t3);font-size:13px">'+(f2?'Forma 2 aktı':'Qaimə')+' · #'+c.id+'</span><span class="sp"></span>'+stTag(c.status)+'</div>'+
   '<div class="ed"><div class="ph">'+((c.photos||[]).map(function(p){return URLS[p]?'<img src="'+URLS[p]+'" alt="Sənədin şəkli" data-z="1">':'';}).join('')||'<div class="empty card">Şəkil yoxdur</div>')+'</div><div>'+
