@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ofisin yerini göndər</title>
+<style>
+:root{--bg:#f4f3ef;--s1:#fff;--s3:#ecebe6;--ln:rgba(20,20,18,.1);--t1:#161614;--t2:#55554f;--t3:#8b8a83;--acc:#1f47c8;--ok:#2f7a4b;--warn:#a46b0b;--f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--m:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#151514;--s1:#1e1e1c;--s3:#2b2b29;--ln:rgba(255,255,250,.12);--t1:#f2f1ec;--t2:#b3b2ab;--t3:#85847d;--acc:#6f8ff0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t1);font:17px/1.5 var(--f)}
+.w{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 20px 40px}
+h1{font-size:26px;font-weight:500;margin:0 0 6px;line-height:1.25}
+p.l{color:var(--t2);margin:0 0 24px}
+label{display:block;font-size:14px;color:var(--t3);margin:16px 0 6px}
+select,input{width:100%;height:50px;border:1px solid var(--ln);border-radius:12px;background:var(--s1);color:var(--t1);font:inherit;padding:0 14px}
+.box{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:20px;margin-top:20px;text-align:center}
+.big{font:500 40px var(--m);letter-spacing:-.02em}
+.st{color:var(--t2);margin-top:4px}
+.bar{height:6px;background:var(--s3);border-radius:3px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.btn{width:100%;height:56px;border:0;border-radius:14px;background:var(--t1);color:var(--bg);font:500 18px var(--f);margin-top:20px}
+.btn.sec{background:none;border:1px solid var(--ln);color:var(--t1);height:48px;font-size:16px;margin-top:10px}
+.btn:disabled{opacity:.4}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+.hint{color:var(--t3);font-size:14px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Ofisin dəqiq yerini göndər</h1>
+<p class="l">İş otağınızın içində durun. Telefon yerinizi tapacaq, sonra «Göndər» basın</p>
+<label for="yer">Hansı ofisdəsiniz</label>
+<select id="yer"><option>Nizami City komendant ofisi</option><option>Nizami City satış ofisi</option><option>LUX Satış ofisi</option><option>LUX Köçürmə ofisi</option><option>LUX Tikinti</option><option>Baş Ofis</option></select>
+<label for="ad">Adınız</label>
+<input id="ad" autocomplete="name" placeholder="Məsələn: Niyaz Qasımov">
+<div class="box"><div class="big" id="acc">—</div><div class="st" id="st">Yer axtarılmır</div><div class="bar"><i id="bar"></i></div></div>
+<button class="btn" id="go">Yerimi tap</button>
+<button class="btn sec" id="send" hidden>Göndər</button>
+<p class="hint" id="hint">Telefon icazə istəsə, «İcazə ver» basın. Ən dəqiq nəticə üçün pəncərəyə yaxın durun və Wi-Fi açıq olsun.</p>
+</div>
+<script>
+/* Ən yaxşı dəqiqliyi 25 saniyə ərzində toplayır, sonra göndərir */
+var $=function(i){return document.getElementById(i)},best=null,wid=null,t0=0,tm=null;
+try{$('ad').value=localStorage.getItem('konum_ad')||'';}catch(e){}
+function show(){if(!best)return;var a=Math.round(best.acc);$('acc').textContent='±'+a+' m';
+ $('st').innerHTML=a<=15?'<span class="ok">Dəqiq yer tapıldı</span>':a<=40?'<span class="warn">Yaxşıdır, bir az da gözləyin</span>':'Dəqiqləşir…';$('send').hidden=false;}
+function stop(){if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null;clearInterval(tm);$('go').disabled=false;$('go').textContent='Yenidən axtar';$('bar').style.width='100%';
+ if(best){$('send').className='btn';$('send').hidden=false;}else{$('st').textContent='Yer tapılmadı. Telefonda «Məkan» açıq olsun və brauzerə icazə verin';}}
+$('go').onclick=function(){if(!navigator.geolocation){$('st').textContent='Bu telefon yer təyinini dəstəkləmir';return;}
+ best=null;$('acc').textContent='—';$('st').textContent='Yer axtarılır…';$('go').disabled=true;$('go').textContent='Axtarılır…';t0=Date.now();
+ tm=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/25000);$('bar').style.width=(k*100)+'%';if(k>=1||(best&&best.acc<=8))stop();},300);
+ wid=navigator.geolocation.watchPosition(function(p){var c=p.coords;if(!best||c.accuracy<best.acc)best={lat:c.latitude,lng:c.longitude,acc:c.accuracy};show();},
+  function(e){$('st').textContent=e.code===1?'İcazə verilmədi — brauzer ayarlarında bu sayta yer icazəsi verin':'Yer tapılmadı, yenidən cəhd edin';stop();},{enableHighAccuracy:true,maximumAge:0,timeout:25000});};
+$('send').onclick=function(){if(!best)return;var ad=$('ad').value.trim();if(!ad){$('ad').focus();$('st').textContent='Adınızı yazın';return;}
+ try{localStorage.setItem('konum_ad',ad);}catch(e){}
+ $('send').disabled=true;fetch('/api/konum',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({yer:$('yer').value,ad:ad,lat:best.lat,lng:best.lng,acc:best.acc})})
+ .then(function(r){if(!r.ok)throw 0;$('st').innerHTML='<span class="ok">Göndərildi. Təşəkkür edirik!</span>';$('send').textContent='Göndərildi';$('hint').textContent='';})
+ .catch(function(){$('send').disabled=false;$('st').textContent='Göndərilmədi, internet bağlantısını yoxlayın';});};
+</script>
+</body>
+</html>

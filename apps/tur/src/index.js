@@ -39,7 +39,15 @@ export default {
         await audit(env, u, 'login');
         return J({ ok: true, name: u.name }, 200, { 'Set-Cookie': `tur_s=${t}; Path=/; Max-Age=${30 * 86400}; HttpOnly; Secure; SameSite=Lax` });
       }
+      // işçilərin dəqiq yer göndərişi (girişsiz) — ofis koordinatlarını təyin etmək üçün
+      if (p === '/api/konum' && M === 'POST') {
+        const b = await req.json(); const lat = +b.lat, lng = +b.lng;
+        if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return E('Yer səhvdir');
+        await env.DB.prepare('insert into konum(yer,ad,lat,lng,acc,ua) values(?,?,?,?,?,?)').bind(String(b.yer || '').slice(0, 80), String(b.ad || '').slice(0, 80), lat, lng, +b.acc || null, (req.headers.get('User-Agent') || '').slice(0, 160)).run();
+        return J({ ok: true });
+      }
       const u = await auth(req, env);
+      if (p === '/api/konum' && M === 'GET') { if (!u) return E('Giriş tələb olunur', 401); return J((await env.DB.prepare('select * from konum order by id desc limit 200').all()).results); }
       if (p === '/api/me') return u ? J(u) : E('Giriş tələb olunur', 401);
       if (!u) return E('Giriş tələb olunur', 401);
 
