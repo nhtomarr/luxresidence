@@ -134,6 +134,11 @@ details.raw{margin-bottom:12px;padding:12px 16px}details.raw summary{cursor:poin
 @media (max-width:600px){table.items td.n{position:relative;padding-top:16px!important}table.items td.n::before{content:attr(data-l);position:absolute;top:0;right:8px;font:11px var(--f);color:var(--t3)}
 .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px}.kpi b{font-size:18px}.kpi span{display:block}
 .tabs{margin-right:-16px;padding-right:16px}}
+.mt{display:inline-block;font:500 12px var(--m);padding:1px 7px;border-radius:6px;background:var(--s3);color:var(--t2);margin-right:8px;white-space:nowrap}
+.mt.ok{background:var(--ok-s);color:var(--ok)}.mt.bad{background:var(--bad-s,rgba(179,38,30,.1));color:var(--bad)}.mt.warn{background:var(--warn-s);color:var(--warn)}
+.it .mb{display:inline-flex;align-items:center}
+table.cmpt td.n{white-space:nowrap}
+@media (max-width:600px){table.cmpt td.n::before{content:none}table.cmpt{font-size:14px}}
 @media print{.tabs,.filters,.bar .who,.acts,#xl,#pr{display:none!important}.app{max-width:none;padding:0}.card{break-inside:avoid}body{background:#fff}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -183,7 +188,7 @@ function boot(){Promise.all([sb.from('fin_projects').select('name').eq('active',
   if(r[0].error)throw r[0].error;PROJ=(r[0].data||[]).map(function(x){return x.name;});
   (r[2].data||[]).concat(r[1].data||[]).forEach(function(e){if(e.user_id&&e.full_name)NAMES[e.user_id]=e.full_name;});NAMES[ME.user_id]=ME.full_name||ME.email;
   var h=location.hash.match(/^#q(\d+)$/);return load().then(function(){if(h)openInv(+h[1]);else render();});}).catch(err);}
-function load(){return sb.from('fin_invoices').select('id,created_at,created_by,doc_type,project,supplier,supplier_voen,contractor,issued_by,inv_no,inv_date,total,status,items,vat,subtotal,photos,note,mgr_note,check_note,sent_at,approved_at,approved_by,checked_at,checked_by,paid,ai_warn').is('deleted_at',null).order('created_at',{ascending:false}).limit(2000)
+function load(){return sb.from('fin_invoices').select('id,created_at,created_by,doc_type,project,supplier,supplier_voen,contractor,issued_by,inv_no,inv_date,total,status,items,vat,subtotal,photos,note,mgr_note,check_note,sent_at,approved_at,approved_by,checked_at,checked_by,paid,ai_warn,link_ids,match_status').is('deleted_at',null).order('created_at',{ascending:false}).limit(2000)
   .then(function(r){if(r.error)throw r.error;LIST=r.data||[];});}
 
 function inboxList(){var s=INBOX[ROLE]||[];return LIST.filter(function(x){return s.indexOf(x.status)>=0;});}
@@ -217,13 +222,13 @@ function submitNew(){var b=$('go');b.disabled=true;var v=$('view');var id;
     return Promise.all(NEW.files.map(function(f,i){var p=ME.user_id+'/'+id+'/'+(i+1)+'-'+Date.now()+'.jpg';return sb.storage.from('maliyye').upload(p,f.blob,{contentType:'image/jpeg'}).then(function(x){if(x.error)throw x.error;return p;});}));
   }).then(function(paths){return sb.from('fin_invoices').update({photos:paths}).eq('id',id);}).then(function(r){if(r.error)throw r.error;
     $('pm').textContent='Sənəd oxunur… (10–30 saniyə)';return sb.functions.invoke('fin-ocr',{body:{id:id}});
-  }).then(function(r){if(r.error)toast('Avtomatik oxunmadı — məlumatları əl ilə yazın');NEW={proj:NEW.proj,files:[],note:'',type:NEW.type};return load();}).then(function(){TAB=MGR?'all':'mine';openInv(id);})
+  }).then(function(r){if(r.error)toast('Avtomatik oxunmadı — məlumatları əl ilə yazın');else{$('pm').textContent=(NEW.type==='forma2'?'Qaimələrlə':'Aktlarla')+' tutuşdurulur…';return sb.functions.invoke('fin-match',{body:{id:id}}).then(function(){return r;},function(){return r;});}return r;}).then(function(r){NEW={proj:NEW.proj,files:[],note:'',type:NEW.type};return load();}).then(function(){TAB=MGR?'all':'mine';openInv(id);})
   .catch(function(e){err(e);if(id){load().then(function(){openInv(id);});}else vNew(v);});}
 
 /* ---------- Siyahı ---------- */
 var FL={q:'',st:'',pj:'',ty:''};
 function rowHtml(x){var who=MGR&&NAMES[x.created_by]?' · '+esc(NAMES[x.created_by]):'';
-  return '<div class="it" data-id="'+x.id+'"><div class="a"><span class="ty">'+(isF2(x)?'F2':'Q')+'</span>'+esc(docName(x))+'</div><div class="m">'+money(x.total)+'</div><div class="b">'+dmy(x.inv_date)+(x.inv_no?' · №'+esc(x.inv_no):'')+(x.project?' · '+esc(x.project):'')+who+(x.paid?' · ödənilib':'')+'</div>'+stTag(x.status)+'</div>';}
+  return '<div class="it" data-id="'+x.id+'"><div class="a"><span class="ty">'+(isF2(x)?'F2':'Q')+'</span>'+esc(docName(x))+'</div><div class="m">'+money(x.total)+'</div><div class="b">'+dmy(x.inv_date)+(x.inv_no?' · №'+esc(x.inv_no):'')+(x.project?' · '+esc(x.project):'')+who+(x.paid?' · ödənilib':'')+'</div>'+'<span class="mb">'+mBadge(x)+stTag(x.status)+'</span></div>';}
 function vList(v){var src=TAB==='inbox'?inboxList():LIST;
   if(TAB==='all'){src=src.filter(function(x){return (!FL.st||x.status===FL.st)&&(!FL.pj||x.project===FL.pj)&&(!FL.ty||(x.doc_type||'qaime')===FL.ty)&&(!FL.q||((x.supplier||'')+' '+(x.contractor||'')+' '+(x.inv_no||'')+' '+(NAMES[x.created_by]||'')+' '+(x.items||[]).map(function(i){return i.name;}).join(' ')).toLowerCase().indexOf(FL.q.toLowerCase())>=0);});}
   var title=TAB==='inbox'?(ROLE==='approver'?'Təsdiq gözləyən sənədlər':ROLE==='checker'?'Yoxlanacaq sənədlər':'Gözləyən sənədlər'):TAB==='mine'?'Mənim sənədlərim':'Bütün sənədlər';
@@ -268,8 +273,8 @@ function vEdit(v){tabs();var c=CUR,ed=canEdit(),dis=ed?'':' disabled',f2=isF2(c)
   '<div class="card" style="margin-top:12px;overflow:hidden"><table class="items"><thead><tr><th>'+(f2?'İşin / malın adı':'Malın adı')+'</th><th class="n" style="text-align:right">Miqdar</th><th>Vahid</th><th class="n" style="text-align:right">Qiymət</th><th class="n" style="text-align:right">Məbləğ</th><th class="x"></th></tr></thead><tbody id="tb"></tbody></table>'+
   (ed?'<div style="padding:8px"><button class="btn ghost" id="addRow">+ Sətir əlavə et</button></div>':'')+
   '<div class="tot" id="tot"></div></div>'+
-  '<div class="acts" id="acts"></div></div></div>';
-  drawItems();drawTot();drawActs();
+  '<div id="cmp"></div><div class="acts" id="acts"></div></div></div>';
+  drawItems();drawTot();drawActs();drawCmp();
   $('back').onclick=function(){CUR=null;history.replaceState(null,'',location.pathname);render();};
   [].forEach.call(v.querySelectorAll('img[data-z]'),function(i){i.onclick=function(){$('zoomImg').src=i.src;$('zoom').style.display='block';};});
   if($('addRow'))$('addRow').onclick=function(){CUR.items.push({name:'',unit:'',qty:null,price:null,amount:null});drawItems();var ins=$('tb').querySelectorAll('tr:last-child input');if(ins[0])ins[0].focus();};}
@@ -310,8 +315,40 @@ function drawActs(){var a=[],c=CUR,s=c.status,R=ROLE,ed=canEdit();
   on('aUnChk',function(){save({status:'approved'},true).then(function(){openInv(CUR.id);});});
   on('aRej',function(){var n=prompt('Təchizata qeyd: nə düzəldilməlidir?');if(n===null)return;save({status:'rejected',mgr_note:n||null},!canEdit()).then(function(){toast('Geri qaytarıldı');next();});});
   if($('aPaid'))$('aPaid').onchange=function(){var v=this.checked;sb.from('fin_invoices').update({paid:v}).eq('id',CUR.id).then(function(r){if(r.error)return err(r.error);CUR.paid=v;toast(v?'Ödənilib kimi qeyd olundu':'Ödəniş qeydi götürüldü');});};
-  on('aRe',function(){if(CUR.dirty&&!confirm('Əl ilə etdiyiniz dəyişikliklər silinəcək. Davam edilsin?'))return;var v=$('view');v.innerHTML='<div class="card prog"><div class="spin"></div><div>Sənəd yenidən oxunur…</div></div>';sb.functions.invoke('fin-ocr',{body:{id:CUR.id}}).then(function(r){if(r.error)toast('Oxunmadı');openInv(CUR.id);});});
+  on('aRe',function(){if(CUR.dirty&&!confirm('Əl ilə etdiyiniz dəyişikliklər silinəcək. Davam edilsin?'))return;var v=$('view');v.innerHTML='<div class="card prog"><div class="spin"></div><div>Sənəd yenidən oxunur…</div></div>';sb.functions.invoke('fin-ocr',{body:{id:CUR.id}}).then(function(r){if(r.error)toast('Oxunmadı');return sb.functions.invoke('fin-match',{body:{id:CUR.id}});}).then(function(){openInv(CUR.id);},function(){openInv(CUR.id);});});
   on('aDel',function(){if(!confirm('Sənəd zibil qutusuna köçürülsün? 30 gün ərzində bərpa etmək olar.'))return;sb.from('fin_invoices').update({deleted_at:new Date().toISOString()}).eq('id',CUR.id).then(function(r){if(r.error)return err(r.error);toast('Zibil qutusuna köçürüldü');back();});});}
+
+/* ---------- Qaimə ↔ akt müqayisəsi ---------- */
+function mBadge(x){var f=isF2(x),m=x.match_status;if(!m)return '';
+  if(m==='uyğun')return '<span class="mt ok">'+(f?'qaimə ✓':'akt ✓')+'</span>';
+  if(m==='fərq')return '<span class="mt bad">fərq var</span>';
+  return '<span class="mt">'+(f?'qaimə yoxdur':'akt yoxdur')+'</span>';}
+var MST={'uyğun':'ok','fərq':'bad','vahid fərqli':'warn','aktda yoxdur':'warn','qaimədə yoxdur':'warn','aktda artıq':'bad'};
+function drawCmp(){var c=CUR,f=isF2(c),m=c.match,box=$('cmp');if(!box)return;if(c.status==='reading'){box.innerHTML='';return;}
+  var oth=f?'qaimə':'akt',Oth=f?'Qaimə':'Akt';
+  var head='<div class="rbox" style="padding-bottom:8px"><div class="row" style="align-items:center"><h3 style="margin:0">'+(f?'Qaimə ilə müqayisə':'Akt ilə müqayisə')+'</h3><span class="sp"></span><button class="btn ghost" id="cmpPick" style="height:34px">'+(f?'Qaiməni seç':'Aktı seç')+'</button><button class="btn" id="cmpRun" style="height:34px">Yenidən tutuşdur</button></div>';
+  if(!m){box.innerHTML='<div class="card" style="margin-top:12px">'+head+'<p style="color:var(--t3);margin:8px 0 0">Hələ tutuşdurulmayıb</p></div></div>';bindCmp();return;}
+  var linked=(m.linked||[]);
+  var st=c.match_status||'yoxdur';
+  var lead=st==='uyğun'?'<span class="pc dn">Miqdarlar uyğundur</span>':st==='fərq'?'<span class="pc up">Fərq var</span>':'<span style="color:var(--t3)">'+Oth+' tapılmadı</span>';
+  var rows=(m.rows||[]).map(function(r){var cls=MST[r.status]||'';return '<tr><td>'+esc(r.name)+(r.note?'<div style="font-size:12px;color:var(--t3)">'+esc(r.note)+'</div>':'')+'</td><td class="n">'+(r.main_qty==null?'—':numIn(r.main_qty)+' '+esc(r.unit||''))+'</td><td class="n">'+(r.other_qty==null?'—':numIn(r.other_qty)+' '+esc(r.other_unit||r.unit||''))+'</td><td class="n"><span class="mt '+cls+'">'+esc(r.status)+(r.diff?' '+(r.diff>0?'+':'')+numIn(r.diff):'')+'</span></td></tr>';}).join('');
+  box.innerHTML='<div class="card" style="margin-top:12px;overflow:hidden">'+head+'<p style="margin:6px 0 0">'+lead+(m.summary?' — <span style="color:var(--t2)">'+esc(m.summary)+'</span>':'')+'</p>'+
+   (linked.length?'<div class="chips" style="margin-top:10px">'+linked.map(function(l){return '<button class="chip" data-open="'+l.id+'">'+Oth+' · '+dmy(l.inv_date)+' · '+esc(l.name||'#'+l.id)+'</button>';}).join('')+'</div>':'')+'</div>'+
+   (linked.length&&rows?'<table class="items cmpt"><thead><tr><th>Mal</th><th class="n" style="text-align:right">'+(f?'Aktda':'Qaimədə')+'</th><th class="n" style="text-align:right">'+(f?'Qaimədə':'Aktda')+'</th><th class="n" style="text-align:right">Nəticə</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</div>';
+  bindCmp();}
+function bindCmp(){var f=isF2(CUR);
+  [].forEach.call(document.querySelectorAll('#cmp [data-open]'),function(b){b.onclick=function(){openInv(+b.dataset.open);};});
+  var run=function(ids){var b=$('cmpRun');if(b){b.disabled=true;b.textContent='Tutuşdurulur…';}
+    sb.functions.invoke('fin-match',{body:ids?{id:CUR.id,link_ids:ids}:{id:CUR.id}}).then(function(r){if(r.error)throw r.error;return sb.from('fin_invoices').select('match,match_status,link_ids').eq('id',CUR.id).single();}).then(function(r){if(r.error)throw r.error;Object.assign(CUR,r.data);drawCmp();load();toast('Tutuşduruldu');}).catch(function(e){err(e);drawCmp();});};
+  if($('cmpRun'))$('cmpRun').onclick=function(){run(null);};
+  if($('cmpPick'))$('cmpPick').onclick=function(){var oth=LIST.filter(function(x){return (x.doc_type||'qaime')===(f?'qaime':'forma2')&&x.status!=='reading';}).sort(function(a,b){var pa=a.project===CUR.project?0:1,pb=b.project===CUR.project?0:1;return pa-pb||((b.inv_date||'')>(a.inv_date||'')?1:-1);}).slice(0,60);
+    var sel=CUR.link_ids||[];
+    var d=document.createElement('div');d.className='zoom';d.style.cssText='display:block;background:rgba(0,0,0,.4);overflow:auto;padding:40px 16px';
+    d.innerHTML='<div class="card" style="max-width:560px;margin:0 auto;padding:16px" onclick="event.stopPropagation()"><h3 style="margin:0 0 4px">'+(f?'Bu akta aid qaimələr':'Bu qaiməyə aid aktlar')+'</h3><p style="color:var(--t3);margin:0 0 12px;font-size:14px">Birini və ya bir neçəsini seçin</p>'+
+     (oth.length?oth.map(function(x){return '<label class="chk" style="display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--ln);cursor:pointer"><input type="checkbox" value="'+x.id+'"'+(sel.indexOf(x.id)>=0?' checked':'')+'><span><b style="font-weight:500">'+esc(docName(x))+'</b><br><span style="color:var(--t3);font-size:13px">'+dmy(x.inv_date)+(x.project?' · '+esc(x.project):'')+' · '+(x.items||[]).length+' sətir</span></span></label>';}).join(''):'<p class="empty">'+(f?'Qaimə yoxdur':'Akt yoxdur')+'</p>')+
+     '<div class="row" style="margin-top:12px"><button class="btn pri" id="pkGo">Tutuşdur</button><button class="btn ghost" id="pkX">Bağla</button></div></div>';
+    document.body.appendChild(d);d.onclick=function(){d.remove();};$('pkX').onclick=function(){d.remove();};
+    $('pkGo').onclick=function(){var ids=[].map.call(d.querySelectorAll('input:checked'),function(i){return +i.value;});d.remove();run(ids);};};}
 function back(){CUR=null;history.replaceState(null,'',location.pathname);load().then(render);}
 /* növbəti gözləyən sənədi aç — təsdiq/yoxlama ardıcıl gedir */
 function next(){var id=CUR.id;load().then(function(){var q=inboxList().filter(function(x){return x.id!==id;});if(TAB==='inbox'&&q.length)openInv(q[0].id);else{CUR=null;history.replaceState(null,'',location.pathname);render();}});}
