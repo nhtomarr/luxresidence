@@ -436,3 +436,28 @@ html[data-theme=dark] .tcard .tpl{background:radial-gradient(circle at 50% 45%,#
 .rh-still .rh-v{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
 .rh-still .rh-r{animation:none;padding-right:16px}
 .rh-still .rh-c[aria-hidden]{display:none}
+/* Haqqımızda */
+.hq-int{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:stretch}
+.hq-rev{grid-template-columns:1fr 1.05fr}
+.hq-int>*{min-width:0}
+.hq-tx{display:grid;gap:14px;align-content:start}
+.hq-tx p{margin:0;color:var(--ink2);font-size:16.5px;line-height:1.6}
+.hq-acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.hq-im{margin:0;border-radius:var(--r);overflow:hidden;position:relative;min-height:340px;box-shadow:var(--sh);background:var(--soft)}
+.hq-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hq-loc{display:grid;gap:16px;align-content:start}
+.hq-loc .dirs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hq-adv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hq-a{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:24px;display:grid;gap:8px;align-content:start}
+.hq-a em{font-style:normal;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--olive2)}
+.hq-a h3{margin:0}
+.hq-a p{margin:0;color:var(--ink2);font-size:15.5px;line-height:1.55}
+.hq-inf{margin-top:0}
+.hq-st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.hq-st li{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px;display:grid;gap:8px;align-content:start}
+.hq-st em{font-style:normal;width:36px;height:36px;border-radius:12px;background:var(--tint);color:var(--olive);display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.hq-st b{font-weight:600;font-size:17px}
+.hq-st span{color:var(--ink2);font-size:15px;line-height:1.5}
+@media(max-width:1000px){.hq-adv{grid-template-columns:repeat(2,1fr)}.hq-st{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.hq-int,.hq-rev{grid-template-columns:minmax(0,1fr)}.hq-im{min-height:0;aspect-ratio:16/10}.hq-rev .hq-im{order:2}}
+@media(max-width:560px){.hq-adv,.hq-st{grid-template-columns:1fr}}

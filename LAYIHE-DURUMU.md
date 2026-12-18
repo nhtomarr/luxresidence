@@ -990,3 +990,9 @@ nc/sayt.html «Sorğular» tabı: cədvəl əvəzinə kartlar (ad, telefon, növ
 - tur.pilothayat.az — Worker `tur` + D1 `tur` (813f560f-394c-4dd1-b888-0192de51a885) + R2 `tur-files`. Kod: apps/tur (deploy: `npx wrangler deploy`, token office_secrets.cf_workers_token).
 - Layihə → nöqtələr → 360° şəkillər (orijinal + .p.jpg 4096 önizləmə + .t.jpg 640). Plan şəkli, nöqtənin planda yeri, nöqtələr arası keçidlər — döşəmədə ox yoxdur; sonra render versiyası.
 - Təlimat bölməsi panelin içindədir. Admin: nihat@pilothayat.az.
+
+## 18.12.2026 — Nizami City: «Haqqımızda» səhifəsi (nizami-city.az/haqqimizda)
+- Mənbə `nc/site-src/v3/haqq.js` (build.py-da app.js ilə plus.js arasında — plus.js sonunda render() çağırılır), stil `plus.css` («Haqqımızda» bloku).
+- Bölmələr: başlıq + rəqəmlər (9 bina, 9 mərtəbə, otaq aralığı canlı mənzillərdən), Layihə, Yerləşmə (POI siyahısı, Google/Waze/Yandex, 3D xəritəyə keçid), 9 üstünlük, İnfrastruktur (paneldəki infra siyahısı), Tikinti mərhələləri (yalnız panelde «status göstər» açıqdırsa), Mənzil necə alınır (4 addım), baxış forması + əlaqə.
+- Daxili kredit mətni nc_cfg.terms-dən avtomatik qurulur; mətnlər paneldə redaktə olunur (applyText).
+- Menyu (üst, mobil, altlıq), middleware NC_PUB + SEO başlıq/təsvir + sitemap; panelin səhifə açar-söndürən siyahısına əlavə olundu.

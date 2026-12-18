@@ -905,6 +905,31 @@ html[data-theme=dark] .tcard .tpl{background:radial-gradient(circle at 50% 45%,#
 .rh-still .rh-v{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
 .rh-still .rh-r{animation:none;padding-right:16px}
 .rh-still .rh-c[aria-hidden]{display:none}
+/* Haqqımızda */
+.hq-int{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:stretch}
+.hq-rev{grid-template-columns:1fr 1.05fr}
+.hq-int>*{min-width:0}
+.hq-tx{display:grid;gap:14px;align-content:start}
+.hq-tx p{margin:0;color:var(--ink2);font-size:16.5px;line-height:1.6}
+.hq-acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.hq-im{margin:0;border-radius:var(--r);overflow:hidden;position:relative;min-height:340px;box-shadow:var(--sh);background:var(--soft)}
+.hq-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hq-loc{display:grid;gap:16px;align-content:start}
+.hq-loc .dirs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hq-adv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hq-a{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:24px;display:grid;gap:8px;align-content:start}
+.hq-a em{font-style:normal;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--olive2)}
+.hq-a h3{margin:0}
+.hq-a p{margin:0;color:var(--ink2);font-size:15.5px;line-height:1.55}
+.hq-inf{margin-top:0}
+.hq-st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.hq-st li{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px;display:grid;gap:8px;align-content:start}
+.hq-st em{font-style:normal;width:36px;height:36px;border-radius:12px;background:var(--tint);color:var(--olive);display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.hq-st b{font-weight:600;font-size:17px}
+.hq-st span{color:var(--ink2);font-size:15px;line-height:1.5}
+@media(max-width:1000px){.hq-adv{grid-template-columns:repeat(2,1fr)}.hq-st{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.hq-int,.hq-rev{grid-template-columns:minmax(0,1fr)}.hq-im{min-height:0;aspect-ratio:16/10}.hq-rev .hq-im{order:2}}
+@media(max-width:560px){.hq-adv,.hq-st{grid-template-columns:1fr}}
 
 /* ===== Ana səhifə: tam ekran kinematik giriş (17.11.2026) =====
    Video (uzaqdan darvazaya) tam ekran oynayır, menyu və yaşıl təklif kartı şüşə kimi üstündə durur; video bitəndə kart tam açılır. */
@@ -1022,12 +1047,12 @@ html.nci .hero.cine.hb .hero-f{opacity:0;transform:translateY(14px);pointer-even
 <script>window.SEASON={bg:'#1e241a',fg:'#f3ecdc',ac:'#c9cfa8',hero:'.hero.cine',z:3,hideWhen:'html.nci',logo:'#hd .brand',cta:{label:'Zəng sifarişi',attr:{'data-callback':''}}}</script><script src="/assets/season.js?v=2"></script>
 <header class="hd" id="hd"><div class="hd-in">
   <a class="brand" href="#home" aria-label="Nizami City — ana səhifə"><img src="/assets/nc/site/mark-olive.png" alt="">Nizami City</a>
-  <nav class="nav" aria-label="Əsas"><a href="#menziller">Mənzillər</a><a href="#binalar">Binalar</a><a href="#kalkulyator">Ödəniş</a><a href="#mekan">Məkan</a><a href="#kommersiya">Kommersiya</a><a href="#bloq">Bloq</a><a href="#elaqe">Əlaqə</a></nav>
+  <nav class="nav" aria-label="Əsas"><a href="#menziller">Mənzillər</a><a href="#binalar">Binalar</a><a href="#kalkulyator">Ödəniş</a><a href="#mekan">Məkan</a><a href="#kommersiya">Kommersiya</a><a href="#haqqimizda">Haqqımızda</a><a href="#elaqe">Əlaqə</a></nav>
   <div class="hd-r"><button class="icb" type="button" data-search aria-label="Axtarış (Ctrl+K)" title="Axtarış (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><a class="icb hfav" href="#secilmis" aria-label="Seçilmişlər" title="Seçilmişlər"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c-2 4.6-9 9-9 9z"/></svg><em id="favN" style="display:none"></em></a><a class="chip tel-l" href="tel:*0788"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>*0788</a><a class="btn sm" href="#elaqe">Baxışa yazıl</a>
 <button class="icb mbtn" id="mbtn" aria-label="Menyu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
 </div></header>
 <div class="menu" id="menu"><div class="pan"><div style="display:flex;justify-content:space-between;align-items:center"><span class="brand"><img src="/assets/nc/site/mark-olive.png" alt="">Nizami City</span><button class="icb" data-close aria-label="Bağla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <nav aria-label="Mobil menyu"><a href="#home">Ana səhifə</a><a href="#secilmis">Seçilmişlər</a><a href="#muqayise">Müqayisə</a><a href="#menziller">Mənzillər</a><a href="#binalar">Binalar</a><a href="#kalkulyator">Ödəniş</a><a href="#mekan">Məkan</a><a href="#kommersiya">Kommersiya</a><a href="#bloq">Bloq</a><a href="#suallar">Suallar</a><a href="#elaqe">Əlaqə</a></nav>
+  <nav aria-label="Mobil menyu"><a href="#home">Ana səhifə</a><a href="#secilmis">Seçilmişlər</a><a href="#muqayise">Müqayisə</a><a href="#menziller">Mənzillər</a><a href="#binalar">Binalar</a><a href="#kalkulyator">Ödəniş</a><a href="#mekan">Məkan</a><a href="#kommersiya">Kommersiya</a><a href="#bloq">Bloq</a><a href="#haqqimizda">Haqqımızda</a><a href="#suallar">Suallar</a><a href="#elaqe">Əlaqə</a></nav>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="tel:*0788">Zəng: *0788</a><a class="btn tn" href="#elaqe">Baxışa yazıl</a></div></div></div>
 <main id="view" tabindex="-1"></main>
 <div class="cmpbar" id="cmpBar"><span>Müqayisə: <b id="cmpN">0</b> / 3 mənzil</span><a class="btn sm" href="#muqayise">Müqayisə et</a><button class="lk" type="button" id="cmpClr">Təmizlə</button></div>
@@ -1698,7 +1723,7 @@ function quiz() {
 function search() {
   const m = modal(`<div class="srch"><div class="srch-in">${I.srch}<input id="sq" placeholder="Axtar: «2 otaq», «Bina E», «85 m²», «daxili kredit»…" autocomplete="off" aria-label="Axtarış"></div><div id="sr" class="srch-r"></div></div>`, 'top');
   const inp = $('#sq', m), out = $('#sr', m);
-  const PAGES = [['Mənzillər', 'menziller'], ['Binalar', 'binalar'], ['Məkan', 'mekan'], ['Kommersiya sahələri', 'kommersiya'], ['Bloq', 'bloq'], ['Suallar', 'suallar'], ['Əlaqə və baxış', 'elaqe'], ['Seçilmişlər', 'secilmis'], ['Müqayisə', 'muqayise']].filter(([, h]) => !OFF[h]);
+  const PAGES = [['Mənzillər', 'menziller'], ['Binalar', 'binalar'], ['Məkan', 'mekan'], ['Kommersiya sahələri', 'kommersiya'], ['Bloq', 'bloq'], ['Suallar', 'suallar'], ['Haqqımızda', 'haqqimizda'], ['Əlaqə və baxış', 'elaqe'], ['Seçilmişlər', 'secilmis'], ['Müqayisə', 'muqayise']].filter(([, h]) => !OFF[h]);
   const norm = t => String(t).toLowerCase().replace(/ı/g, 'i').replace(/ə/g, 'e').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g');
   const draw = () => {
     const q = norm(inp.value.trim()), R = [];
@@ -1968,7 +1993,7 @@ pages.elaqe = () => ({ title: 'Əlaqə — Nizami City', html: `${pHead('Əlaqə
 function footer() {
   $('#ft').innerHTML = `<div class="wrap"><div class="cols"><div><a class="brand" href="#home"><img src="/assets/nc/site/mark-olive.png" alt="">Nizami City</a><p>${esc(CO.slogan || '')}. ${esc(CO.addr)}</p><div class="soc">${CO.ig ? `<a class="icb" href="https://instagram.com/${esc(CO.ig)}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a>` : ''}${CO.wa ? `<a class="icb" href="https://wa.me/${esc(CO.wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${I.wa}</a>` : ''}</div></div>
     <div><h4>Mənzillər</h4><a href="#menziller">Bütün mənzillər</a><a href="#binalar">Binalar</a>${HP ? '' : '<a href="#kalkulyator">Ödəniş</a>'}<a href="#kommersiya">Kommersiya</a></div>
-    <div><h4>Kompleks</h4><a href="#mekan">Məkan</a>${OFF.bloq ? '' : '<a href="#bloq">Bloq</a>'}<a href="#suallar">Suallar</a><a href="#elaqe">Əlaqə</a></div>
+    <div><h4>Kompleks</h4><a href="#haqqimizda">Haqqımızda</a><a href="#mekan">Məkan</a>${OFF.bloq ? '' : '<a href="#bloq">Bloq</a>'}<a href="#suallar">Suallar</a><a href="#elaqe">Əlaqə</a></div>
     <div><h4>Əlaqə</h4><a href="tel:${esc(CO.short)}">${esc(CO.short)}</a>${(CO.phones || []).map((p, i) => `<a href="tel:${esc((CO.tel || [])[i] || p)}">${esc(p)}</a>`).join('')}${CO.email ? `<a href="mailto:${esc(CO.email)}">${esc(CO.email)}</a>` : ''}</div></div>
     <div class="bot"><span>© ${new Date().getFullYear()} Nizami City · City Life MMC</span><span>${esc(CO.hours)}</span></div></div>`;
 }
@@ -2005,8 +2030,61 @@ footer();
 $('#cmpClr').onclick = () => { CMP = []; LS.set('cmp', CMP); syncBadges(); if (curRoute() === 'muqayise') render(); };
 if (HP) $$('a[href="#kalkulyator"]').forEach(a => a.style.display = 'none');
 
+/* ===== Haqqımızda səhifəsi (/haqqimizda) — kompleks, məkan, üstünlüklər, infrastruktur, alış qaydası ===== */
+const SV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${esc(d)}"/></svg>`;
+function hqUnits() {
+  const L = UNITS.filter(u => +u.a > 0), a = L.map(u => +u.a), r = [...new Set(L.map(u => +u.r).filter(x => x > 0))].sort((x, y) => x - y);
+  return { min: a.length ? Math.floor(Math.min(...a)) : 0, max: a.length ? Math.ceil(Math.max(...a)) : 0, rooms: r.length ? r : [1, 2, 3, 4] };
+}
+function hqTerms() {
+  if (!TERMS.length) return 'qalan məbləği hissə-hissə ödəmək olar';
+  const z = TERMS.filter(t => !t.s), o = TERMS.filter(t => t.s);
+  return (z.length ? z.map(t => t.m).join(' və ') + ' ay faizsiz' : '') + (o.length ? (z.length ? ', ' : '') + o.map(t => t.m).join(', ') + ' aya qədər' : '');
+}
+pages.haqqimizda = () => {
+  const U = hqUnits(), rooms = U.rooms.join(', ').replace(/, (\d+)$/, ' və $1');
+  const ADV = [
+    ['Mərkəzi məkan', 'Yasamalda, Nizami metrosuna bir neçə dəqiqəlik piyada yolunda. İş, məktəb və alış-veriş yaxındadır, şəhərin əsas yollarına çıxış rahatdır.'],
+    ['Qapalı həyətlər', 'Hər binanın yalnız öz sakinlərinin daxil olduğu, avtomobilsiz həyəti var: uşaq meydançası, yaşıllıq və istirahət zonası.'],
+    ['Hazır binalar', 'A, B və C binaları tikilib və təhvil verilib. Mənzilə yerində baxıb, müqavilədən sonra açarı dərhal almaq olar.'],
+    ['Seçim imkanı', `${rooms} otaqlı mənzillər${U.min ? `, ${U.min}–${U.max} m²` : ''}. Təmirli, White Box və təmirsiz (sərbəst planlı) variantlar var.`],
+    ['Daxili kredit', `Banka müraciət etmədən, birbaşa kompleksin özü ilə: ilkin ödənişdən sonra ${hqTerms()}.`],
+    ['Yeraltı parkinq', 'İki səviyyəli yeraltı parkinq. Liftlər birbaşa parkinqə enir, həyətlərdə avtomobil olmur.'],
+    ['Təhlükəsizlik', 'Gecə-gündüz mühafizə, kameralar, kodlu giriş və avtomatik yanğınsöndürmə sistemi.'],
+    ['Fasiləsiz kommunal', 'Generator, hər mənzildə təbii qaz və optik internet, sərnişin və yük liftləri.'],
+    ['Hər şey evin altında', 'Birinci mərtəbələrdə supermarket, aptek, kafe və xidmətlər; kompleksin daxilində fitnes, SPA və qadın baxım mərkəzi.'],
+  ];
+  const STEPS = [
+    ['Baxışa yazılın', 'Zəng edin və ya formada gün və saat seçin — satış meneceri kompleksi və mənzilləri göstərəcək.'],
+    ['Mənzili seçin', 'Planı, mərtəbəni və vəziyyəti (təmirli, White Box, təmirsiz) birlikdə dəqiqləşdiririk.'],
+    ['Ödəniş üsulu', 'Nağd ödəniş və ya daxili kredit — ilkin ödənişi və müddəti sizə uyğun seçirik.'],
+    ['Müqavilə və açar', 'Müqavilə satış ofisində bağlanır. Hazır binalarda açar dərhal təhvil verilir.'],
+  ];
+  const INF = (window.NC.INFRA || []).filter(x => x && x[0]);
+  return {
+    title: 'Haqqımızda — Nizami City, Yasamal', html: `${pHead('Nizami City haqqında', 'Yasamal rayonunda, Nizami metrosunun yanında 9 binadan ibarət qapalı həyətli yaşayış kompleksi.', `<div class="stats"><div class="stat"><b>9</b><span>bina</span></div><div class="stat"><b>9</b><span>mərtəbə</span></div><div class="stat"><b>${U.rooms[0]}–${U.rooms[U.rooms.length - 1]}</b><span>otaqlı mənzillər</span></div></div>`, [['Haqqımızda']])}
+  <section class="sec wrap"><div class="hq-int"><div class="card hq-tx"><h2 class="h2">Layihə</h2>
+    <p>Nizami City Bakının mərkəzi hissəsində, Cəfər Cabbarlı küçəsi 31-də salınmış yaşayış kompleksidir. Kompleks 9 binadan ibarətdir və hər binanın yalnız öz sakinlərinin daxil olduğu qapalı, avtomobilsiz həyəti var.</p>
+    <p>Binaların birinci mərtəbələrində küçəyə açılan kommersiya qalereyası yerləşir: supermarket, aptek, kafe və gündəlik xidmətlər evin altındadır. Avtomobillər iki səviyyəli yeraltı parkinqdə qalır, liftlər birbaşa parkinqə enir.</p>
+    <p>Fasadlar keramoqranit və kərpiclə üzlənib — uzunömürlüdür, baxımı asandır və illər keçsə də təzə görünür. A, B və C binaları artıq təhvil verilib, sakinlər yaşayır.</p>
+    <div class="hq-acts"><a class="btn" href="#menziller">Mənzillərə bax ${I.ar}</a><a class="lk" href="#binalar">3D baş plan ${I.ar}</a></div></div>
+    <figure class="hq-im" data-lb="hq">${pic('aerial_c', 'Nizami City binaları və giriş portalı', { sizes: '(max-width:900px) 92vw, 48vw' })}</figure></div></section>
+  <section class="sec wrap"><div class="sh"><div><h2 class="h2">Yerləşmə</h2><span class="mu">${esc(CO.addr)}</span></div><a class="pillbtn" href="#mekan">${I.cube} 3D xəritədə bax</a></div>
+    <div class="hq-int hq-rev"><figure class="hq-im">${pic('front', 'Küçə fasadı və Nizami City girişi', { sizes: '(max-width:900px) 92vw, 48vw' })}</figure>
+    <div class="hq-loc"><p class="lead">Kompleks Yasamalın sakit hissəsində, eyni zamanda şəhərin mərkəzinə yaxındır. Metro, ticarət mərkəzləri, məktəblər və parklar piyada məsafəsindədir — gündəlik işlər üçün avtomobilə ehtiyac azalır.</p>
+    <div class="pois">${POI.map(p => `<div class="poi"><i>${PIC[p.c] || '•'}</i><div><b>${esc(p.n)}</b><span>${esc(p.d)}</span></div><em>${esc(p.c)}</em></div>`).join('')}</div>
+    <div class="dirs"><span class="mu">Yol göstər:</span><a class="tag" href="https://www.google.com/maps/dir/?api=1&destination=${MAPQ}" target="_blank" rel="noopener">Google Maps</a><a class="tag" href="https://waze.com/ul?q=${MAPQ}&navigate=yes" target="_blank" rel="noopener">Waze</a><a class="tag" href="https://yandex.com/maps/?text=${MAPQ}" target="_blank" rel="noopener">Yandex</a></div></div></div></section>
+  <section class="sec wrap"><div class="sh"><h2 class="h2">Üstünlüklər</h2></div><div class="hq-adv">${ADV.map(([t, p], i) => `<article class="hq-a"><em>${String(i + 1).padStart(2, '0')}</em><h3 class="h3">${t}</h3><p>${p}</p></article>`).join('')}</div></section>
+  ${INF.length ? `<section class="sec wrap"><div class="sh"><h2 class="h2">İnfrastruktur</h2></div><div class="icons hq-inf">${INF.map(([b, s, d]) => `<div class="icn"><i>${d ? SV(d) : ''}</i><div><b>${esc(b)}</b><span>${esc(s || '')}</span></div></div>`).join('')}</div></section>` : ''}
+  ${SHOW_ST ? `<section class="sec wrap"><div class="sh"><h2 class="h2">Tikinti mərhələləri</h2></div><div class="tline">${TIMELINE.map(([a, b, c, s]) => `<div class="card"><span class="badge" style="position:static;background:var(--soft)"><i class="${s === 'ok' ? 'st-ok' : 'st-w'}"></i>${esc(b)}</span><h3 class="h3" style="margin:12px 0 6px">${esc(a)}</h3><p class="ink2" style="margin:0">${esc(c)}</p></div>`).join('')}</div></section>` : ''}
+  <section class="sec wrap"><div class="sh"><h2 class="h2">Mənzil necə alınır</h2></div><ol class="hq-st">${STEPS.map(([t, p], i) => `<li><em>${i + 1}</em><b>${t}</b><span>${p}</span></li>`).join('')}</ol></section>
+  <section class="sec wrap">${contactBlock({ kind: 'viewing', title: 'Kompleksə baxışa gəlin', sub: 'Gün və saat seçin — satış meneceri sizə zəng edib baxışı təşkil edəcək.' })}</section>`,
+    mount(r) { bindLead(r); bindLb(r); }
+  };
+};
+
 /* ===== Marşrut: ayrı səhifələr (/mekan, /menziller/plan-87-95 …); köhnə #linklər avtomatik çevrilir ===== */
-const RT = ['home', 'menziller', 'binalar', 'kalkulyator', 'mekan', 'kommersiya', 'bloq', 'suallar', 'elaqe', 'secilmis', 'muqayise', 'brosur'];
+const RT = ['home', 'menziller', 'binalar', 'kalkulyator', 'mekan', 'kommersiya', 'bloq', 'suallar', 'elaqe', 'secilmis', 'muqayise', 'brosur', 'haqqimizda'];
 function isRoute(h) { h = String(h || '').split('?')[0]; return RT.includes(h) || /^(bina|menzil|bloq|plan|layihe|gunes|qalereya)-/.test(h) || ['layihe', 'gunes', 'qalereya'].includes(h); }
 function slugKey(k) { let m = k.match(/^p(\d+)\.(\d+)$/); if (m) return 'plan-' + m[1] + '-' + m[2]; m = k.match(/^(\d+)\.(\d+)-(\d+)$/); return m ? m[1] + '-' + m[2] + '-' + m[3] + '-otaq' : encodeURIComponent(k); }
 function unslugKey(s) { let m = s.match(/^plan-(\d+)-(\d+)$/); if (m) return 'p' + m[1] + '.' + m[2]; m = s.match(/^(\d+)-(\d+)-(\d+)-otaq$/); return m ? m[1] + '.' + m[2] + '-' + m[3] : decodeURIComponent(s); }

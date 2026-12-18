@@ -1,5 +1,5 @@
 /* ===== Marşrut: ayrı səhifələr (/mekan, /menziller/plan-87-95 …); köhnə #linklər avtomatik çevrilir ===== */
-const RT = ['home', 'menziller', 'binalar', 'kalkulyator', 'mekan', 'kommersiya', 'bloq', 'suallar', 'elaqe', 'secilmis', 'muqayise', 'brosur'];
+const RT = ['home', 'menziller', 'binalar', 'kalkulyator', 'mekan', 'kommersiya', 'bloq', 'suallar', 'elaqe', 'secilmis', 'muqayise', 'brosur', 'haqqimizda'];
 function isRoute(h) { h = String(h || '').split('?')[0]; return RT.includes(h) || /^(bina|menzil|bloq|plan|layihe|gunes|qalereya)-/.test(h) || ['layihe', 'gunes', 'qalereya'].includes(h); }
 function slugKey(k) { let m = k.match(/^p(\d+)\.(\d+)$/); if (m) return 'plan-' + m[1] + '-' + m[2]; m = k.match(/^(\d+)\.(\d+)-(\d+)$/); return m ? m[1] + '-' + m[2] + '-' + m[3] + '-otaq' : encodeURIComponent(k); }
 function unslugKey(s) { let m = s.match(/^plan-(\d+)-(\d+)$/); if (m) return 'p' + m[1] + '.' + m[2]; m = s.match(/^(\d+)-(\d+)-(\d+)-otaq$/); return m ? m[1] + '.' + m[2] + '-' + m[3] : decodeURIComponent(s); }

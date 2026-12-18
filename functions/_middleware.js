@@ -94,7 +94,7 @@ const LEAD = { 1: 'geniş planlı 3 və 4 otaqlı mənzillər', 3: '3, 4, 5 və 
 const NC_HOSTS = new Set(['nizami-city.az', 'www.nizami-city.az', 'nizamicity.az', 'www.nizamicity.az']);
 const NC_APPS = new Set(['satis', 'kalkulyator', 'muqavile', 'komendant', 'sayt', 'admin']);
 const NC_FILE = { admin: 'sayt' };
-const NC_PUB = /^\/(menziller(\/[a-z0-9-]+)?|binalar(\/[a-z])?|mekan|kommersiya|bloq(\/[a-z0-9-]+)?|suallar|elaqe|secilmis|muqayise|odenis|brosur)$/i;
+const NC_PUB = /^\/(menziller(\/[a-z0-9-]+)?|binalar(\/[a-z])?|mekan|kommersiya|bloq(\/[a-z0-9-]+)?|suallar|elaqe|haqqimizda|secilmis|muqayise|odenis|brosur)$/i;
 const NC_SEO = {
   menziller: ['Mənzillər və planlar — Nizami City', 'Nizami City mənzil planları: 1, 2, 3 və 4 otaqlı mənzillər, eksplikasiya, binalar. Qiymət sorğu ilə, 6 ay faizsiz daxili kredit.'],
   binalar: ['Binalar və 3D baş plan — Nizami City', 'Nizami City-nin binaları və qapalı həyətləri 3D maketdə. Binanı seçin — mənzil planları açılacaq.'],
@@ -103,6 +103,7 @@ const NC_SEO = {
   bloq: ['Bloq — Nizami City', 'Mənzil seçimi, ödəniş və Yasamalda həyat haqqında yazılar.'],
   suallar: ['Suallar və cavablar — Nizami City', 'Nizami City haqqında tez-tez verilən suallar: ödəniş, təmir, parkinq, sənədlər.'],
   elaqe: ['Əlaqə — Nizami City', 'Nizami City satış ofisi: *0788. Ünvan, iş saatları, 3D xəritə və baxışa yazılış.'],
+  haqqimizda: ['Haqqımızda — Nizami City, Yasamal', 'Nizami City haqqında: Yasamalda, Nizami metrosunun yanında 9 binalı qapalı həyətli kompleks. Məkan, üstünlüklər, infrastruktur, daxili kredit və alış qaydası.'],
   brosur: ['Broşür — Nizami City', 'Nizami City broşürü: kompleks, üstünlüklər, ödəniş və əlaqə — çap və ya PDF.'],
 };
 async function nizamiHost(ctx, url) {

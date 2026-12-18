@@ -194,7 +194,7 @@ function quiz() {
 function search() {
   const m = modal(`<div class="srch"><div class="srch-in">${I.srch}<input id="sq" placeholder="Axtar: «2 otaq», «Bina E», «85 m²», «daxili kredit»…" autocomplete="off" aria-label="Axtarış"></div><div id="sr" class="srch-r"></div></div>`, 'top');
   const inp = $('#sq', m), out = $('#sr', m);
-  const PAGES = [['Mənzillər', 'menziller'], ['Binalar', 'binalar'], ['Məkan', 'mekan'], ['Kommersiya sahələri', 'kommersiya'], ['Bloq', 'bloq'], ['Suallar', 'suallar'], ['Əlaqə və baxış', 'elaqe'], ['Seçilmişlər', 'secilmis'], ['Müqayisə', 'muqayise']].filter(([, h]) => !OFF[h]);
+  const PAGES = [['Mənzillər', 'menziller'], ['Binalar', 'binalar'], ['Məkan', 'mekan'], ['Kommersiya sahələri', 'kommersiya'], ['Bloq', 'bloq'], ['Suallar', 'suallar'], ['Haqqımızda', 'haqqimizda'], ['Əlaqə və baxış', 'elaqe'], ['Seçilmişlər', 'secilmis'], ['Müqayisə', 'muqayise']].filter(([, h]) => !OFF[h]);
   const norm = t => String(t).toLowerCase().replace(/ı/g, 'i').replace(/ə/g, 'e').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g');
   const draw = () => {
     const q = norm(inp.value.trim()), R = [];
@@ -464,7 +464,7 @@ pages.elaqe = () => ({ title: 'Əlaqə — Nizami City', html: `${pHead('Əlaqə
 function footer() {
   $('#ft').innerHTML = `<div class="wrap"><div class="cols"><div><a class="brand" href="#home"><img src="/assets/nc/site/mark-olive.png" alt="">Nizami City</a><p>${esc(CO.slogan || '')}. ${esc(CO.addr)}</p><div class="soc">${CO.ig ? `<a class="icb" href="https://instagram.com/${esc(CO.ig)}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a>` : ''}${CO.wa ? `<a class="icb" href="https://wa.me/${esc(CO.wa)}" target="_blank" rel="noopener" aria-label="WhatsApp">${I.wa}</a>` : ''}</div></div>
     <div><h4>Mənzillər</h4><a href="#menziller">Bütün mənzillər</a><a href="#binalar">Binalar</a>${HP ? '' : '<a href="#kalkulyator">Ödəniş</a>'}<a href="#kommersiya">Kommersiya</a></div>
-    <div><h4>Kompleks</h4><a href="#mekan">Məkan</a>${OFF.bloq ? '' : '<a href="#bloq">Bloq</a>'}<a href="#suallar">Suallar</a><a href="#elaqe">Əlaqə</a></div>
+    <div><h4>Kompleks</h4><a href="#haqqimizda">Haqqımızda</a><a href="#mekan">Məkan</a>${OFF.bloq ? '' : '<a href="#bloq">Bloq</a>'}<a href="#suallar">Suallar</a><a href="#elaqe">Əlaqə</a></div>
     <div><h4>Əlaqə</h4><a href="tel:${esc(CO.short)}">${esc(CO.short)}</a>${(CO.phones || []).map((p, i) => `<a href="tel:${esc((CO.tel || [])[i] || p)}">${esc(p)}</a>`).join('')}${CO.email ? `<a href="mailto:${esc(CO.email)}">${esc(CO.email)}</a>` : ''}</div></div>
     <div class="bot"><span>© ${new Date().getFullYear()} Nizami City · City Life MMC</span><span>${esc(CO.hours)}</span></div></div>`;
 }
