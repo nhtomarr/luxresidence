@@ -227,8 +227,41 @@ function bnav(t){var n=$('bnav');if(!n){n=document.createElement('nav');n.id='bn
   [].forEach.call(n.children,function(b){b.onclick=function(){TAB=b.dataset.t;CUR=null;history.replaceState(null,'',location.pathname);render();window.scrollTo(0,0);};});}
 function vAcc(v){var p=ME.perms||[];v.innerHTML='<h1>Hesab</h1><p class="lead">'+esc(ME.full_name||'')+'</p><div class="card" style="padding:16px"><div style="color:var(--t3);font-size:13px">E-poçt</div><div style="margin-bottom:12px">'+esc(ME.email||'')+'</div><div style="color:var(--t3);font-size:13px">Rol</div><div>'+({admin:'Admin',approver:'Təsdiqləyən',checker:'Maliyyə yoxlaması',user:'Təchizat'})[ROLE]+'</div></div>'+
   '<div class="card" style="padding:16px;margin-top:12px;color:var(--t2);font-size:14px">Telefonda tətbiq kimi açmaq üçün: Safari-də Paylaş → «Ana ekrana əlavə et» (iPhone) və ya Chrome ⋮ → «Ana ekrana əlavə et» (Android)</div>'+
+  '<div class="card" id="pushCard" style="padding:16px;margin-top:12px"></div>'+
   '<div style="height:16px"></div><button class="btn" id="accOut" style="width:100%;height:48px;color:var(--bad)">Hesabdan çıx</button>';
-  $('accOut').onclick=function(){sb.auth.signOut().then(function(){location.reload();});};}
+  $('accOut').onclick=function(){sb.auth.signOut().then(function(){location.reload();});};
+  renderPushCard();}
+
+/* ---------- TELEFON BİLDİRİŞLƏRİ (Web Push) ---------- */
+function b64u(s){var p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function pushState(){
+  if(!pushSupported())return Promise.resolve(isIOS()&&!isStandalone()?'ios-install':'unsupported');
+  if(Notification.permission==='denied')return Promise.resolve('denied');
+  return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(sub){return sub&&Notification.permission==='granted'?'on':'off';}).catch(function(){return 'off';});}
+function renderPushCard(){var box=$('pushCard');if(!box)return;
+  pushState().then(function(st){
+    var warn=function(t,s){box.innerHTML='<div style="display:flex;gap:10px;align-items:center"><span style="font-size:22px">🔕</span><div><b>'+t+'</b><div style="color:var(--t3);font-size:13px">'+s+'</div></div></div>';};
+    if(st==='on'){box.innerHTML='<div style="display:flex;gap:10px;align-items:center"><span style="font-size:22px">🔔</span><div><b>Bildirişlər aktivdir</b><div style="color:var(--t3);font-size:13px">Təsdiq sorğusu gələndə telefona səsli bildiriş düşəcək.</div></div></div>';return;}
+    if(st==='denied')return warn('Bildirişlər bloklanıb','Brauzer/telefon ayarlarında bu sayt üçün bildirişə icazə verin, sonra səhifəni yeniləyin.');
+    if(st==='unsupported')return warn('Bu brauzer bildirişləri dəstəkləmir','Chrome, Edge və ya Safari (iOS 16.4+) istifadə edin.');
+    if(st==='ios-install')return warn('Əvvəlcə tətbiqi ana ekrana əlavə edin','iPhone bildirişləri yalnız ana ekrandakı ikondan açılanda işləyir.');
+    box.innerHTML='<div style="display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:22px">🔔</span><div><b>Bildirişləri aktiv et</b><div style="color:var(--t3);font-size:13px">Təsdiq sorğusu gələndə telefona səsli bildiriş gəlsin.</div></div></div><button class="btn pri" id="pushBtn" style="height:42px;padding:0 18px;flex:none">Aktiv et</button></div>';
+    $('pushBtn').onclick=enablePush;});}
+function enablePush(){
+  if(isIOS()&&!isStandalone()){toast('Əvvəlcə tətbiqi ana ekrana əlavə edin');return;}
+  if(!pushSupported()){toast('Bu brauzer bildirişləri dəstəkləmir');return;}
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted'){toast('Bildiriş icazəsi verilmədi');renderPushCard();return;}
+    return Promise.all([navigator.serviceWorker.ready,sb.rpc('office_push_key')]).then(function(r){
+      var reg=r[0],key=r[1]&&r[1].data;if(!key)throw new Error('Açar alınmadı');
+      return reg.pushManager.getSubscription().then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});});
+    }).then(function(sub){var j=sub.toJSON();
+      return sb.from('office_push_subs').upsert({user_id:ME.user_id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,200)},{onConflict:'endpoint'}).then(function(r){if(r.error)throw r.error;});
+    }).then(function(){toast('Bildirişlər aktivdir ✅');renderPushCard();});
+  }).catch(function(e){toast('Alınmadı: '+((e&&e.message)||e));});}
 function render(){tabs();fab();document.body.classList.remove('editing');var v=$('view');if(TAB==='new')return vNew(v);if(TAB==='report')return vReport(v);if(TAB==='acc')return vAcc(v);vList(v);}
 
 /* ---------- Yeni sənəd ---------- */
