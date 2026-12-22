@@ -2332,7 +2332,7 @@ var NAR_CSS='h1{font-size:16pt;margin:0 0 2pt}h2{font-size:12.5pt;margin:14pt 0 
 function narPdf(btn){var d=$('narDoc');if(!d)return;var b0=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Hazırlanır…';}
  function fin(){if(btn){btn.disabled=false;btn.textContent=b0;}}
  function go(){try{var host=document.createElement('div');host.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
-  var wrap=document.createElement('div');wrap.style.cssText='width:700px;background:#fff;color:#000';
+  var wrap=document.createElement('div');wrap.style.cssText='width:686px;background:#fff;color:#000';
   wrap.innerHTML='<style>'+NAR_CSS+' td,th{overflow-wrap:anywhere}</style><div style="font:11pt/1.45 -apple-system,\'Segoe UI\',Arial,sans-serif;color:#000">'+d.innerHTML+'</div>';
   host.appendChild(wrap);document.body.appendChild(host);
   html2pdf().set({margin:[12,13,16,13],filename:'davamiyyet-hesabat-'+today()+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:760},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.nr-ft']}}).from(wrap).save().then(function(){host.remove();fin();}).catch(function(e){host.remove();fin();toast('PDF alınmadı');});

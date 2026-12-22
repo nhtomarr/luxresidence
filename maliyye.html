@@ -166,6 +166,7 @@ table.cmpt td.n{white-space:nowrap}
 .oi .x:hover{background:var(--s3);color:var(--bad)}
 @media (max-width:560px){.oi{grid-template-columns:minmax(0,1fr) 112px 36px}.oi .nm{grid-column:1/-1}}
 .ug{font:500 11px var(--f);color:var(--bad);border:1px solid var(--bad);border-radius:5px;padding:1px 6px;margin-right:8px;vertical-align:1px;white-space:nowrap}
+.opdf{border:1px solid var(--ln2);background:var(--s1);border-radius:6px;font:500 11px var(--f);color:var(--t2);padding:2px 8px;margin-right:10px;cursor:pointer}.opdf:hover{background:var(--s3);color:var(--t1)}
 .ol{list-style:none;margin:0;padding:0}.ol li{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--ln)}.ol li:last-child{border-bottom:0}
 .ol li span:last-child{font-family:var(--m);font-variant-numeric:tabular-nums;color:var(--t2);white-space:nowrap}
 .kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding:16px;font-size:14px}.kv dt{color:var(--t3)}.kv dd{margin:0}
@@ -206,7 +207,7 @@ function stTag(s){return '<span class="st '+s+'"><i></i>'+(ST[s]||s)+'</span>';}
 function isF2(x){return x&&x.doc_type==='forma2';}
 function docName(x){return isF2(x)?(x.contractor||'Podratçı oxunmayıb'):(x.supplier||'Təchizatçı oxunmayıb');}
 var ICAM='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-var MGR=false,ORD=[],OPROJ=[],OCUR=null,OF={st:'',pj:''},ON={id:null,proj:'',items:[{name:'',qty:'',unit:'ədəd'}],note:'',urgent:false};
+var MGR=false,ORD=[],OPROJ=[],OCUR=null,OF={st:'',pj:''},ON={id:null,proj:'',cust:'',con:'',req:'',work:'',date:'',need:'',items:[{name:'',qty:'',unit:'ədəd'}],note:'',urgent:false};
 var RL={admin:'Admin',approver:'Təsdiqləyən',checker:'Maliyyə yoxlaması',user:'Təchizat',orderer:'Sifariş'};
 /* rol: admin (hamısı), approver (Yalçın müəllim — təsdiq), checker (Mahirə xanım — yekun yoxlama), user (Hüseyn — göndərir) */
 var INBOX={admin:['sent','approved'],approver:['sent'],checker:['approved']};
@@ -323,42 +324,79 @@ function vOrd(v){if(OCUR)return vOrdEdit(v);
   '<div class="filters"><div class="seg" id="os">'+[['','Hamısı'],['new','Yeni'],['accepted','Qəbul edilib'],['done','Alınıb']].map(function(o){return '<button data-v="'+o[0]+'"'+(OF.st===o[0]?' class="on"':'')+'>'+o[1]+'</button>';}).join('')+'</div>'+
   (OPROJ.length>1?'<select class="f" id="op"><option value="">Bütün obyektlər</option>'+OPROJ.map(function(p){return '<option'+(OF.pj===p?' selected':'')+'>'+esc(p)+'</option>';}).join('')+'</select>':'')+
   '<span class="sp"></span><button class="btn pri" id="onw">Yeni sifariş</button></div>'+
-  '<div class="card list">'+(src.length?src.map(function(x){return '<div class="it" data-id="'+x.id+'"><div class="a">'+(x.urgent?'<span class="ug">Təcili</span>':'')+esc(oSum(x))+'</div><div class="m">'+(x.items||[]).length+' mal</div><div class="b">'+esc(x.project)+' · '+dmyt(x.created_at)+(NAMES[x.created_by]?' · '+esc(NAMES[x.created_by]):'')+'</div><span class="mb">'+oTag(x.status)+'</span></div>';}).join(''):'<div class="empty">'+(OF.st||OF.pj?'Bu seçimdə sifariş yoxdur':'Hələ sifariş yoxdur')+'</div>')+'</div>';
+  '<div class="card list">'+(src.length?src.map(function(x){return '<div class="it" data-id="'+x.id+'"><div class="a">'+(x.urgent?'<span class="ug">Təcili</span>':'')+esc(oSum(x))+'</div><div class="m">'+(x.items||[]).length+' mal</div><div class="b">№'+x.id+' · '+esc(x.project)+(x.contractor?' · '+esc(x.contractor):'')+' · '+dmy(x.ord_date||x.created_at)+(NAMES[x.created_by]?' · '+esc(NAMES[x.created_by]):'')+'</div><span class="mb"><button class="opdf" data-pdf="'+x.id+'" title="PDF yüklə">PDF</button>'+oTag(x.status)+'</span></div>';}).join(''):'<div class="empty">'+(OF.st||OF.pj?'Bu seçimdə sifariş yoxdur':'Hələ sifariş yoxdur')+'</div>')+'</div>';
   [].forEach.call($('os').children,function(b){b.onclick=function(){OF.st=b.dataset.v;vOrd(v);};});
   if($('op'))$('op').onchange=function(){OF.pj=this.value;vOrd(v);};
   $('onw').onclick=function(){oReset();TAB=ROLE==='orderer'?'ordnew':'ord';OCUR=null;if(ROLE==='orderer')render();else vOrdNew(v);window.scrollTo(0,0);};
-  [].forEach.call(v.querySelectorAll('.it'),function(e){e.onclick=function(){openOrd(+e.dataset.id);};});}
-function oReset(){ON={id:null,proj:OPROJ.length===1?OPROJ[0]:(ON.proj||''),items:[{name:'',qty:'',unit:'ədəd'}],note:'',urgent:false};}
+  [].forEach.call(v.querySelectorAll('.it'),function(e){e.onclick=function(){openOrd(+e.dataset.id);};});
+  [].forEach.call(v.querySelectorAll('[data-pdf]'),function(b){b.onclick=function(ev){ev.stopPropagation();oPdf(ORD.find(function(o){return o.id===+b.dataset.pdf;}),b);};});}
+function oReset(){ON={id:null,proj:OPROJ.length===1?OPROJ[0]:(ON.proj||''),cust:'',con:'',req:'',work:'',date:'',need:'',items:[{name:'',qty:'',unit:'ədəd'}],note:'',urgent:false};}
+/* Forma 2 başlığı: son yazılanı yadda saxla ki, hər dəfə təkrar yazılmasın */
+var OCUST={'LUX Residence':'«Lux Residence» MMC','LUX Tikinti':'«Lux Residence» MMC'};
+function oLast(pj,k){var x=ORD.find(function(o){return o.project===pj&&o[k];});return x?x[k]:'';}
+function oFill(){var pj=ON.proj;if(!ON.cust)ON.cust=oLast(pj,'customer')||OCUST[pj]||'';if(!ON.con)ON.con=oLast(pj,'contractor');if(!ON.req)ON.req=oLast(pj,'req_by')||'';if(!ON.date)ON.date=new Date(Date.now()+4*3600e3).toISOString().slice(0,10);}
+function oOpts(k){var u={};ORD.forEach(function(o){if(o[k])u[o[k]]=1;});return Object.keys(u).slice(0,30).map(function(x){return '<option value="'+esc(x)+'">';}).join('');}
 function openOrd(id){var x=ORD.find(function(o){return o.id===id;});if(!x){toast('Sifariş tapılmadı');OCUR=null;return render();}OCUR=x;history.replaceState(null,'',location.pathname+'#s'+id);tabs();vOrdEdit($('view'));window.scrollTo(0,0);}
 function vOrdNew(v){if(!ON.proj&&OPROJ.length===1)ON.proj=OPROJ[0];
-  v.innerHTML='<h1>'+(ON.id?'Sifarişə düzəliş':'Yeni sifariş')+'</h1><p class="lead">Lazım olan malları yazın. Hər mal ayrı sətirdə.</p><div class="shoot">'+
+  if(!ON.id)oFill();
+  v.innerHTML='<h1>'+(ON.id?'Sifarişə düzəliş':'Yeni sifariş')+'</h1><p class="lead">Forma 2 aktındakı kimi doldurun: kim üçün, hansı iş üçün və hansı mallar.</p><div class="shoot">'+
   (OPROJ.length>1?'<div><p class="lbl">Hansı obyekt üçündür</p><div class="chips" id="opj">'+OPROJ.map(function(p){return '<button class="chip'+(p===ON.proj?' on':'')+'">'+esc(p)+'</button>';}).join('')+'</div></div>':'<div><p class="lbl">Obyekt</p><b style="font-weight:500">'+esc(ON.proj||'—')+'</b></div>')+
-  '<div><p class="lbl">Mallar</p><div id="oit">'+ON.items.map(function(i,k){return '<div class="oi" data-k="'+k+'"><input class="f nm" placeholder="Malın adı (məs: lampa 12W)" value="'+esc(i.name)+'"><input class="f qt" inputmode="decimal" placeholder="Miqdar" value="'+esc(i.qty)+'"><select class="f un">'+UNITS.map(function(u){return '<option'+(u===i.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select><button class="x" aria-label="Sətri sil">×</button></div>';}).join('')+'</div><button class="btn" id="oadd">+ Mal əlavə et</button></div>'+
+  '<div class="card"><div class="fg">'+
+   '<div class="w"><label>Sifarişçi</label><input class="f" id="ocu" list="dlcu" placeholder="Məsələn: «Lux Residence» MMC" value="'+esc(ON.cust)+'"><datalist id="dlcu">'+oOpts('customer')+'</datalist></div>'+
+   '<div class="w"><label>Baş podratçı</label><input class="f" id="oco" list="dlco" placeholder="İşi görən podratçının adı" value="'+esc(ON.con)+'"><datalist id="dlco">'+oOpts('contractor')+'</datalist></div>'+
+   '<div class="w"><label>İşin adı / harada istifadə olunacaq</label><input class="f" id="owk" placeholder="Məsələn: 3-cü blok, suvaq işləri" value="'+esc(ON.work)+'"></div>'+
+   '<div class="w"><label>Tələb edən (anbardar)</label><input class="f" id="orq" list="dlrq" placeholder="Ad, soyad" value="'+esc(ON.req)+'"><datalist id="dlrq">'+oOpts('req_by')+'</datalist></div>'+
+   '<div><label>Tarix</label><input class="f" id="odt" type="date" value="'+esc(ON.date)+'"></div>'+
+   '<div><label>Nə vaxta lazımdır</label><input class="f" id="ond" type="date" value="'+esc(ON.need)+'"></div>'+
+  '</div></div>'+
+  '<div><p class="lbl">İşlərin və materialların adı</p><div id="oit">'+ON.items.map(function(i,k){return '<div class="oi" data-k="'+k+'"><input class="f nm" placeholder="Malın adı (məs: lampa 12W)" value="'+esc(i.name)+'"><input class="f qt" inputmode="decimal" placeholder="Miqdar" value="'+esc(i.qty)+'"><select class="f un">'+UNITS.map(function(u){return '<option'+(u===i.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select><button class="x" aria-label="Sətri sil">×</button></div>';}).join('')+'</div><button class="btn" id="oadd">+ Mal əlavə et</button></div>'+
   '<label class="chk"><input type="checkbox" id="oug"'+(ON.urgent?' checked':'')+'><span>Təcilidir</span></label>'+
   '<div><p class="lbl">Qeyd (istəyə görə)</p><textarea id="ont" placeholder="Məsələn: 2-ci bina, lift otağı üçün">'+esc(ON.note)+'</textarea></div>'+
   '<div class="row"><button class="btn pri" id="osend" style="height:48px;padding:0 24px">'+(ON.id?'Yadda saxla':'Sifarişi göndər')+'</button>'+(ON.id||oStaff()?'<button class="btn ghost" id="oback" style="height:48px">Ləğv et</button>':'')+'</div></div>';
-  function sync(){[].forEach.call($('oit').children,function(r){var i=ON.items[+r.dataset.k];i.name=r.querySelector('.nm').value;i.qty=r.querySelector('.qt').value;i.unit=r.querySelector('.un').value;});ON.note=$('ont').value;ON.urgent=$('oug').checked;}
-  if($('opj'))[].forEach.call($('opj').children,function(b){b.onclick=function(){ON.proj=b.textContent;[].forEach.call($('opj').children,function(c){c.classList.toggle('on',c===b);});};});
+  function sync(){[].forEach.call($('oit').children,function(r){var i=ON.items[+r.dataset.k];i.name=r.querySelector('.nm').value;i.qty=r.querySelector('.qt').value;i.unit=r.querySelector('.un').value;});ON.note=$('ont').value;ON.urgent=$('oug').checked;ON.cust=$('ocu').value;ON.con=$('oco').value;ON.req=$('orq').value;ON.work=$('owk').value;ON.date=$('odt').value;ON.need=$('ond').value;}
+  if($('opj'))[].forEach.call($('opj').children,function(b){b.onclick=function(){sync();ON.proj=b.textContent;ON.cust=ON.con=ON.req='';oFill();vOrdNew(v);};});
   $('oadd').onclick=function(){sync();ON.items.push({name:'',qty:'',unit:'ədəd'});vOrdNew(v);var r=$('oit').lastChild;if(r)r.querySelector('.nm').focus();};
   [].forEach.call(v.querySelectorAll('.oi .x'),function(b){b.onclick=function(){sync();ON.items.splice(+b.parentNode.dataset.k,1);if(!ON.items.length)ON.items.push({name:'',qty:'',unit:'ədəd'});vOrdNew(v);};});
   if($('oback'))$('oback').onclick=function(){var id=ON.id;oReset();if(id)return openOrd(id);TAB='ord';render();};
   $('osend').onclick=function(){sync();var items=ON.items.map(function(i){return {name:(i.name||'').trim(),qty:parseNum(i.qty),unit:i.unit};}).filter(function(i){return i.name;});
-    if(!ON.proj)return toast('Obyekti seçin');if(!items.length)return toast('Ən azı bir malın adını yazın');
-    var b=$('osend');b.disabled=true;var body={project:ON.proj,items:items,note:ON.note.trim()||null,urgent:ON.urgent};
+    if(!ON.proj)return toast('Obyekti seçin');if(!ON.cust.trim())return toast('Sifarişçini yazın');if(!ON.req.trim())return toast('Tələb edəni (anbardarı) yazın');if(!items.length)return toast('Ən azı bir malın adını yazın');
+    var b=$('osend');b.disabled=true;var body={project:ON.proj,items:items,note:ON.note.trim()||null,urgent:ON.urgent,customer:ON.cust.trim()||null,contractor:ON.con.trim()||null,req_by:ON.req.trim()||null,work:ON.work.trim()||null,needed_by:ON.need||null};if(ON.date)body.ord_date=ON.date;
     (ON.id?sb.from('fin_orders').update(body).eq('id',ON.id).select().single():sb.from('fin_orders').insert(body).select().single()).then(function(r){if(r.error)throw r.error;var id=r.data.id,was=ON.id;oReset();return loadOrd().then(function(){toast(was?'Yadda saxlanıldı':'Sifariş göndərildi');TAB='ord';openOrd(id);});}).catch(function(e){b.disabled=false;err(e);});};}
 function vOrdEdit(v){var c=OCUR,mine=c.created_by===ME.user_id,st=c.status,a=[];
   if(oStaff()){if(st==='new')a.push(['accepted','Qəbul et','pri']);if(st==='new'||st==='accepted')a.push(['done','Alındı','ok']);if(st==='new'||st==='accepted')a.push(['cancelled','Ləğv et','danger']);if(st==='done'||st==='cancelled')a.push(['new','Yenidən aç','ghost']);}
   else if(mine&&st==='new')a.push(['cancelled','Sifarişi ləğv et','danger']);
   v.innerHTML='<div class="row" style="margin-bottom:8px"><button class="btn ghost" id="obk">‹ Sifarişlər</button></div><h1>Sifariş №'+c.id+'</h1><p class="lead">'+esc(c.project)+' · '+dmyt(c.created_at)+'</p>'+
-  '<div class="card"><dl class="kv"><dt>Status</dt><dd>'+oTag(st)+(c.urgent?' <span class="ug" style="margin-left:8px">Təcili</span>':'')+'</dd><dt>Yazan</dt><dd>'+esc(NAMES[c.created_by]||'—')+'</dd>'+(c.handled_by?'<dt>'+(st==='done'?'Bağlayan':'Baxan')+'</dt><dd>'+esc(NAMES[c.handled_by]||'—')+' · '+dmyt(c.handled_at)+'</dd>':'')+(c.note?'<dt>Qeyd</dt><dd>'+esc(c.note)+'</dd>':'')+(c.mgr_note&&!oStaff()?'<dt>Təchizatın qeydi</dt><dd>'+esc(c.mgr_note)+'</dd>':'')+'</dl></div>'+
+  '<div class="card"><dl class="kv"><dt>Status</dt><dd>'+oTag(st)+(c.urgent?' <span class="ug" style="margin-left:8px">Təcili</span>':'')+'</dd><dt>Sifarişçi</dt><dd>'+esc(c.customer||'—')+'</dd><dt>Baş podratçı</dt><dd>'+esc(c.contractor||'—')+'</dd>'+(c.work?'<dt>İşin adı</dt><dd>'+esc(c.work)+'</dd>':'')+'<dt>Tələb edən</dt><dd>'+esc(c.req_by||'—')+'</dd><dt>Tarix</dt><dd>'+dmy(c.ord_date||c.created_at)+(c.needed_by?' · lazımdır: '+dmy(c.needed_by):'')+'</dd><dt>Sistemə yazan</dt><dd>'+esc(NAMES[c.created_by]||'—')+'</dd>'+(c.handled_by?'<dt>'+(st==='done'?'Bağlayan':'Baxan')+'</dt><dd>'+esc(NAMES[c.handled_by]||'—')+' · '+dmyt(c.handled_at)+'</dd>':'')+(c.note?'<dt>Qeyd</dt><dd>'+esc(c.note)+'</dd>':'')+(c.mgr_note&&!oStaff()?'<dt>Təchizatın qeydi</dt><dd>'+esc(c.mgr_note)+'</dd>':'')+'</dl></div>'+
   '<p class="lbl" style="margin:16px 0 8px">Mallar ('+(c.items||[]).length+')</p><div class="card"><ul class="ol">'+(c.items||[]).map(function(i){return '<li><span>'+esc(i.name)+'</span><span>'+esc(oQty(i))+'</span></li>';}).join('')+'</ul></div>'+
   (oStaff()?'<p class="lbl" style="margin:16px 0 8px">Təchizatın qeydi (sifarişi yazan görəcək)</p><textarea id="omn" placeholder="Məsələn: sabah gətiriləcək">'+esc(c.mgr_note||'')+'</textarea>':'')+
-  '<div class="acts">'+a.map(function(x){return '<button class="btn '+x[2]+'" data-s="'+x[0]+'" style="height:44px">'+x[1]+'</button>';}).join('')+(mine&&st==='new'?'<button class="btn" id="oed" style="height:44px">Düzəliş et</button>':'')+(oStaff()&&(st==='new'||st==='accepted')?'<button class="btn ghost" id="osv" style="height:44px">Qeydi saxla</button>':'')+'</div>';
+  '<div class="acts"><button class="btn" id="opd" style="height:44px">PDF yüklə</button>'+a.map(function(x){return '<button class="btn '+x[2]+'" data-s="'+x[0]+'" style="height:44px">'+x[1]+'</button>';}).join('')+(mine&&st==='new'?'<button class="btn" id="oed" style="height:44px">Düzəliş et</button>':'')+(oStaff()&&(st==='new'||st==='accepted')?'<button class="btn ghost" id="osv" style="height:44px">Qeydi saxla</button>':'')+'</div>';
+  $('opd').onclick=function(){oPdf(c,this);};
   $('obk').onclick=function(){OCUR=null;history.replaceState(null,'',location.pathname);render();};
   function upd(body,msg){sb.from('fin_orders').update(body).eq('id',c.id).select().single().then(function(r){if(r.error)throw r.error;return loadOrd().then(function(){toast(msg);openOrd(c.id);});}).catch(err);}
   [].forEach.call(v.querySelectorAll('.acts [data-s]'),function(b){b.onclick=function(){var s=b.dataset.s;if(s==='cancelled'&&!confirm('Sifariş ləğv edilsin?'))return;var body={status:s};if($('omn'))body.mgr_note=$('omn').value.trim()||null;upd(body,OST[s]);};});
-  if($('oed'))$('oed').onclick=function(){ON={id:c.id,proj:c.project,items:(c.items||[]).map(function(i){return {name:i.name,qty:i.qty==null?'':numIn(i.qty),unit:i.unit||'ədəd'};}),note:c.note||'',urgent:!!c.urgent};OCUR=null;vOrdNew(v);};
+  if($('oed'))$('oed').onclick=function(){ON={id:c.id,proj:c.project,cust:c.customer||'',con:c.contractor||'',req:c.req_by||'',work:c.work||'',date:c.ord_date||'',need:c.needed_by||'',items:(c.items||[]).map(function(i){return {name:i.name,qty:i.qty==null?'':numIn(i.qty),unit:i.unit||'ədəd'};}),note:c.note||'',urgent:!!c.urgent};OCUR=null;vOrdNew(v);};
   if($('osv'))$('osv').onclick=function(){upd({mgr_note:$('omn').value.trim()||null},'Qeyd saxlanıldı');};}
+
+/* Sifarişin PDF-i — Forma 2 aktının quruluşunda: başlıq, cədvəl (qiymət sütunları boş), imzalar.
+   Qeyd: html2canvas position:fixed/absolute kök elementi boş çəkir, ona görə klon static qalır, 0×0 gizli qabın içində. */
+var OPCSS='.pd{font:11pt/1.45 -apple-system,"Segoe UI",Arial,sans-serif;color:#000}.pd h1{font-size:15pt;text-align:center;margin:10pt 0 2pt;letter-spacing:0}.pd .sub{text-align:center;font-size:10.5pt;margin:0 0 12pt}.pd .hd{width:100%;border-collapse:collapse;margin-bottom:10pt}.pd .hd td{padding:2.5pt 0;vertical-align:top;font-size:10.5pt;border:0}.pd .hd td:first-child{width:36%;color:#333}.pd .hd td:last-child{border-bottom:1px solid #000;font-weight:600}.pd .tb{width:100%;border-collapse:collapse;margin:6pt 0 10pt}.pd .tb th,.pd .tb td{border:1px solid #000;padding:4pt 5pt;font-size:10pt;text-align:left;vertical-align:top;overflow-wrap:anywhere}.pd .tb th{background:#eee;font-weight:600;text-align:center}.pd .tb td.c{text-align:center}.pd .tb td.r{text-align:right}.pd .tb tr{break-inside:avoid}.pd .nt{font-size:10pt;margin:0 0 6pt}.pd .sg{display:flex;gap:10mm;margin-top:18mm;break-inside:avoid}.pd .sg div{flex:1;font-size:9.5pt}.pd .sg i{display:block;border-bottom:1px solid #000;height:9mm;margin-bottom:3pt}.pd .sg b{display:block;font-weight:600}.pd .ft{margin-top:10mm;font-size:8.5pt;color:#444}';
+function oPdfHtml(c){var it=c.items||[],rows=it.map(function(i,k){return '<tr><td class="c">'+(k+1)+'</td><td>'+esc(i.name)+'</td><td class="c">'+esc(i.unit||'')+'</td><td class="r">'+(i.qty==null||i.qty===''?'':numIn(i.qty))+'</td><td></td><td></td></tr>';}).join('');
+  for(var k=it.length;k<Math.max(it.length,6);k++)rows+='<tr><td class="c">'+(k+1)+'</td><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
+  function hr(a,b){return '<tr><td>'+a+'</td><td>'+(esc(b)||'&nbsp;')+'</td></tr>';}
+  return '<div class="pd"><table class="hd">'+hr('Sifarişçi',c.customer)+hr('Baş podratçı',c.contractor)+hr('Obyekt',c.project)+(c.work?hr('İşin adı',c.work):'')+'</table>'+
+  '<h1>MATERİAL SİFARİŞİ № '+c.id+'</h1><p class="sub">'+dmy(c.ord_date||c.created_at)+' tarixinə'+(c.needed_by?' · lazım olduğu tarix: '+dmy(c.needed_by):'')+(c.urgent?' · TƏCİLİ':'')+'</p>'+
+  '<table class="tb"><tr><th style="width:7%">№</th><th>İşlərin və materialların adı</th><th style="width:12%">Ölçü vahidi</th><th style="width:12%">Miqdar</th><th style="width:15%">Vahidin qiyməti, AZN</th><th style="width:15%">Məbləğ, AZN</th></tr>'+rows+'<tr><td colspan="5" class="r"><b>Cəmi</b></td><td></td></tr></table>'+
+  (c.note?'<p class="nt"><b>Qeyd:</b> '+esc(c.note)+'</p>':'')+(c.mgr_note?'<p class="nt"><b>Təchizatın qeydi:</b> '+esc(c.mgr_note)+'</p>':'')+
+  '<div class="sg"><div><i></i><b>Tələb etdi (anbardar)</b>'+esc(c.req_by||'')+'</div><div><i></i><b>Sifarişi yazdı</b>'+esc(NAMES[c.created_by]||'')+'</div><div><i></i><b>Təsdiq etdi</b>&nbsp;</div></div>'+
+  '<p class="ft">Maliyyə sistemi · sifariş № '+c.id+' · status: '+(OST[c.status]||'')+' · çap tarixi '+dmyt(new Date().toISOString())+'</p></div>';}
+function oPdf(c,btn){if(!c)return;var t0=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='…';}
+  function fin(){if(btn){btn.disabled=false;btn.textContent=t0;}}
+  function go(){try{var host=document.createElement('div');host.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
+    var wrap=document.createElement('div');wrap.style.cssText='width:686px;background:#fff;color:#000';wrap.innerHTML='<style>'+OPCSS+'</style>'+oPdfHtml(c);
+    host.appendChild(wrap);document.body.appendChild(host);
+    html2pdf().set({margin:[12,13,14,13],filename:'sifaris-'+c.id+'-'+String(c.project||'').replace(/\s+/g,'-')+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:760},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.sg']}}).from(wrap).save().then(function(){host.remove();fin();}).catch(function(){host.remove();fin();toast('PDF alınmadı');});
+  }catch(e){fin();toast('PDF alınmadı');}}
+  if(window.html2pdf)go();else{var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.14.0/html2pdf.bundle.min.js';s.onload=go;s.onerror=function(){fin();toast('PDF modulu yüklənmədi');};document.head.appendChild(s);}}
 
 /* ---------- Siyahı ---------- */
 var FL={q:'',st:'',pj:'',ty:''};
