@@ -159,6 +159,17 @@ table.cmpt td.n{white-space:nowrap}
  .btn{min-height:44px}
  .acts{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
 }
+/* sifarişlər */
+.oi{display:grid;grid-template-columns:minmax(0,1fr) 96px 112px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.oi input,.oi select{height:44px}
+.oi .x{width:36px;height:36px;border:0;background:none;color:var(--t3);border-radius:8px;cursor:pointer;font-size:18px}
+.oi .x:hover{background:var(--s3);color:var(--bad)}
+@media (max-width:560px){.oi{grid-template-columns:minmax(0,1fr) 112px 36px}.oi .nm{grid-column:1/-1}}
+.ug{font:500 11px var(--f);color:var(--bad);border:1px solid var(--bad);border-radius:5px;padding:1px 6px;margin-right:8px;vertical-align:1px;white-space:nowrap}
+.ol{list-style:none;margin:0;padding:0}.ol li{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--ln)}.ol li:last-child{border-bottom:0}
+.ol li span:last-child{font-family:var(--m);font-variant-numeric:tabular-nums;color:var(--t2);white-space:nowrap}
+.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding:16px;font-size:14px}.kv dt{color:var(--t3)}.kv dd{margin:0}
+.chk{display:flex;align-items:center;gap:10px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--bad)}
 @media print{.tabs,.filters,.bar .who,.acts,#xl,#pr{display:none!important}.app{max-width:none;padding:0}.card{break-inside:avoid}body{background:#fff}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -195,38 +206,43 @@ function stTag(s){return '<span class="st '+s+'"><i></i>'+(ST[s]||s)+'</span>';}
 function isF2(x){return x&&x.doc_type==='forma2';}
 function docName(x){return isF2(x)?(x.contractor||'Podratçı oxunmayıb'):(x.supplier||'Təchizatçı oxunmayıb');}
 var ICAM='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-var MGR=false;
+var MGR=false,ORD=[],OPROJ=[],OCUR=null,OF={st:'',pj:''},ON={id:null,proj:'',items:[{name:'',qty:'',unit:'ədəd'}],note:'',urgent:false};
+var RL={admin:'Admin',approver:'Təsdiqləyən',checker:'Maliyyə yoxlaması',user:'Təchizat',orderer:'Sifariş'};
 /* rol: admin (hamısı), approver (Yalçın müəllim — təsdiq), checker (Mahirə xanım — yekun yoxlama), user (Hüseyn — göndərir) */
 var INBOX={admin:['sent','approved'],approver:['sent'],checker:['approved']};
 
-luxAuth({perms:['maliyye','maliyye_admin','maliyye_tesdiq','dev','sys'],title:'Maliyyə',sub:'Baş Ofis hesabınızla daxil olun',logo:false,noAdminLink:true,accent:'#1f47c8',bg:'#f5f5f2',onReady:function(client,me){sb=client||window.luxSb;ME=me;var p=me.perms||[];
-  ROLE=(me.is_admin||p.indexOf('dev')>=0||p.indexOf('sys')>=0)?'admin':p.indexOf('maliyye_tesdiq')>=0?'approver':p.indexOf('maliyye_admin')>=0?'checker':'user';MGR=ROLE!=='user';
-  $('who').innerHTML=esc(me.full_name||me.email)+'<br><span style="font-size:12px">'+({admin:'Admin',approver:'Təsdiqləyən',checker:'Maliyyə yoxlaması',user:'Təchizat'})[ROLE]+'</span><a href="#" id="out">Çıxış</a>';$('out').onclick=function(e){e.preventDefault();sb.auth.signOut().then(function(){location.reload();});};
-  $('app').style.visibility='visible';TAB=MGR?'inbox':'new';boot();}});
+luxAuth({perms:['maliyye','maliyye_admin','maliyye_tesdiq','maliyye_sifaris','dev','sys'],title:'Maliyyə',sub:'Baş Ofis hesabınızla daxil olun',logo:false,noAdminLink:true,accent:'#1f47c8',bg:'#f5f5f2',onReady:function(client,me){sb=client||window.luxSb;ME=me;var p=me.perms||[];
+  ROLE=(me.is_admin||p.indexOf('dev')>=0||p.indexOf('sys')>=0)?'admin':p.indexOf('maliyye_tesdiq')>=0?'approver':p.indexOf('maliyye_admin')>=0?'checker':p.indexOf('maliyye')>=0?'user':'orderer';MGR=ROLE!=='user'&&ROLE!=='orderer';
+  $('who').innerHTML=esc(me.full_name||me.email)+'<br><span style="font-size:12px">'+RL[ROLE]+'</span><a href="#" id="out">Çıxış</a>';$('out').onclick=function(e){e.preventDefault();sb.auth.signOut().then(function(){location.reload();});};
+  $('app').style.visibility='visible';TAB=MGR?'inbox':ROLE==='orderer'?'ord':'new';boot();}});
 
-function boot(){Promise.all([sb.from('fin_projects').select('name').eq('active',true).order('sort'),MGR?sb.from('office_employees').select('user_id,full_name'):Promise.resolve({data:[]}),MGR?sb.rpc('fin_names'):Promise.resolve({data:[]})]).then(function(r){
+function boot(){Promise.all([sb.from('fin_projects').select('name').eq('active',true).order('sort'),MGR?sb.from('office_employees').select('user_id,full_name'):Promise.resolve({data:[]}),MGR?sb.rpc('fin_names'):Promise.resolve({data:[]}),sb.rpc('fin_order_projects'),sb.rpc('fin_ord_names')]).then(function(r){
   if(r[0].error)throw r[0].error;PROJ=(r[0].data||[]).map(function(x){return x.name;});
-  (r[2].data||[]).concat(r[1].data||[]).forEach(function(e){if(e.user_id&&e.full_name)NAMES[e.user_id]=e.full_name;});NAMES[ME.user_id]=ME.full_name||ME.email;
-  var h=location.hash.match(/^#q(\d+)$/);return load().then(function(){if(h)openInv(+h[1]);else render();});}).catch(err);}
-function load(){return sb.from('fin_invoices').select('id,created_at,created_by,doc_type,project,supplier,supplier_voen,contractor,issued_by,inv_no,inv_date,total,status,items,vat,subtotal,photos,note,mgr_note,check_note,sent_at,approved_at,approved_by,checked_at,checked_by,paid,ai_warn,link_ids,match_status').is('deleted_at',null).order('created_at',{ascending:false}).limit(2000)
+  OPROJ=(r[3].data||[]).map(function(x){return typeof x==='string'?x:(x.fin_order_projects||x.name);});
+  (r[4].data||[]).concat(r[2].data||[]).concat(r[1].data||[]).forEach(function(e){if(e.user_id&&e.full_name)NAMES[e.user_id]=e.full_name;});NAMES[ME.user_id]=ME.full_name||ME.email;
+  var h=location.hash.match(/^#q(\d+)$/),hs=location.hash.match(/^#s(\d+)$/);return load().then(function(){if(hs){TAB='ord';openOrd(+hs[1]);}else if(h&&ROLE!=='orderer')openInv(+h[1]);else render();});}).catch(err);}
+function loadOrd(){return sb.from('fin_orders').select('*').is('deleted_at',null).order('created_at',{ascending:false}).limit(1000).then(function(r){if(r.error)throw r.error;ORD=r.data||[];});}
+function load(){if(ROLE==='orderer')return loadOrd();return loadOrd().then(function(){return loadInv();});}
+function loadInv(){return sb.from('fin_invoices').select('id,created_at,created_by,doc_type,project,supplier,supplier_voen,contractor,issued_by,inv_no,inv_date,total,status,items,vat,subtotal,photos,note,mgr_note,check_note,sent_at,approved_at,approved_by,checked_at,checked_by,paid,ai_warn,link_ids,match_status').is('deleted_at',null).order('created_at',{ascending:false}).limit(2000)
   .then(function(r){if(r.error)throw r.error;LIST=r.data||[];});}
 
 function inboxList(){var s=INBOX[ROLE]||[];return LIST.filter(function(x){return s.indexOf(x.status)>=0;});}
-function tabs(){var t=MGR?[['inbox',ROLE==='approver'?'Təsdiq gözləyir':ROLE==='checker'?'Yoxlanacaq':'Gözləyənlər',inboxList().length],['all','Bütün sənədlər',''],['report','Hesabat',''],['new','Yeni sənəd','']]:[['new','Yeni sənəd',''],['mine','Mənim sənədlərim',LIST.filter(function(x){return x.status==='draft'||x.status==='rejected';}).length||'']];
+function tabs(){var t=MGR?[['inbox',ROLE==='approver'?'Təsdiq gözləyir':ROLE==='checker'?'Yoxlanacaq':'Gözləyənlər',inboxList().length],['all','Bütün sənədlər',''],['ord','Sifarişlər',oNew()||''],['report','Hesabat',''],['new','Yeni sənəd','']]:ROLE==='orderer'?[['ord','Sifarişlər',''],['ordnew','Yeni sifariş','']]:[['new','Yeni sənəd',''],['mine','Mənim sənədlərim',LIST.filter(function(x){return x.status==='draft'||x.status==='rejected';}).length||''],['ord','Sifarişlər',oNew()||'']];
   $('tabs').innerHTML=t.map(function(x){return '<button class="tab'+(TAB===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+(x[2]?'<span class="n">'+x[2]+'</span>':'')+'</button>';}).join('');
-  [].forEach.call($('tabs').children,function(b){b.onclick=function(){TAB=b.dataset.t;CUR=null;history.replaceState(null,'',location.pathname);render();};});
+  [].forEach.call($('tabs').children,function(b){b.onclick=function(){TAB=b.dataset.t;CUR=null;OCUR=null;history.replaceState(null,'',location.pathname);render();};});
   bnav(t);}
+function oNew(){return ORD.filter(function(x){return x.status==='new';}).length;}
 /* telefonda tətbiq kimi alt menyu (iPhone/Android, ana ekrandan açılanda da) */
-var ICO={inbox:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/>',all:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>',report:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',new:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',mine:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',acc:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
-var SHORT={inbox:ROLE_SHORT(),all:'Hamısı',report:'Hesabat',new:'Yeni',mine:'Sənədlərim',acc:'Hesab'};
+var ICO={inbox:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/>',all:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>',report:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',new:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',mine:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',ord:'<path d="M9 4h6v3H9z"/><path d="M9 5H6v16h12V5h-3"/><path d="M9 12h6M9 16h4"/>',ordnew:'<path d="M12 5v14M5 12h14"/>',acc:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
+var SHORT={inbox:ROLE_SHORT(),all:'Hamısı',report:'Hesabat',new:'Yeni',mine:'Sənədlərim',acc:'Hesab',ord:'Sifariş',ordnew:'Yeni'};
 function ROLE_SHORT(){return 'Gözləyən';}
 function bnav(t){var n=$('bnav');if(!n){n=document.createElement('nav');n.id='bnav';document.body.appendChild(n);}
   var items=t.map(function(x){return [x[0],x[2]];}).concat([['acc','']]);
-  if(!MGR)items=[['new',''],['mine',t[1][2]],['acc','']];
+  if(MGR)items=items.filter(function(x){return x[0]!=='new';});
   n.innerHTML=items.map(function(x){return '<button data-t="'+x[0]+'" class="'+(TAB===x[0]?'on':'')+'"><span class="ic"><svg viewBox="0 0 24 24">'+ICO[x[0]]+'</svg>'+(x[1]?'<i>'+x[1]+'</i>':'')+'</span>'+(x[0]==='inbox'?(ROLE==='approver'?'Təsdiq':ROLE==='checker'?'Yoxlama':'Gözləyən'):SHORT[x[0]])+'</button>';}).join('');
-  [].forEach.call(n.children,function(b){b.onclick=function(){TAB=b.dataset.t;CUR=null;history.replaceState(null,'',location.pathname);render();window.scrollTo(0,0);};});}
-function vAcc(v){var p=ME.perms||[];v.innerHTML='<h1>Hesab</h1><p class="lead">'+esc(ME.full_name||'')+'</p><div class="card" style="padding:16px"><div style="color:var(--t3);font-size:13px">E-poçt</div><div style="margin-bottom:12px">'+esc(ME.email||'')+'</div><div style="color:var(--t3);font-size:13px">Rol</div><div>'+({admin:'Admin',approver:'Təsdiqləyən',checker:'Maliyyə yoxlaması',user:'Təchizat'})[ROLE]+'</div></div>'+
-  '<div class="card" style="padding:16px;margin-top:12px;color:var(--t2);font-size:14px">Telefonda tətbiq kimi açmaq üçün: Safari-də Paylaş → «Ana ekrana əlavə et» (iPhone) və ya Chrome ⋮ → «Ana ekrana əlavə et» (Android)</div>'+
+  [].forEach.call(n.children,function(b){b.onclick=function(){TAB=b.dataset.t;CUR=null;OCUR=null;history.replaceState(null,'',location.pathname);render();window.scrollTo(0,0);};});}
+function vAcc(v){var p=ME.perms||[];v.innerHTML='<h1>Hesab</h1><p class="lead">'+esc(ME.full_name||'')+'</p><div class="card" style="padding:16px"><div style="color:var(--t3);font-size:13px">E-poçt</div><div style="margin-bottom:12px">'+esc(ME.email||'')+'</div><div style="color:var(--t3);font-size:13px">Rol</div><div>'+RL[ROLE]+'</div></div>'+
+  '<div class="card" style="padding:16px;margin-top:12px;color:var(--t2);font-size:14px">Telefonda tətbiq kimi açmaq üçün: Safari-də Paylaş → «Ana ekrana əlavə et» (iPhone) və ya Chrome ⋮ → «Ana ekrana əlavə et» (Android). Kompüterdə: Chrome-da ünvan sətrinin sağındakı «Quraşdır» işarəsi</div>'+
   '<div class="card" id="pushCard" style="padding:16px;margin-top:12px"></div>'+
   '<div style="height:16px"></div><button class="btn" id="accOut" style="width:100%;height:48px;color:var(--bad)">Hesabdan çıx</button>';
   $('accOut').onclick=function(){sb.auth.signOut().then(function(){location.reload();});};
@@ -262,7 +278,7 @@ function enablePush(){
       return sb.from('office_push_subs').upsert({user_id:ME.user_id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,200)},{onConflict:'endpoint'}).then(function(r){if(r.error)throw r.error;});
     }).then(function(){toast('Bildirişlər aktivdir ✅');renderPushCard();});
   }).catch(function(e){toast('Alınmadı: '+((e&&e.message)||e));});}
-function render(){tabs();fab();document.body.classList.remove('editing');var v=$('view');if(TAB==='new')return vNew(v);if(TAB==='report')return vReport(v);if(TAB==='acc')return vAcc(v);vList(v);}
+function render(){tabs();fab();document.body.classList.remove('editing');var v=$('view');if(TAB==='new')return vNew(v);if(TAB==='report')return vReport(v);if(TAB==='acc')return vAcc(v);if(TAB==='ord')return vOrd(v);if(TAB==='ordnew')return vOrdNew(v);vList(v);}
 
 /* ---------- Yeni sənəd ---------- */
 /* telefonda «Yeni sənəd» həmişə əl altında olsun */
@@ -293,6 +309,56 @@ function submitNew(){var b=$('go');b.disabled=true;var v=$('view');var id;
     $('pm').textContent='Sənəd oxunur… (10–30 saniyə)';return sb.functions.invoke('fin-ocr',{body:{id:id}});
   }).then(function(r){if(r.error)toast('Avtomatik oxunmadı — məlumatları əl ilə yazın');else{$('pm').textContent=(NEW.type==='forma2'?'Qaimələrlə':'Aktlarla')+' tutuşdurulur…';return sb.functions.invoke('fin-match',{body:{id:id}}).then(function(m){var l=(m&&m.data&&m.data.match&&m.data.match.linked)||[];l.forEach(function(x){sb.functions.invoke('fin-match',{body:{id:x.id}});});return r;},function(){return r;});}return r;}).then(function(r){NEW={proj:NEW.proj,files:[],note:'',type:NEW.type};return load();}).then(function(){TAB=MGR?'all':'mine';openInv(id);})
   .catch(function(e){err(e);if(id){load().then(function(){openInv(id);});}else vNew(v);});}
+
+/* ---------- Sifarişlər (22.12.2026) ----------
+   Komendant otağı anbarda bitən malı yazır → təchizat/maliyyə görür, qəbul edir, alınanda bağlayır. */
+var OST={new:'Yeni',accepted:'Qəbul edilib',done:'Alınıb',cancelled:'Ləğv edilib'},OCL={new:'sent',accepted:'approved',done:'checked',cancelled:'rejected'},UNITS=['ədəd','kq','litr','metr','m²','m³','kisə','qutu','paçka','vedrə','dəst','ton'];
+function oTag(s){return '<span class="st '+OCL[s]+'"><i></i>'+(OST[s]||s)+'</span>';}
+function oSum(x){var it=x.items||[];if(!it.length)return 'Boş sifariş';return it.slice(0,2).map(function(i){return i.name;}).join(', ')+(it.length>2?' və daha '+(it.length-2):'');}
+function oQty(i){return (i.qty==null||i.qty===''?'':numIn(i.qty)+' ')+(i.unit||'');}
+function oStaff(){return ROLE!=='orderer';}
+function vOrd(v){if(OCUR)return vOrdEdit(v);
+  var src=ORD.filter(function(x){return (!OF.st||x.status===OF.st)&&(!OF.pj||x.project===OF.pj);});
+  v.innerHTML='<h1>Sifarişlər</h1><p class="lead">'+(oStaff()?'Komendant otaqlarından gələn mal sifarişləri':'Anbarda bitən malı yazın — təchizat bölməsi görüb alacaq')+' · '+src.length+' sifariş</p>'+
+  '<div class="filters"><div class="seg" id="os">'+[['','Hamısı'],['new','Yeni'],['accepted','Qəbul edilib'],['done','Alınıb']].map(function(o){return '<button data-v="'+o[0]+'"'+(OF.st===o[0]?' class="on"':'')+'>'+o[1]+'</button>';}).join('')+'</div>'+
+  (OPROJ.length>1?'<select class="f" id="op"><option value="">Bütün obyektlər</option>'+OPROJ.map(function(p){return '<option'+(OF.pj===p?' selected':'')+'>'+esc(p)+'</option>';}).join('')+'</select>':'')+
+  '<span class="sp"></span><button class="btn pri" id="onw">Yeni sifariş</button></div>'+
+  '<div class="card list">'+(src.length?src.map(function(x){return '<div class="it" data-id="'+x.id+'"><div class="a">'+(x.urgent?'<span class="ug">Təcili</span>':'')+esc(oSum(x))+'</div><div class="m">'+(x.items||[]).length+' mal</div><div class="b">'+esc(x.project)+' · '+dmyt(x.created_at)+(NAMES[x.created_by]?' · '+esc(NAMES[x.created_by]):'')+'</div><span class="mb">'+oTag(x.status)+'</span></div>';}).join(''):'<div class="empty">'+(OF.st||OF.pj?'Bu seçimdə sifariş yoxdur':'Hələ sifariş yoxdur')+'</div>')+'</div>';
+  [].forEach.call($('os').children,function(b){b.onclick=function(){OF.st=b.dataset.v;vOrd(v);};});
+  if($('op'))$('op').onchange=function(){OF.pj=this.value;vOrd(v);};
+  $('onw').onclick=function(){oReset();TAB=ROLE==='orderer'?'ordnew':'ord';OCUR=null;if(ROLE==='orderer')render();else vOrdNew(v);window.scrollTo(0,0);};
+  [].forEach.call(v.querySelectorAll('.it'),function(e){e.onclick=function(){openOrd(+e.dataset.id);};});}
+function oReset(){ON={id:null,proj:OPROJ.length===1?OPROJ[0]:(ON.proj||''),items:[{name:'',qty:'',unit:'ədəd'}],note:'',urgent:false};}
+function openOrd(id){var x=ORD.find(function(o){return o.id===id;});if(!x){toast('Sifariş tapılmadı');OCUR=null;return render();}OCUR=x;history.replaceState(null,'',location.pathname+'#s'+id);tabs();vOrdEdit($('view'));window.scrollTo(0,0);}
+function vOrdNew(v){if(!ON.proj&&OPROJ.length===1)ON.proj=OPROJ[0];
+  v.innerHTML='<h1>'+(ON.id?'Sifarişə düzəliş':'Yeni sifariş')+'</h1><p class="lead">Lazım olan malları yazın. Hər mal ayrı sətirdə.</p><div class="shoot">'+
+  (OPROJ.length>1?'<div><p class="lbl">Hansı obyekt üçündür</p><div class="chips" id="opj">'+OPROJ.map(function(p){return '<button class="chip'+(p===ON.proj?' on':'')+'">'+esc(p)+'</button>';}).join('')+'</div></div>':'<div><p class="lbl">Obyekt</p><b style="font-weight:500">'+esc(ON.proj||'—')+'</b></div>')+
+  '<div><p class="lbl">Mallar</p><div id="oit">'+ON.items.map(function(i,k){return '<div class="oi" data-k="'+k+'"><input class="f nm" placeholder="Malın adı (məs: lampa 12W)" value="'+esc(i.name)+'"><input class="f qt" inputmode="decimal" placeholder="Miqdar" value="'+esc(i.qty)+'"><select class="f un">'+UNITS.map(function(u){return '<option'+(u===i.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select><button class="x" aria-label="Sətri sil">×</button></div>';}).join('')+'</div><button class="btn" id="oadd">+ Mal əlavə et</button></div>'+
+  '<label class="chk"><input type="checkbox" id="oug"'+(ON.urgent?' checked':'')+'><span>Təcilidir</span></label>'+
+  '<div><p class="lbl">Qeyd (istəyə görə)</p><textarea id="ont" placeholder="Məsələn: 2-ci bina, lift otağı üçün">'+esc(ON.note)+'</textarea></div>'+
+  '<div class="row"><button class="btn pri" id="osend" style="height:48px;padding:0 24px">'+(ON.id?'Yadda saxla':'Sifarişi göndər')+'</button>'+(ON.id||oStaff()?'<button class="btn ghost" id="oback" style="height:48px">Ləğv et</button>':'')+'</div></div>';
+  function sync(){[].forEach.call($('oit').children,function(r){var i=ON.items[+r.dataset.k];i.name=r.querySelector('.nm').value;i.qty=r.querySelector('.qt').value;i.unit=r.querySelector('.un').value;});ON.note=$('ont').value;ON.urgent=$('oug').checked;}
+  if($('opj'))[].forEach.call($('opj').children,function(b){b.onclick=function(){ON.proj=b.textContent;[].forEach.call($('opj').children,function(c){c.classList.toggle('on',c===b);});};});
+  $('oadd').onclick=function(){sync();ON.items.push({name:'',qty:'',unit:'ədəd'});vOrdNew(v);var r=$('oit').lastChild;if(r)r.querySelector('.nm').focus();};
+  [].forEach.call(v.querySelectorAll('.oi .x'),function(b){b.onclick=function(){sync();ON.items.splice(+b.parentNode.dataset.k,1);if(!ON.items.length)ON.items.push({name:'',qty:'',unit:'ədəd'});vOrdNew(v);};});
+  if($('oback'))$('oback').onclick=function(){var id=ON.id;oReset();if(id)return openOrd(id);TAB='ord';render();};
+  $('osend').onclick=function(){sync();var items=ON.items.map(function(i){return {name:(i.name||'').trim(),qty:parseNum(i.qty),unit:i.unit};}).filter(function(i){return i.name;});
+    if(!ON.proj)return toast('Obyekti seçin');if(!items.length)return toast('Ən azı bir malın adını yazın');
+    var b=$('osend');b.disabled=true;var body={project:ON.proj,items:items,note:ON.note.trim()||null,urgent:ON.urgent};
+    (ON.id?sb.from('fin_orders').update(body).eq('id',ON.id).select().single():sb.from('fin_orders').insert(body).select().single()).then(function(r){if(r.error)throw r.error;var id=r.data.id,was=ON.id;oReset();return loadOrd().then(function(){toast(was?'Yadda saxlanıldı':'Sifariş göndərildi');TAB='ord';openOrd(id);});}).catch(function(e){b.disabled=false;err(e);});};}
+function vOrdEdit(v){var c=OCUR,mine=c.created_by===ME.user_id,st=c.status,a=[];
+  if(oStaff()){if(st==='new')a.push(['accepted','Qəbul et','pri']);if(st==='new'||st==='accepted')a.push(['done','Alındı','ok']);if(st==='new'||st==='accepted')a.push(['cancelled','Ləğv et','danger']);if(st==='done'||st==='cancelled')a.push(['new','Yenidən aç','ghost']);}
+  else if(mine&&st==='new')a.push(['cancelled','Sifarişi ləğv et','danger']);
+  v.innerHTML='<div class="row" style="margin-bottom:8px"><button class="btn ghost" id="obk">‹ Sifarişlər</button></div><h1>Sifariş №'+c.id+'</h1><p class="lead">'+esc(c.project)+' · '+dmyt(c.created_at)+'</p>'+
+  '<div class="card"><dl class="kv"><dt>Status</dt><dd>'+oTag(st)+(c.urgent?' <span class="ug" style="margin-left:8px">Təcili</span>':'')+'</dd><dt>Yazan</dt><dd>'+esc(NAMES[c.created_by]||'—')+'</dd>'+(c.handled_by?'<dt>'+(st==='done'?'Bağlayan':'Baxan')+'</dt><dd>'+esc(NAMES[c.handled_by]||'—')+' · '+dmyt(c.handled_at)+'</dd>':'')+(c.note?'<dt>Qeyd</dt><dd>'+esc(c.note)+'</dd>':'')+(c.mgr_note&&!oStaff()?'<dt>Təchizatın qeydi</dt><dd>'+esc(c.mgr_note)+'</dd>':'')+'</dl></div>'+
+  '<p class="lbl" style="margin:16px 0 8px">Mallar ('+(c.items||[]).length+')</p><div class="card"><ul class="ol">'+(c.items||[]).map(function(i){return '<li><span>'+esc(i.name)+'</span><span>'+esc(oQty(i))+'</span></li>';}).join('')+'</ul></div>'+
+  (oStaff()?'<p class="lbl" style="margin:16px 0 8px">Təchizatın qeydi (sifarişi yazan görəcək)</p><textarea id="omn" placeholder="Məsələn: sabah gətiriləcək">'+esc(c.mgr_note||'')+'</textarea>':'')+
+  '<div class="acts">'+a.map(function(x){return '<button class="btn '+x[2]+'" data-s="'+x[0]+'" style="height:44px">'+x[1]+'</button>';}).join('')+(mine&&st==='new'?'<button class="btn" id="oed" style="height:44px">Düzəliş et</button>':'')+(oStaff()&&(st==='new'||st==='accepted')?'<button class="btn ghost" id="osv" style="height:44px">Qeydi saxla</button>':'')+'</div>';
+  $('obk').onclick=function(){OCUR=null;history.replaceState(null,'',location.pathname);render();};
+  function upd(body,msg){sb.from('fin_orders').update(body).eq('id',c.id).select().single().then(function(r){if(r.error)throw r.error;return loadOrd().then(function(){toast(msg);openOrd(c.id);});}).catch(err);}
+  [].forEach.call(v.querySelectorAll('.acts [data-s]'),function(b){b.onclick=function(){var s=b.dataset.s;if(s==='cancelled'&&!confirm('Sifariş ləğv edilsin?'))return;var body={status:s};if($('omn'))body.mgr_note=$('omn').value.trim()||null;upd(body,OST[s]);};});
+  if($('oed'))$('oed').onclick=function(){ON={id:c.id,proj:c.project,items:(c.items||[]).map(function(i){return {name:i.name,qty:i.qty==null?'':numIn(i.qty),unit:i.unit||'ədəd'};}),note:c.note||'',urgent:!!c.urgent};OCUR=null;vOrdNew(v);};
+  if($('osv'))$('osv').onclick=function(){upd({mgr_note:$('omn').value.trim()||null},'Qeyd saxlanıldı');};}
 
 /* ---------- Siyahı ---------- */
 var FL={q:'',st:'',pj:'',ty:''};
