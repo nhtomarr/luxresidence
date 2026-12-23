@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mərkəz · Pilot Həyat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Mərkəz ekranı: 1920×1080 səhnə, istənilən ekrana miqyaslanır. Pul məbləği göstərilmir. */
+:root{--g:#3DDC97;--a:#FFB020;--c:#5CC8FF;--r:#FF5C5C;--t:#D7E0E8;--d:#8FA0B0;--w:#fff;--bd:#1C2733;--pn:#0B1118}
+html,body{margin:0;height:100%;background:#060A0F;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;box-sizing:border-box;padding:20px;color:var(--t);font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
+.mono{font-family:'JetBrains Mono',monospace}
+.top{height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--pn);border:1px solid var(--bd);border-radius:8px}
+.top h1{margin:0;font:600 22px 'JetBrains Mono',monospace;letter-spacing:1px;color:var(--w)}
+.badge{font:400 16px 'JetBrains Mono',monospace;color:var(--g);border:1px solid #1E5A45;border-radius:4px;padding:4px 10px}
+.badge.bad{color:var(--r);border-color:#6B2020}.badge.warn{color:var(--a);border-color:#6B4E12}
+.tstats{display:flex;align-items:center;gap:22px;font:400 16px 'JetBrains Mono',monospace;color:var(--d);white-space:nowrap}
+.tstats b{color:var(--t);font-weight:600}.tstats .clock{font-size:30px;font-weight:600;color:var(--w);min-width:150px;text-align:right}
+.main{height:896px;display:grid;grid-template-columns:minmax(0,1fr) 502px minmax(0,1fr);gap:12px}
+.quad{height:896px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.win{box-sizing:border-box;background:var(--pn);border:1px solid var(--bd);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.win.bad{border-color:#8B2A2A}.win.bad .wb{background:#2A1114}
+.wb{height:38px;box-sizing:border-box;padding:0 14px;background:#101923;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.wb h2{margin:0;font-size:16px;font-weight:600;color:var(--w);letter-spacing:.3px;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.wb h2 i{width:10px;height:10px;border-radius:50%;background:var(--g);animation:blink 1.8s steps(1) infinite}
+.wb span{font:400 13px 'JetBrains Mono',monospace;color:var(--d);white-space:nowrap}
+.body{flex:1;padding:12px 14px;display:flex;flex-direction:column;min-height:0}
+.big{font:600 40px/1.1 'JetBrains Mono',monospace;white-space:nowrap;color:var(--w)}
+.bigl{font-size:15px;color:var(--d);margin:2px 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid #151F2A}
+.row span:first-child{font-size:16px;color:var(--d);white-space:nowrap}
+.row span:last-child{font:400 16px 'JetBrains Mono',monospace;color:var(--w);text-align:right;white-space:nowrap}
+.foot{margin-top:auto;padding-top:8px;font-size:14px;color:var(--d);border-top:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars{display:flex;align-items:flex-end;gap:5px;margin-top:10px}.bars div{flex:1;background:#2A6F92}.bars div.mx{background:var(--c)}
+.barl{display:flex;gap:5px;font:400 12px 'JetBrains Mono',monospace;color:var(--d);text-align:center;margin-top:4px}.barl span{flex:1}
+.prog{height:8px;background:#16202B;margin:8px 0 6px}.prog div{height:8px;background:var(--g)}
+.evh{font:400 13px 'JetBrains Mono',monospace;color:var(--d);padding:8px 0 2px;border-top:1px solid #151F2A}
+.evl{display:flex;gap:10px;align-items:baseline;padding:4px 0}.evl span:first-child{font:400 14px 'JetBrains Mono',monospace;color:var(--d);white-space:nowrap}.evl span:last-child{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g{color:var(--g)!important}.a{color:var(--a)!important}.r{color:var(--r)!important}.dm{color:var(--d)!important}
+.center{height:896px;display:flex;flex-direction:column;gap:12px}
+.map{position:relative;width:500px;height:510px;background:#08131F;overflow:hidden}.map svg{position:absolute;inset:0;width:100%;height:100%}
+.ml{position:absolute;font:400 12px 'JetBrains Mono',monospace;color:#5F7183}
+.ping{position:absolute;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid;animation:ping 2.2s ease-out infinite}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px #060A0F}
+.plab{position:absolute;font:600 15px 'JetBrains Mono',monospace;color:var(--w);background:var(--pn);border:1px solid;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.dash{animation:dash 1.8s linear infinite}
+.loc{flex:1;box-sizing:border-box;background:var(--pn);border:1px solid var(--bd);border-left:4px solid;border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:0}
+.loc div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.loc b{font-size:19px;font-weight:600;color:var(--w)}.loc em{font:normal 400 13px 'JetBrains Mono',monospace;color:var(--d)}.loc span{font:400 15px 'JetBrains Mono',monospace}
+.feed{height:64px;box-sizing:border-box;background:var(--pn);border:1px solid var(--bd);border-radius:8px;display:flex;align-items:stretch;overflow:hidden}
+.feed .lbl{width:150px;display:flex;align-items:center;justify-content:center;gap:8px;font:400 15px 'JetBrains Mono',monospace;color:var(--d);flex-shrink:0}
+.fe{flex:1;min-width:0;padding:0 16px;border-left:1px solid var(--bd);display:flex;flex-direction:column;justify-content:center;gap:2px}
+.fe div:first-child{font:400 14px 'JetBrains Mono',monospace;color:var(--d)}.fe div:last-child{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fe.new div:first-child{color:var(--g)}.fe.new div:last-child{color:var(--w)}
+.fe.flash{animation:flash 2.4s ease-out}
+@keyframes blink{50%{opacity:.3}}
+@keyframes ping{from{transform:scale(.4);opacity:.9}to{transform:scale(2.4);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-48}}
+@keyframes flash{from{background:#14352A}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.wb h2 i,.ping,.dash,.fe.flash{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage" hidden>
+<div class="top"><div style="display:flex;align-items:center;gap:16px"><h1>PİLOT HƏYAT · ƏMƏLİYYAT MƏRKƏZİ</h1><span class="badge" id="badge">QOŞULUR…</span></div>
+<div class="tstats"><span>SAYTLAR <b id="tSites">—</b></span><span>CİHAZLAR <b id="tDev">—</b></span><span>UĞURSUZ GİRİŞ <b id="tFail">—</b></span><span>NÜSXƏ <b id="tBak">—</b></span><span>ONLAYN <b id="tOn" class="g">—</b></span><span id="tDate" style="color:var(--t)"></span><span class="clock" id="clock"></span></div></div>
+<div class="main">
+<div class="quad"><div class="win" id="wOfis"></div><div class="win" id="wFin"></div><div class="win" id="wLux"></div><div class="win" id="wPh"></div></div>
+<div class="center"><div class="win" style="flex-shrink:0"><div class="wb"><h2><i></i>XƏRİTƏ · NAVİQASİYA</h2><span id="mapSt">3 nöqtə</span></div><div class="map">%%MAP%%</div></div>
+<div class="loc" id="lB" style="border-left-color:var(--c)"></div><div class="loc" id="lI" style="border-left-color:var(--g)"></div><div class="loc" id="lP" style="border-left-color:var(--a)"></div></div>
+<div class="quad"><div class="win" id="wDoor"></div><div class="win" id="wTex"></div><div class="win" id="wPyat"></div><div class="win" id="wImi"></div></div>
+</div>
+<div class="feed"><div class="lbl"><span class="g" style="animation:blink 1.8s steps(1) infinite">●</span>CANLI LENT</div><div id="feed" style="display:flex;flex:1;min-width:0"></div></div>
+</div>
+<script src="/assets/lux-auth.js?v=155"></script>
+<script>
+/* Mərkəz ekranı — canlı məlumat: merkez_snapshot() və merkez_feed() hər 5 saniyədən bir.
+   Saytların yoxlanması bazada dəqiqədə bir (merkez_ping). İmişli məlumatı merkez_ext cədvəlindən gəlir. */
+var sb=null,S=null,F=[],lastOk=0,failN=0,seenFeed='';
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function n(v){v=Number(v);if(!isFinite(v))return '—';return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function dec(v){v=Number(v);return isFinite(v)?String(Math.round(v*10)/10).replace('.',','):'—';}
+function row(l,v,c){return '<div class="row"><span>'+l+'</span><span'+(c?' class="'+c+'"':'')+'>'+v+'</span></div>';}
+function age(s){s=Number(s);if(!isFinite(s))return '—';if(s<90)return Math.round(s)+' san';if(s<5400)return Math.round(s/60)+' dəq';if(s<172800)return Math.round(s/3600)+' saat';return Math.round(s/86400)+' gün';}
+function bars(h,hgt){var now=new Date().getHours(),m={},from=7,to=Math.max(15,Math.min(20,now));(h||[]).forEach(function(x){m[x[0]]=x[1];});var v=[],l=[];for(var i=from;i<=to;i++){v.push(m[i]||0);l.push((i<10?'0':'')+i);}
+ var mx=Math.max.apply(null,v.concat([1]));return '<div class="bars" style="height:'+hgt+'px">'+v.map(function(x){return '<div'+(x===mx&&x>0?' class="mx"':'')+' style="height:'+Math.max(3,Math.round(x/mx*hgt))+'px"></div>';}).join('')+'</div><div class="barl">'+l.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>';}
+function win(id,name,right,big,bigl,body,foot,o){o=o||{};var e=$(id);e.className='win'+(o.bad?' bad':'');
+ e.innerHTML='<div class="wb"><h2><i style="background:'+(o.bad?'var(--r)':o.warn?'var(--a)':'var(--g)')+'"></i>'+name+'</h2><span'+(o.bad?' class="r"':o.warn?' class="a"':'')+'>'+right+'</span></div><div class="body"><div class="big'+(o.bigc?' '+o.bigc:'')+'">'+big+'</div><div class="bigl">'+bigl+'</div>'+body+'<div class="foot">'+foot+'</div></div>';}
+function site(k){var a=(S.ext.sites||{}).data||[];for(var i=0;i<a.length;i++)if(a[i].k===k)return a[i];return null;}
+function sr(k){var s=site(k);if(!s)return {t:'—',bad:false};if(s.st<200||s.st>=400)return {t:'CAVAB YOXDUR',bad:true};return {t:n(s.ms)+' ms',bad:false,slow:s.ms>1500};}
+function render(){if(!S)return;var o=S.ofis,f=S.fin,l=S.lux,p=S.ph,d=S.door,x=S.sec,im=(S.ext.imisli||{}).data||{},imAge=(S.ext.imisli||{}).age,fu=(S.ext.furnitura||{}).data||{},s;
+ s=sr('ofis');win('wOfis','BAŞ OFİS',s.t,n(o.today),'nəfər bu gün panelə girib',row('İndi onlayn',n(o.online),o.online>0?'g':'')+row('İşdədir',n(o.came)+' / '+n(o.total))+row('İş üzrə çıxışda',n(o.outings))+row('Paneldə iş vaxtı',dec(o.hours)+' saat')+row('Əməliyyat',n(o.ops))+bars(o.hourly,50),'Yeniləndi: indi',{bad:s.bad});
+ s=sr('maliyye');win('wFin','MALİYYƏ',s.t,n(f.sent),'qaimə təsdiq gözləyir',row('Təsdiqlənib',n(f.approved))+row('Yoxlanıb',n(f.checked))+row('Geri qaytarılıb',n(f.rejected),f.rejected>0?'a':'')+row('Yeni sifariş',n(f.orders_new),f.orders_new>0?'a':'')+row('İstifadəçi',n(f.users))+row('Əməliyyat · 30 gün',n(f.ops30))+row('Son qaimə',f.last?esc(f.last.t):'—'),f.last?'Son: '+esc(f.last.s)+' · qaimə':'Qaimə yoxdur',{bad:s.bad,bigc:f.sent>0?'a':''});
+ s=sr('komendant');win('wLux','LUX KOMMUNAL',s.t,n(l.units),'mənzil sistemdədir',row('Yaşayır',n(l.living))+row('Satılıb',n(l.sold))+row('İnvestor',n(l.investor))+row('Brelokla sakin',n(l.fobs))+row('Ödəniş qeydi',n(l.pays)+(l.pay_last?' · '+esc(l.pay_last):''))+row('Təhvil verilib',n(l.handed)+' / '+n(l.handover))+'<div class="prog"><div style="width:'+(l.handover?Math.round(l.handed/l.handover*100):0)+'%"></div></div>','Son dəyişiklik: '+(l.last?esc(l.last):'—'),{bad:s.bad});
+ s=sr('kommunal');var empty=!p.units;win('wPh','PİLOT KOMMUNAL',(empty?'sınaq · ':'')+s.t,n(p.units),empty?'mənzil yüklənib · baza boşdur':'mənzil sistemdədir',row('Sakin',n(p.residents))+row('Ödəniş qeydi',n(p.pays))+row('Hesablama',n(p.charges))+row('Sorğu',n(p.requests))+row('İstifadəçi',n(p.users))+row('Kart ödənişi','bank · test','a'),empty?'Mənzil siyahısı gözlənilir':'İşləkdir',{bad:s.bad,warn:empty,bigc:empty?'a':''});
+ var dv=d.devices||[],dOn=dv.filter(function(v){return v[1]<300;}).length,dBad=dv.length>0&&dOn<dv.length;
+ win('wDoor','QAPI TERMİNALLARI',dOn+' / '+dv.length+' onlayn',n(d.today),'keçid bu gün',dv.map(function(v){return row(esc(v[0]),v[1]<300?'onlayn':age(v[1])+' əvvəl',v[1]<300?'g':'r');}).join('')+row('Tikintidə qeyd',n(d.tik_came)+' / '+n(d.tik_total),d.tik_total&&d.tik_came<d.tik_total/2?'a':'')+row('Son keçid',d.last?esc(d.last):'—')+bars(d.hourly,72),'LUX Tikinti · barmaq izi və brelok',{bad:dBad});
+ s=sr('texnika');var stale=imAge>600,pc=im.tank?Math.round(im.fuel/im.tank*100):0;
+ win('wTex','İMİŞLİ · TEXNİKA',s.t,im.fuel!=null?n(im.fuel)+' / '+n(im.tank)+' L':'—',esc(im.unit||'Texnika')+' · yanacaq','<div class="prog"><div style="width:'+pc+'%"></div></div>'+row('Vəziyyət',im.ign?'işləyir':'dayanıb',im.ign?'g':'')+row('Sürət',n(im.speed)+' km/s')+row('Motosaat',n(im.eh))+row('Son siqnal',esc(im.sig||'—'))+row('Giriş planşeti',esc(im.kiosk||'—'),im.kiosk==='onlayn'?'g':'a')+row('İşçi kartı',n(im.workers)),'Məlumat: '+age(imAge)+' əvvəl'+(stale?' · canlı qoşulma gözləyir':''),{bad:s.bad,warn:stale});
+ s=sr('furnitura');var ssl=fu.ssl?Math.ceil((new Date(fu.ssl+'T00:00:00')-new Date())/864e5):null;
+ win('wPyat','PYATİQORSK · FURNİTURA',s.bad?s.t:'işləyir',s.t,'saytın cavab müddəti',row('Sayt',s.bad?'cavab vermir':'işləyir',s.bad?'r':'g')+row('SSL sertifikatı',ssl!=null?n(ssl)+' gün':'—',ssl!=null&&ssl<15?'a':'')+row('Hostinq',esc(fu.host||'—'))+row('Məhsul',n(fu.products))+row('Kateqoriya',n(fu.cats))+row('1C mübadiləsi','—','dm'),'Bakıdan düz xətlə 691 km',{bad:s.bad,bigc:s.bad?'r':s.slow?'a':''});
+ win('wImi','İMİŞLİ · İŞÇİLƏR','planşet '+esc(im.kiosk||'—'),n(im.came)+' / '+n(im.workers),'işçi bu gün kartını oxudub',row('Oxunuş bu gün',n(im.scans))+row('Sağımxana qrupu',n(im.group)+' nəfər')+row('Dəyişiklik · 7 gün',n(im.ops7))+'<div class="evh">SON HADİSƏLƏR</div>'+(im.events||[]).slice(0,4).map(function(e){return '<div class="evl"><span>'+esc(e[0])+'</span><span>'+esc(e[1])+'</span></div>';}).join(''),'Məlumat: '+age(imAge)+' əvvəl',{warn:stale,bigc:im.workers&&im.came<im.workers/2?'a':''});
+ var sites=(S.ext.sites||{}).data||[],up=sites.filter(function(v){return v.st>=200&&v.st<400;}).length,sAge=(S.ext.sites||{}).age;
+ $('tSites').textContent=sites.length?up+'/'+sites.length:'—';$('tSites').className=up<sites.length?'r':'';
+ $('tDev').textContent=(dOn+(im.kiosk==='onlayn'?1:0))+'/'+(dv.length+1);$('tFail').textContent=n(x.fails);$('tFail').className=x.fails>5?'a':'g';
+ $('tBak').textContent=x.backup?x.backup.t:'—';$('tBak').className=x.backup&&x.backup.ok&&x.backup.age_h<30?'':'r';$('tOn').textContent=n(o.online);
+ var bad=(sites.length-up)+(dBad?1:0)+(x.backup&&(!x.backup.ok||x.backup.age_h>=30)?1:0),b=$('badge');
+ if(bad){b.className='badge bad';b.textContent=bad+' NASAZLIQ VAR';}else if(sAge>300){b.className='badge warn';b.textContent='SAYT YOXLAMASI GECİKİR';}else{b.className='badge';b.textContent='BÜTÜN SİSTEMLƏR NORMAL';}
+ $('lB').innerHTML='<div><b>BAKI</b><em>40.41°N 49.87°E</em></div><div><span style="color:var(--w)">'+(o.locs||[]).length+' obyekt</span><span class="dm">işdə '+n(o.came)+'/'+n(o.total)+'</span><span style="color:var(--c)">'+n(d.today)+' keçid</span></div>';
+ $('lI').innerHTML='<div><b>İMİŞLİ</b><em>39.87°N 48.06°E</em></div><div><span style="color:var(--w)">'+esc(im.unit||'')+' '+(im.ign?'işləyir':'dayanıb')+'</span><span class="dm">'+n(im.fuel)+'/'+n(im.tank)+' L</span><span class="g">işçi '+n(im.came)+'/'+n(im.workers)+'</span></div>';
+ var fs=sr('furnitura');$('lP').innerHTML='<div><b>PYATİQORSK</b><em>44.04°N 43.06°E</em></div><div><span style="color:var(--w)">sayt '+(fs.bad?'cavab vermir':'işləyir')+'</span><span class="dm">'+fs.t+'</span><span class="a">SSL '+(ssl!=null?n(ssl)+' gün':'—')+'</span></div>';
+ $('mapSt').textContent='3 nöqtə aktiv';}
+function renderFeed(){var top=F.slice(0,6),key=top.length?top[0].join('|'):'',fresh=key!==seenFeed&&seenFeed!=='';seenFeed=key;
+ $('feed').innerHTML=top.map(function(e,i){return '<div class="fe'+(i===0?' new'+(fresh?' flash':''):'')+'"><div>'+esc(e[0])+' · '+esc(e[3])+'</div><div>'+esc(e[1])+' · '+esc(e[2])+'</div></div>';}).join('');}
+function tick(){if(!sb)return;Promise.all([sb.rpc('merkez_snapshot'),sb.rpc('merkez_feed',{p_limit:8})]).then(function(r){if(r[0].error)throw r[0].error;S=r[0].data;if(!r[1].error)F=r[1].data||[];lastOk=Date.now();failN=0;render();renderFeed();}).catch(function(e){failN++;if(failN>=3){var b=$('badge');b.className='badge bad';b.textContent='ƏLAQƏ YOXDUR · '+age((Date.now()-lastOk)/1000)+' əvvəl';}});}
+function clock(){var d=new Date(),p=function(v){return (v<10?'0':'')+v;};$('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());$('tDate').textContent=p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
+ if(d.getHours()===4&&d.getMinutes()===0&&d.getSeconds()<2)location.reload();}
+function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080),st=$('stage');st.style.transform='translate('+Math.round((innerWidth-1920*k)/2)+'px,'+Math.round((innerHeight-1080*k)/2)+'px) scale('+k+')';}
+function start(client){sb=client||window.luxSb;$('stage').hidden=false;fit();addEventListener('resize',fit);clock();setInterval(clock,1000);tick();setInterval(tick,5000);
+ try{if(navigator.wakeLock){var wl=function(){navigator.wakeLock.request('screen').catch(function(){});};wl();document.addEventListener('visibilitychange',function(){if(!document.hidden)wl();});}}catch(e){}}
+if(window.__MERKEZ_TEST__)start(window.__MERKEZ_TEST__);
+else luxAuth({perms:['merkez','ofis_admin','ofis_owner','dev','sys'],title:'Mərkəz',sub:'Baş Ofis hesabınızla daxil olun',logo:false,noAdminLink:true,accent:'#3DDC97',bg:'#060A0F',onReady:function(client){start(client);}});
+</script>
+</body>
+</html>
