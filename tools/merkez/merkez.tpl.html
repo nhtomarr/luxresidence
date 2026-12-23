@@ -79,7 +79,9 @@ html,body{margin:0;height:100%;background:#060A0F;overflow:hidden}
 <script>
 /* Mərkəz ekranı — canlı məlumat: merkez_snapshot() və merkez_feed() hər 5 saniyədən bir.
    Saytların yoxlanması bazada dəqiqədə bir (merkez_ping). İmişli məlumatı merkez_ext cədvəlindən gəlir. */
-var sb=null,S=null,F=[],lastOk=0,failN=0,seenFeed='';
+var sb=null,S=null,F=[],lastOk=0,failN=0,seenFeed='',KEY=null,SU='%%SUPA%%',AK='%%ANON%%';
+/* Televizor rejimi: cihaza bir dəfə /merkez#k=AÇAR linki ilə açar verilir, sonra parolsuz açılır. Açar ünvandan dərhal silinir. */
+try{var km=location.hash.match(/k=([A-Za-z0-9_-]{24,})/);if(km){localStorage.setItem('merkez_k',km[1]);history.replaceState(null,'',location.pathname);}KEY=localStorage.getItem('merkez_k');}catch(e){}
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function n(v){v=Number(v);if(!isFinite(v))return '—';return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
@@ -116,13 +118,16 @@ function render(){if(!S)return;var o=S.ofis,f=S.fin,l=S.lux,p=S.ph,d=S.door,x=S.
  $('mapSt').textContent='3 nöqtə aktiv';}
 function renderFeed(){var top=F.slice(0,6),key=top.length?top[0].join('|'):'',fresh=key!==seenFeed&&seenFeed!=='';seenFeed=key;
  $('feed').innerHTML=top.map(function(e,i){return '<div class="fe'+(i===0?' new'+(fresh?' flash':''):'')+'"><div>'+esc(e[0])+' · '+esc(e[3])+'</div><div>'+esc(e[1])+' · '+esc(e[2])+'</div></div>';}).join('');}
-function tick(){if(!sb)return;Promise.all([sb.rpc('merkez_snapshot'),sb.rpc('merkez_feed',{p_limit:8})]).then(function(r){if(r[0].error)throw r[0].error;S=r[0].data;if(!r[1].error)F=r[1].data||[];lastOk=Date.now();failN=0;render();renderFeed();}).catch(function(e){failN++;if(failN>=3){var b=$('badge');b.className='badge bad';b.textContent='ƏLAQƏ YOXDUR · '+age((Date.now()-lastOk)/1000)+' əvvəl';}});}
+function load(){if(window.__MERKEZ_TEST__||!KEY)return Promise.all([sb.rpc('merkez_snapshot'),sb.rpc('merkez_feed',{p_limit:8})]).then(function(r){if(r[0].error)throw r[0].error;return [r[0].data,r[1].error?[]:(r[1].data||[])];});
+ return fetch(SU+'/rest/v1/rpc/merkez_tv',{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+AK,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY,p_limit:8})}).then(function(r){if(r.status===401||r.status===403)throw {denied:true};if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){return [j.s,j.f||[]];});}
+function tick(){if(!sb&&!KEY)return;load().then(function(r){S=r[0];F=r[1];lastOk=Date.now();failN=0;render();renderFeed();}).catch(function(e){if(e&&e.denied){try{localStorage.removeItem('merkez_k');}catch(x){}KEY=null;location.reload();return;}failN++;if(failN>=3){var b=$('badge');b.className='badge bad';b.textContent='ƏLAQƏ YOXDUR · '+age((Date.now()-lastOk)/1000)+' əvvəl';}});}
 function clock(){var d=new Date(),p=function(v){return (v<10?'0':'')+v;};$('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());$('tDate').textContent=p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
  if(d.getHours()===4&&d.getMinutes()===0&&d.getSeconds()<2)location.reload();}
 function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080),st=$('stage');st.style.transform='translate('+Math.round((innerWidth-1920*k)/2)+'px,'+Math.round((innerHeight-1080*k)/2)+'px) scale('+k+')';}
-function start(client){sb=client||window.luxSb;$('stage').hidden=false;fit();addEventListener('resize',fit);clock();setInterval(clock,1000);tick();setInterval(tick,5000);
+function start(client){sb=client||window.luxSb||null;$('stage').hidden=false;fit();addEventListener('resize',fit);clock();setInterval(clock,1000);tick();setInterval(tick,5000);
  try{if(navigator.wakeLock){var wl=function(){navigator.wakeLock.request('screen').catch(function(){});};wl();document.addEventListener('visibilitychange',function(){if(!document.hidden)wl();});}}catch(e){}}
 if(window.__MERKEZ_TEST__)start(window.__MERKEZ_TEST__);
+else if(KEY)start(null);
 else luxAuth({perms:['merkez','ofis_admin','ofis_owner','dev','sys'],title:'Mərkəz',sub:'Baş Ofis hesabınızla daxil olun',logo:false,noAdminLink:true,accent:'#3DDC97',bg:'#060A0F',onReady:function(client){start(client);}});
 </script>
 </body>
