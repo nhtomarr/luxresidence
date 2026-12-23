@@ -467,7 +467,7 @@ function drawTot(){var s=lineSum(),ed=canEdit(),c=CUR,f2=isF2(c);
   if($('e_tot'))$('e_tot').onchange=function(){c.total=parseNum(this.value);CUR.dirty=1;drawTot();};}
 function drawActs(){var a=[],c=CUR,s=c.status,R=ROLE,ed=canEdit();
   var B=function(id,t,cls){a.push('<button class="btn'+(cls?' '+cls:'')+'" id="'+id+'"'+(cls==='pri'||cls==='ok'?' style="height:44px;padding:0 20px"':'')+'>'+t+'</button>');};
-  if(R==='user'){if(ed){B('aSend','Yoxladım, göndər','pri');B('aSave','Yadda saxla');B('aRe','Yenidən oxut','ghost');}}
+  if(R==='user'){if(ed){B('aSend','Yoxladım, göndər','pri');B('aSave','Yadda saxla');B('aRe','Yenidən oxut','ghost');}else if(s==='sent'){B('aBack','Geri al və düzəlt');a.push('<span style="color:var(--t3);font-size:13px;align-self:center">Təsdiqlənənə qədər geri alıb düzəldə bilərsiniz</span>');}}
   else{
     if((R==='approver'||R==='admin')&&(s==='sent'||s==='draft'||s==='rejected')){B('aOk','Təsdiqlə','ok');B('aRej','Geri qaytar');}
     if((R==='approver'||R==='admin')&&s==='approved')B('aUn','Təsdiqi geri al');
@@ -481,7 +481,8 @@ function drawActs(){var a=[],c=CUR,s=c.status,R=ROLE,ed=canEdit();
   $('acts').innerHTML=a.join('');
   var on=function(i,f){if($(i))$(i).onclick=f;};
   on('aSave',function(){save().then(function(){toast('Yadda saxlanıldı');});});
-  on('aSend',function(){if(!CUR.items.length&&!CUR.total)return toast('Ən azı bir sətir yazın');save({status:'sent'}).then(function(){toast('Təsdiqə göndərildi');back();});});
+  on('aBack',function(){save({status:'draft'},true).then(function(){toast('Geri alındı. Düzəldib yenidən göndərin');openInv(CUR.id);});});
+  on('aSend',function(){if(!CUR.items.length&&!CUR.total)return toast('Ən azı bir sətir yazın');var fl=CUR.items.filter(function(x){return x.flag;}).length;if(fl&&!confirm(fl+' sətirdə rəqəm şəkildən aydın oxunmayıb (sarı sətirlər). Məbləğləri şəkillə tutuşdurdunuz? Göndərilsin?'))return;save({status:'sent'}).then(function(){toast('Təsdiqə göndərildi');back();});});
   on('aOk',function(){save({status:'approved',mgr_note:null}).then(function(){toast('Təsdiqləndi');next();});});
   on('aChk',function(){if(isF2(CUR)&&CUR.items.some(function(x){return x.price==null;})&&!confirm('Bəzi sətirlərin qiyməti yoxdur. Yenə də yoxlanılmış kimi bağlansın?'))return;var n=prompt('Qeyd (istəyə görə):','');if(n===null)return;save({status:'checked',check_note:n||null}).then(function(){toast('Yoxlanıldı');next();});});
   on('aUn',function(){save({status:'sent'},true).then(function(){openInv(CUR.id);});});
