@@ -1,0 +1,13 @@
+// VMM Maliyyə → Cloudflare Worker + D1 + R2. Yükləmə: npx wrangler deploy
+{
+  "name": "vmm-maliyye", "main": "src/worker.js", "compatibility_date": "2026-06-01",
+  "account_id": "546570d9a2e838852ba831bd3eb2ddc5",
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "vmm-maliyye", "database_id": "4755b20c-4efb-4a59-8d2d-061954bd1bed", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "R2", "bucket_name": "vmm-maliyye" }],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["15 23 * * *"] },
+  "vars": { "SB_URL": "https://avqchschbbltnnasabdm.supabase.co", "SB_ANON": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF2cWNoc2NoYmJsdG5uYXNhYmRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk5NDA2NTAsImV4cCI6MjEwNTUxNjY1MH0.PVxxfLrj8KZH6AUaQQPx5sEqpiGEMDIFy3Mq206OMKI" },
+  "routes": [{ "pattern": "maliyye.vmm.az", "custom_domain": true }],
+  "workers_dev": false
+}
